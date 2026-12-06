@@ -92,6 +92,41 @@ def pelvis_frame(load_n, moment_nm, span_m):
     return stress, deflection, stiffness
 
 
+def interface_loads(sp=check.SPECS["c"], daf=2.0):
+    """Wrench through each stance-leg joint in one-foot stance, times a dynamic factor: the actuator takes the moment
+    about the joint axis; the output bearing takes the rest (radial and axial force, overturning moment)."""
+    import mujoco
+    m = check.load(sp)
+    d = mujoco.MjData(m)
+    statics.balance(m, d)
+    g = np.array([0.0, 0.0, -statics.G])
+    out = {}
+    for name in ("l_hip_yaw_joint", "l_hip_roll_joint", "l_hip_pitch_joint", "l_knee_joint"):
+        jid = m.joint(name).id
+        child = m.jnt_bodyid[jid]
+        load = set(range(1, m.nbody)) - statics.subtree(m, child)
+        p, axis = d.xanchor[jid], d.xaxis[jid]
+        force = daf * sum(m.body_mass[k] * g for k in load)
+        moment = daf * sum(np.cross(d.xipos[k] - p, m.body_mass[k] * g) for k in load)
+        axial = abs(force @ axis)
+        radial = float(np.linalg.norm(force - (force @ axis) * axis))
+        torque = abs(moment @ axis)
+        overturn = float(np.linalg.norm(moment - (moment @ axis) * axis))
+        out[name] = (radial, axial, torque, overturn)
+    return out
+
+
+def flange_bolts(torque, radial, overturn, n=8, r=0.040, size="M5", mu=0.15):
+    """Friction-grip check of an adapter flange on n bolts at radius r: preload at 60 % of the 12.9 proof load
+    (torque-tightening scatter), tension from the overturning moment, slip safety under torque plus shear."""
+    area = {"M4": 8.78e-6, "M5": 14.2e-6, "M6": 20.1e-6}[size]
+    preload = 0.6 * 970e6 * area
+    tension = 2 * overturn / (n * r)                     # most loaded bolt, moment over a bolt circle
+    shear = torque / (n * r) + radial / n
+    slip = mu * (preload - tension) / shear
+    return preload, tension, shear, slip
+
+
 CABLES = [  # joint, range used (deg), cable offset from the axis (m): routed close to the axis where the part allows
     ("waist yaw", 180, 0.03), ("hip yaw", 90, 0.02), ("hip roll", 56, 0.03), ("hip pitch", 158, 0.03),
     ("knee", 150, 0.03), ("ankle pitch (sensor cable only)", 75, 0.02), ("ankle roll (sensor cable only)", 40, 0.02),
@@ -121,6 +156,14 @@ def main():
         stress, defl, stiff = pelvis_frame(load, load * span, span)
         print(f"  hip half spacing {1000 * span:.0f} mm: load {load:.0f} N, moment {load * span:.0f} Nm, "
               f"stress {stress:.1f} MPa, deflection {defl:.3f} mm, bending stiffness {stiff:.0f} kNm/rad")
+    print("\nP1.6 interface loads, one-foot stance x 2 (N, Nm), and an 8 x M5 12.9 adapter flange at r 40 mm")
+    print(f"  {'joint':20s} {'radial':>7s} {'axial':>7s} {'torque':>7s} {'overturn':>9s} | "
+          f"{'bolt preload':>12s} {'tension':>8s} {'shear/bolt':>10s} {'slip safety':>11s}")
+    peak_joint = {"l_hip_yaw_joint": 60.0, "l_hip_roll_joint": 216.0, "l_hip_pitch_joint": 120.0, "l_knee_joint": 216.0}
+    for name, (rad, axl, tq, ot) in interface_loads().items():
+        pre, ten, sh, slip = flange_bolts(peak_joint[name], rad, ot)   # torque at the actuator's peak: worst case
+        print(f"  {name:20s} {rad:7.0f} {axl:7.0f} {tq:7.1f} {ot:9.1f} | "
+              f"{pre:12.0f} {ten:8.0f} {sh:10.0f} {slip:11.2f}")
     print("\nP1.7 cable travel at each joint (length change = offset x angle; service loop = 1.3 x change + 20 mm)")
     for name, rng, off in CABLES:
         dl = off * math.radians(rng) * 1000
