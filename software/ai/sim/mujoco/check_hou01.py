@@ -20,9 +20,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hou01_mjcf  # noqa: E402
 import hou01b_mjcf  # noqa: E402
+import hou01c2_mjcf  # noqa: E402
 import hou01c_mjcf  # noqa: E402
 
-SPECS = {"a": hou01_mjcf, "b": hou01b_mjcf, "c": hou01c_mjcf}   # Rev.A (A+), Rev.B (athletic), Rev.C (Phase 1)
+# Rev.A (A+), Rev.B (athletic), Rev.C Phase 1, Rev.C Phase 2
+SPECS = {"a": hou01_mjcf, "b": hou01b_mjcf, "c": hou01c_mjcf, "c2": hou01c2_mjcf}
 spec = hou01_mjcf
 
 
@@ -131,7 +133,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--squat", type=float, default=60.0, help="knee bend of the squat, deg")
     ap.add_argument("--seconds", type=float, default=3.0)
-    ap.add_argument("--rev", choices=sorted(SPECS), default="a", help="a: Rev.A (A+), b: Rev.B, c: Rev.C Phase 1")
+    ap.add_argument("--rev", choices=sorted(SPECS), default="a",
+                    help="a: Rev.A, b: Rev.B, c: Rev.C Phase 1, c2: Phase 2")
     a = ap.parse_args()
     return 1 if failed(run(a.squat, a.seconds, sp=SPECS[a.rev])) else 0
 
