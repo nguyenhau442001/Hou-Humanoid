@@ -28,7 +28,9 @@ G = 9.81
 
 # joint loads to carry, Nm (pitch, roll), each over the part of the workspace where it can occur (pitch, roll ranges in
 # deg); see docs/engineering/hou01_revc_phase1.md for where each comes from
-EDGE = 55.0 * G * 0.075                                # roll moment at the foot-edge limit, 55 kg, 150 mm foot
+MASS_NOW, MASS_BUDGET = 51.5, 55.0                     # Rev.C model mass and its Phase 1 budget ceiling, kg
+EDGE = MASS_BUDGET * G * 0.075                         # roll moment at the foot-edge limit, budget mass, 150 mm foot
+EDGE_NOW = MASS_NOW * G * 0.075                        # the same for today's model: 37.9 Nm
 CASES = {
     "one-foot stance (statics)": ((9.0, 0.0), PITCH, ROLL),
     "roll at the foot-edge limit, stance": ((9.0, EDGE), (-20.0, 20.0), ROLL),
@@ -41,9 +43,10 @@ CASES = {
 @dataclass
 class Geometry:
     ax: float = -0.06      # rod attachment behind the ankle axis
-    ay: float = 0.05       # half spacing of the two loops
+    ay: float = 0.06       # half spacing of the two loops
     r: float = 0.06        # crank radius
     h: float = 0.30        # crank pivots above the ankle (motors near the knee)
+    az: float = -0.02      # rod attachment height above the ankle axis (below it)
 
     def pivot(self, i):
         return np.array([self.ax + self.r, i * self.ay, self.h])
@@ -52,11 +55,11 @@ class Geometry:
         cp, sp, cr, sr = math.cos(pitch), math.sin(pitch), math.cos(roll), math.sin(roll)
         ry = np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]])
         rx = np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]])
-        return ry @ rx @ np.array([self.ax, i * self.ay, 0.0])
+        return ry @ rx @ np.array([self.ax, i * self.ay, self.az])
 
     @property
     def rod(self):
-        return self.h
+        return self.h - self.az
 
 
 def crank(g, i, pitch, roll):
@@ -125,6 +128,8 @@ def summary(g, rows):
     out["coupling_max"] = max(r["coupling"] for r in ok)
     out["crank_range"] = (min(min(r["crank"]) for r in ok), max(max(r["crank"]) for r in ok))
     out["det_sign"] = {int(np.sign(r["det"])) for r in ok}
+    j0 = jacobian(g, 0.0, 0.0)
+    out["det_margin"] = min(abs(r["det"]) for r in ok) / abs(np.linalg.det(j0))   # 1 = as far from singular as neutral
     out["motor"] = {k: max(r["motor"][k] for r in ok) for k in CASES}
     j0 = jacobian(g, 0.0, 0.0)
     out["ratio_neutral"] = {"pitch": 2 * abs(j0[0, 0]), "roll": 2 * abs(j0[0, 1])}   # Nm at the joint per Nm per motor
@@ -142,6 +147,7 @@ def report(s):
           f"{s['crank_range'][0]:.0f}..{s['crank_range'][1]:.0f} deg; "
           f"Jacobian condition number <= {s['cond_max']:.2f}; "
           f"det(J) sign {sorted(s['det_sign'])} (one sign: no singularity inside)")
+    print(f"singularity margin: |det J| >= {s['det_margin']:.2f} x its neutral value")
     print(f"pitch/roll coupling |dt1/droll| / |dt1/dpitch| <= {s['coupling_max']:.2f}")
     print(f"at neutral, both motors giving 1 Nm each: pitch {s['ratio_neutral']['pitch']:.2f} Nm or roll "
           f"{s['ratio_neutral']['roll']:.2f} Nm at the joint")
@@ -150,23 +156,65 @@ def report(s):
         print(f"  {k:42s} {v:15.1f} {v / RS03_RATED:7.2f} {v / RS03_PEAK:6.2f}")
 
 
-def search(min_trans=35.0):
-    """Rank geometries by the worst motor torque over all load cases and the whole workspace, keeping only those
-    that reach everywhere, stay clear of dead points (transmission angle >= min_trans) and have no singularity."""
+def limit_ankle_torque(pitch, roll, tau_pitch, tau_roll, mass=MASS_NOW, half_width=0.075, cap=0.6, g=None,
+                       edge_share=0.9):
+    """Operating-envelope guard for a balance controller (Decision 2). Given the ankle angles (rad) and the joint
+    torques it asks for (Nm), return the torques the ankle may apply and whether the controller must step.
+
+    1. Foot edge: the roll torque the ground can take is at most m g w/2. Above edge_share of that, the CoP is near
+       the edge: the roll torque is clamped there and step_needed is set. Software cannot raise this limit.
+    2. Motors: each RS03 is kept at or below cap x peak. Pitch keeps priority (push-off); the roll torque is reduced
+       first, and step_needed is set if roll had to be cut. If pitch alone is too much, both are scaled."""
+    g = g or Geometry()
+    reasons = []
+    edge = edge_share * mass * G * half_width
+    if abs(tau_roll) > edge:
+        tau_roll = math.copysign(edge, tau_roll)
+        reasons.append("foot edge")
+    jt = jacobian(g, pitch, roll).T
+    limit = cap * RS03_PEAK
+    motor = lambda tp, tr: np.max(np.abs(np.linalg.solve(jt, [tp, tr])))   # noqa: E731
+    if motor(tau_pitch, tau_roll) > limit:
+        if motor(tau_pitch, 0.0) <= limit:
+            lo, hi = 0.0, 1.0
+            for _ in range(40):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if motor(tau_pitch, mid * tau_roll) <= limit else (lo, mid)
+            tau_roll *= lo
+            reasons.append("motor cap on roll")
+        else:
+            k = limit / motor(tau_pitch, tau_roll)
+            tau_pitch, tau_roll = tau_pitch * k, tau_roll * k
+            reasons.append("motor cap on pitch and roll")
+    return {"tau_pitch": tau_pitch, "tau_roll": tau_roll, "step_needed": bool(reasons), "reasons": reasons,
+            "motor": motor(tau_pitch, tau_roll)}
+
+
+def search(min_trans=40.0, max_cond=1.5, min_det=0.5, n=13):
+    """Rank geometries by the worst motor torque over all load cases and the whole workspace. Kept only if they reach
+    everywhere, keep the transmission angle at or above min_trans everywhere, stay well conditioned (cond <= max_cond),
+    keep |det J| at least min_det of its neutral value (singularity margin), and fit the shank (crank <= 80 mm,
+    rod attachment within the heel, 100 mm behind the axis)."""
     best = []
-    for ax in (-0.04, -0.05, -0.06, -0.07):
-        for ay in (0.035, 0.04, 0.045, 0.05):
-            for r in (0.04, 0.045, 0.05, 0.055, 0.06, 0.065):
-                for h in (0.25, 0.30):
-                    g = Geometry(ax, ay, r, h)
-                    s = summary(g, analyse(g, 15))
-                    if s["reach"] < 1 or s["trans_min"] < min_trans or len(s["det_sign"]) > 1:
+    for ax in (-0.05, -0.06, -0.07, -0.08, -0.09, -0.10):
+        for ay in (0.04, 0.05, 0.06):
+            for r in (0.05, 0.06, 0.07, 0.08):
+                for az in (-0.02, 0.0, 0.02):
+                    g = Geometry(ax, ay, r, 0.30, az)
+                    s = summary(g, analyse(g, n))
+                    if (s["reach"] < 1 or s["trans_min"] < min_trans or len(s["det_sign"]) > 1
+                            or s["cond_max"] > max_cond or s["det_margin"] < min_det):
                         continue
                     best.append((max(s["motor"].values()), g, s))
     best.sort(key=lambda x: x[0])
-    for worst, g, s in best[:5]:
-        print(f"worst motor {worst:5.1f} Nm  ax {g.ax} ay {g.ay} r {g.r} h {g.h}  "
-              f"trans {s['trans_min']:.0f}-{s['trans_max']:.0f}")
+    return best
+
+
+def print_search(best):
+    for worst, g, s in best[:6]:
+        print(f"worst motor {worst:5.1f} Nm ({worst / RS03_PEAK:.2f} peak)  ax {g.ax} ay {g.ay} r {g.r} az {g.az}  "
+              f"trans {s['trans_min']:.0f}-{s['trans_max']:.0f}  cond {s['cond_max']:.2f}  "
+              f"det margin {s['det_margin']:.2f}")
 
 
 def main():
@@ -174,7 +222,7 @@ def main():
     ap.add_argument("--search", action="store_true")
     a = ap.parse_args()
     if a.search:
-        search()
+        print_search(search())
     else:
         g = Geometry()
         report(summary(g, analyse(g)))
