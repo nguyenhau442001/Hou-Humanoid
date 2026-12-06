@@ -52,3 +52,42 @@ def test_revb_shell_clears_every_pose():
     import clearance_hou01 as clearance
     worst = clearance.run(check.SPECS["b"], verbose=False)
     assert all(v <= 2.0 for new in worst.values() for v in new.values())
+
+
+# Rev.C Phase 1 gates (docs/engineering/hou01_revc_phase1.md). Gates that are still open are documented, not tested.
+
+@needs_mujoco
+def test_revc_up_to_date():
+    from hou01c_mjcf import OUT, mjcf
+    assert OUT.read_text() == mjcf()
+
+
+def test_revc_ankle_linkage_gate():                     # P1.3 and P1.4: no numpy-only test needs MuJoCo
+    import ankle_linkage as al
+    s = al.summary(al.Geometry(), al.analyse(al.Geometry(), 15))
+    assert s["reach"] == 1.0 and len(s["det_sign"]) == 1          # whole workspace reachable, no singularity
+    assert s["trans_min"] >= 35 and s["trans_max"] <= 145          # clear of dead points
+    for case in ("one-foot stance (statics)", "roll at the foot-edge limit, stance", "push-off, 0.9 Nm/kg x 55 kg"):
+        assert s["motor"][case] <= 0.6 * al.RS03_PEAK
+
+
+@needs_mujoco
+def test_revc_leg_workspace_gate():                     # P1.2
+    import clearance_hou01 as clearance
+    sweep = clearance.joint_sweep(check.SPECS["c"])
+    targets = {"l_hip_yaw_joint": (-25, 25), "l_hip_roll_joint": (-12, 25), "l_hip_pitch_joint": (-100, 30),
+               "l_ankle_pitch_joint": (-40, 25), "l_ankle_roll_joint": (-15, 15)}
+    for joint, (lo, hi) in targets.items():
+        free_lo, free_hi = sweep[joint][2:4]
+        assert free_lo <= lo + 1 and free_hi >= hi - 1, joint
+    gaps = clearance.envelope_gaps(check.SPECS["c"])
+    assert all(v[0] >= 5 for k, v in gaps.items() if "shank" not in k[0])
+
+
+@needs_mujoco
+def test_revc_single_support_gate():                    # P1.5
+    import statics_hou01 as statics
+    _, rows = statics.run(check.SPECS["c"], (0.0, 3.0), verbose=False)
+    hip = check.SPECS["c"].ACT["RS04x2"]
+    assert rows[0.0]["l_hip_roll_joint"] <= 35.0 * 2 * 0.9           # static load within the enclosed rating
+    assert rows[3.0]["l_hip_roll_joint"] <= 0.6 * hip[1]              # push within 0.6 of peak
