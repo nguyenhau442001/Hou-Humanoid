@@ -70,8 +70,9 @@ def torques(m, d, gvec):
         stance.add(b)
         b = m.body_parentid[b]
     out = {}
-    for i in range(m.nu):
-        jid = m.actuator_trnid[i, 0]
+    for jid in range(m.njnt):
+        if m.jnt_type[jid] != mujoco.mjtJoint.mjJNT_HINGE:
+            continue
         child = m.jnt_bodyid[jid]
         p, axis = d.xanchor[jid], d.xaxis[jid]
         if child in stance and m.joint(jid).name.startswith("l_"):
@@ -80,7 +81,7 @@ def torques(m, d, gvec):
         else:
             load, sign = subtree(m, child), 1.0
         tau = sum(np.cross(d.xipos[k] - p, m.body_mass[k] * gvec) @ axis for k in load)
-        out[m.actuator(i).name] = sign * tau
+        out[m.joint(jid).name] = sign * tau
     return out
 
 
@@ -91,13 +92,23 @@ def run(sp, accels=(0.0, 1.4, 3.0), verbose=True):
     rated, peak = check.rated_torque(sp), {}
     for i in range(m.nu):
         peak[m.actuator(i).name] = abs(m.actuator_forcerange[i, 1])
-    rows = {}
+    linkage = "l_ankle_a" in rated                       # Rev.C: the ankle joints are driven by two motors
+    rows, motors = {}, {}
+    linkage_jac = None
+    if linkage:
+        import ankle_linkage as AL
+        qa = lambda n: d.qpos[m.joint(n).qposadr[0]]                    # noqa: E731
+        linkage_jac = AL.jacobian(AL.Geometry(), qa("l_ankle_pitch_joint"), qa("l_ankle_roll_joint"))
     for a in accels:
-        worst = {}
+        worst, wm = {}, 0.0
         for s in (1, -1):
-            for n, t in torques(m, d, np.array([0.0, s * a, -G])).items():
-                worst[n] = max(worst.get(n, 0.0), abs(t))
-        rows[a] = worst
+            t = torques(m, d, np.array([0.0, s * a, -G]))
+            for n, v in t.items():
+                worst[n] = max(worst.get(n, 0.0), abs(v))
+            if linkage_jac is not None:            # both motors share the signed pitch and roll load: tau_m = J^-T tau
+                tm = np.linalg.solve(linkage_jac.T, [t["l_ankle_pitch_joint"], t["l_ankle_roll_joint"]])
+                wm = max(wm, float(np.max(np.abs(tm))))
+        rows[a], motors[a] = worst, wm
     if verbose:
         print(f"{sp.OUT.stem}: left-foot stance, hip and ankle roll {math.degrees(roll):.1f} deg, "
               f"CoM {1000 * dx:+.0f} mm ahead of the foot centre")
@@ -105,8 +116,15 @@ def run(sp, accels=(0.0, 1.4, 3.0), verbose=True):
                   "l_ankle_roll_joint", "l_hip_yaw_joint", "waist_yaw_joint"]
         print(f"  {'joint':22s}" + "".join(f"   a={a:3.1f}: Nm /rated /peak" for a in accels))
         for n in joints:
-            cells = [f"   {rows[a][n]:9.1f} {rows[a][n] / rated[n]:6.2f} {rows[a][n] / peak[n]:5.2f}" for a in accels]
+            if rated.get(n, 0) > 0 and n in peak:
+                cells = [f"   {rows[a][n]:9.1f} {rows[a][n] / rated[n]:6.2f} {rows[a][n] / peak[n]:5.2f}"
+                         for a in accels]
+            else:
+                cells = [f"   {rows[a][n]:9.1f}      -     -" for a in accels]
             print(f"  {n:22s}" + "".join(cells))
+        if linkage:
+            print(f"  {'one ankle RS03 (worst)':22s}" + "".join(
+                f"   {motors[a]:9.1f} {motors[a] / 20:6.2f} {motors[a] / 60:5.2f}" for a in accels))
     return roll, rows
 
 
