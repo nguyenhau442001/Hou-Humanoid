@@ -60,6 +60,7 @@ jobs:
           python software/ai/sim/mujoco/hou01c_mjcf.py --check
           python software/ai/sim/mujoco/ankle_linkage.py
           python software/ai/sim/mujoco/phase1_hou01c.py
+          python software/ai/sim/mujoco/thermal_hou01c.py
 
       - name: N3 drawing matches the CAD (dimensions, features, layout)
         working-directory: hardware/mechanical
