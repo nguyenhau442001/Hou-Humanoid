@@ -82,3 +82,8 @@ knee linkage, a modular shell that clears 18 test poses (`clearance_hou01.py --r
 acceleration; `clearance_hou01.py --sweep --random N` sweeps each joint alone and samples random poses. Their Rev.B
 results and the Rev.C plan are in `docs/engineering/hou01_revc_proposal.md`.
 
+Rev.C Phase 1 (`hou01c_mjcf.py`, `hou01c.xml`): new hip (RS04 + 2:1 belt hip roll, 200 mm hip spacing, real-size
+actuator envelopes) and a two-RS03 parallel ankle (`ankle_linkage.py`). `phase1_hou01c.py` sizes the hip transmission,
+the pelvis beam and the cable loops; `clearance_hou01.py --rev c --sweep --envelopes` checks the workspace. Results:
+`docs/engineering/hou01_revc_phase1.md`.
+

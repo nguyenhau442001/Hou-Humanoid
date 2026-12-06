@@ -121,13 +121,21 @@ linkage ratio) and takes 0.9 kg off the bottom of each leg.
 
 | | Option 1: linkage, motors in the palm (recommended) | Option 2: tendons, motors in the forearm |
 |---|---|---|
-| Actuators | 6: one per finger (flexion through a linkage that couples the 3 joints), 2 for the thumb (flexion, opposition) | 6 to 11 |
+| Actuators | 6 in total: 4 for the four non-thumb fingers, one each (flexion through a linkage that couples the finger's 3 joints), and 2 for the thumb (flexion, opposition) | 6 to 11 |
 | Where the mass sits | in the hand, about 0.5–0.6 kg | in the forearm, hand about 0.3 kg |
 | Maintenance | one module, swapped at the wrist | tendons through the wrist wear and need tensioning |
 | Grip | adaptive closing (underactuated), repeatable | more dexterous |
 
 Targets: 10 N at the fingertip, 40 N grip, hand at most 0.6 kg, removable at the wrist with one mechanical and one
 electrical connector, fingertip pressure sensors. The wrist (2 DoF) is a prerequisite.
+
+How the two forces are measured:
+
+- Grip, 40 N: power grasp around a 50 mm diameter cylindrical load cell, all four fingers and the thumb closed on it,
+  palm facing down; force held for 10 s at the actuators' continuous (rated) current, hand at room temperature
+  (25 °C); the value is the force at the end of the 10 s, not the peak.
+- Fingertip, 10 N: index finger alone, pressing normal to a flat load cell with the finger at mid-flexion (about 45° at
+  each joint); held 5 s at continuous current. The 1 s peak at peak current is reported separately.
 
 ## 8. Additional simulation scenarios
 
@@ -182,3 +190,6 @@ Acceptance criteria for Rev.C:
 | Mass | at most 55 kg |
 
 Rev.C implementation starts only after this proposal is reviewed.
+
+Update: the proposal was approved with conditions. Phase 1 is split into gates P1.1 to P1.8, each with its own numbers;
+results in `hou01_revc_phase1.md`.
