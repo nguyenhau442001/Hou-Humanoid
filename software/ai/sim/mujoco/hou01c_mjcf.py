@@ -4,8 +4,8 @@ Rev.B generator and changes only the hip, the ankle and what they force (pelvis,
 
 Phase 1 changes (why, evidence and trade-offs: docs/engineering/hou01_revc_phase1.md):
 - Hip roll: RS04 through a 2:1 timing belt; the motor sits above the hip on the yaw link, the belt behind it.
-  Joint rating 40 x 2 x 0.9 = 72 Nm rated, 216 Nm peak (90 % transmission efficiency assumed).
-- Knee: the Rev.B 2:1 linkage, now also derated by 0.9: 72 / 216 Nm.
+  Joint rating 35 x 2 x 0.9 = 63 Nm rated, 216 Nm peak (enclosed RS04 rating, 90 % transmission efficiency assumed).
+- Knee: the Rev.B 2:1 linkage, now also derated: 63 / 216 Nm. Direct RS04 joints are rated 35 Nm, not 40.
 - Hip pitch: RS04 direct, outboard of the belt housing.
 - Hip yaw: RS03 in the pelvis, above the hip roll motor; waist RS04 above the yaw motors, in the lower torso.
 - Ankle: two RS03 high on the shank drive pitch and roll through cranks and rods (ankle_linkage.py). In MuJoCo the two
@@ -32,9 +32,13 @@ OUT = HERE / "hou01c.xml"
 H = A.H
 g = B.g
 ETA = 0.9                                              # assumed efficiency of each 2:1 stage
+# RS04 rating used everywhere for Rev.C: the enclosed figure (35 Nm, datasheet value with a 220 x 200 mm heat sink),
+# not the 40 Nm of the 345 x 345 mm sink, until a thermal test shows the robot's own heat path does better.
+RS04_RATED, RS04_PEAK = 35.0, 120.0
 HIP_HALF = 0.100                                       # hip joint half spacing (200 mm), chosen in the Phase 1 report
 
-ACT = {**B.ACT, "RS04x2": (40 * 2 * ETA, 120 * 2 * ETA, 1600.0, 40.0), "LINK": (0.0, 0.0, 0.0, 0.0)}
+ACT = {**B.ACT, "RS04": (RS04_RATED, RS04_PEAK, 800.0, 20.0),
+       "RS04x2": (RS04_RATED * 2 * ETA, RS04_PEAK * 2 * ETA, 1600.0, 40.0), "LINK": (0.0, 0.0, 0.0, 0.0)}
 DRIVE = {"hip_roll": "RS04x2", "knee": "RS04x2", "ankle_pitch": "LINK", "ankle_roll": "LINK"}
 LEG = [(n, ax, lo, hi, DRIVE.get(n, act)) for n, ax, lo, hi, act in B.LEG]
 ARM, BODY = B.ARM, B.BODY
