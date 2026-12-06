@@ -97,6 +97,46 @@ def run(sp, limit=2.0, verbose=True):
     return worst
 
 
+def envelope_model(sp, margin=0.02):
+    """Only the actuator and frame envelopes collide (parent and child bodies included), with a margin so that
+    near misses are reported with their gap."""
+    xml = sp.OUT.read_text()
+    xml = xml.replace('<geom contype="0" conaffinity="0" group="1" mass="0"/>',
+                      '<geom contype="0" conaffinity="0" group="1" mass="0"/>')
+    xml = xml.replace('<geom contype="0" conaffinity="0" group="4" mass="0"',
+                      f'<geom contype="4" conaffinity="4" margin="{margin}" group="4" mass="0"')
+    xml = xml.replace('<geom contype="1" conaffinity="0" condim="3"/>',
+                      '<geom contype="0" conaffinity="0" condim="3"/>')
+    xml = xml.replace('integrator="implicitfast"/>',
+                      'integrator="implicitfast"><flag filterparent="disable"/></option>')
+    return mujoco.MjModel.from_xml_string(xml)
+
+
+def envelope_gaps(sp, steps=7):
+    """Smallest gap (mm, negative = overlap) and the pose where it happens, between every pair of actuator/frame
+    envelopes, over the hip workspace
+    (yaw x roll x pitch grid of the left leg, right leg in swing) and the standing pose."""
+    m = envelope_model(sp)
+    d = mujoco.MjData(m)
+    gaps = {}
+    grid = [(y, r, p) for y in np.linspace(-25, 25, steps) for r in np.linspace(-12, 25, steps)
+            for p in np.linspace(-100, 30, steps)]
+    for yaw, roll, pitch in [(0, 0, 0)] + grid:
+        pose = {**LEG_SWEEP_BASE, "l_hip_yaw_joint": D(yaw), "l_hip_roll_joint": D(roll), "l_hip_pitch_joint": D(pitch)}
+        mujoco.mj_resetData(m, d)
+        for name, q in pose.items():
+            d.qpos[m.joint(name).qposadr[0]] = q
+        mujoco.mj_forward(m, d)
+        for c in d.contact[:d.ncon]:
+            b1, b2 = sorted((m.body(m.geom_bodyid[c.geom1]).name, m.body(m.geom_bodyid[c.geom2]).name))
+            if b1 == b2 or "world" in (b1, b2):
+                continue
+            key = (b1, b2)
+            if c.dist * 1000 < gaps.get(key, (1e9,))[0]:
+                gaps[key] = (c.dist * 1000, (yaw, roll, pitch))
+    return gaps
+
+
 def random_poses(sp, n, limit=2.0, seed=0):
     """Joint angles drawn uniformly inside every joint's limits; returns the share of poses with a shell contact
     deeper than limit and the body pairs that collide most often."""
@@ -116,9 +156,16 @@ def random_poses(sp, n, limit=2.0, seed=0):
     return hits / n, sorted(pairs.items(), key=lambda kv: -kv[1])
 
 
+# Leg joints are swept with the other leg in swing (hip -30 deg, knee 60 deg, abducted 8 deg) and the arms 20 deg out,
+# which is how hip roll and yaw are used in walking; a straight other leg and hanging arms are checked by the poses
+# above. The 8 deg swing abduction is a gait constraint for Rev.C (see docs/engineering/hou01_revc_phase1.md).
+LEG_SWEEP_BASE = {**STAND, **legs("r", -30, 60, roll=8),
+                  "l_shoulder_roll_joint": D(20), "r_shoulder_roll_joint": -D(20)}
+
+
 def joint_sweep(sp, limit=2.0, steps=61):
-    """Each joint alone, from the standing pose, across its full range: the part of the range the shell leaves
-    free (contiguous, around the standing angle), in degrees."""
+    """Each joint alone across its full range, from the standing pose (leg joints: from LEG_SWEEP_BASE): the part of
+    the range the shell leaves free (contiguous, around the starting angle), in degrees."""
     m = model(sp)
     d = mujoco.MjData(m)
     nested = contacts(m, d, STAND)
@@ -128,16 +175,19 @@ def joint_sweep(sp, limit=2.0, steps=61):
             continue
         name = m.joint(j).name
         lo, hi = m.jnt_range[j]
-        q0 = min(max(STAND.get(name, 0.0), lo), hi)
-        free = [q0, q0]
+        base = LEG_SWEEP_BASE if name.startswith("l_") and any(k in name for k in ("hip", "knee", "ankle")) else STAND
+        q0 = min(max(base.get(name, 0.0), lo), hi)
+        free, blocker = [q0, q0], []
         for end, step in ((1, (hi - q0) / steps), (0, (lo - q0) / steps)):
             for k in range(1, steps + 1):
                 q = q0 + k * step
-                new = {kk: v - nested.get(kk, 0.0) for kk, v in contacts(m, d, {**STAND, name: q}).items()}
-                if any(v > limit for v in new.values()):
+                new = {kk: v - nested.get(kk, 0.0) for kk, v in contacts(m, d, {**base, name: q}).items()}
+                bad = [kk for kk, v in new.items() if v > limit]
+                if bad:
+                    blocker += bad[:1]
                     break
                 free[end] = q
-        out[name] = (math.degrees(lo), math.degrees(hi), math.degrees(free[0]), math.degrees(free[1]))
+        out[name] = (math.degrees(lo), math.degrees(hi), math.degrees(free[0]), math.degrees(free[1]), blocker)
     return out
 
 
@@ -146,14 +196,21 @@ def main():
     ap.add_argument("--rev", choices=sorted(SPECS), default="b")
     ap.add_argument("--limit", type=float, default=2.0, help="allowed penetration, mm")
     ap.add_argument("--sweep", action="store_true", help="also sweep each joint alone across its range")
+    ap.add_argument("--envelopes", action="store_true", help="actuator envelope gaps over the hip workspace")
     ap.add_argument("--random", type=int, default=0, help="also test this many random poses inside the limits")
     a = ap.parse_args()
     worst = run(SPECS[a.rev], a.limit)
     if a.sweep:
         print("joint sweeps (limit, then shell-free range, deg):")
-        for n, (lo, hi, flo, fhi) in joint_sweep(SPECS[a.rev], a.limit).items():
-            mark = "" if (abs(flo - lo) < 4 and abs(fhi - hi) < 4) else "   <- shell blocks part of the range"
+        for n, (lo, hi, flo, fhi, who) in joint_sweep(SPECS[a.rev], a.limit).items():
+            mark = "" if (abs(flo - lo) < 4 and abs(fhi - hi) < 4) else "   <- blocked by " + ", ".join(
+                "/".join(p) for p in who)
             print(f"  {n:24s} {lo:6.0f} {hi:6.0f}   {flo:6.0f} {fhi:6.0f}{mark}")
+    if a.envelopes:
+        gaps = envelope_gaps(SPECS[a.rev])
+        print("actuator envelopes closer than 20 mm anywhere in the hip workspace (gap, mm):")
+        for (x, y), (v, at) in sorted(gaps.items(), key=lambda kv: kv[1][0]):
+            print(f"  {x}/{y}: {v:.0f} at hip yaw/roll/pitch {at[0]:.0f}/{at[1]:.0f}/{at[2]:.0f} deg")
     if a.random:
         share, pairs = random_poses(SPECS[a.rev], a.random, a.limit)
         print(f"random poses: {100 * share:.0f} % of {a.random} collide; most often: "
