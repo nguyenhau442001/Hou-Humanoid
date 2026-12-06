@@ -1,5 +1,9 @@
 # HOU-01 Rev.C, Phase 2 plan: upper body
 
+> Changed during implementation (see `hou01_revc_phase2.md`): fingers 90 mm and palm 80 mm (72 mm fingers could
+> not hold a 50 mm cylinder), forearm 220 mm to keep the span, finger actuator 1.7 Nm, shoulder roll −60° to +165°,
+> elbow on RS03; cross-body reach needs waist yaw.
+
 Written before any model change, as the Phase 2 authorization asks. Hand calculations here are checked against the
 simulation in `hou01_revc_phase2.md` once the model exists.
 

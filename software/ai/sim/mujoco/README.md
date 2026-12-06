@@ -90,3 +90,8 @@ the pelvis beam and the cable loops; `clearance_hou01.py --rev c --sweep --envel
 pelvis designs against it (unvalidated model); `ankle_linkage.limit_ankle_torque()` is the ankle guard a balance
 controller calls.
 
+Rev.C Phase 2 (`hou01c2_mjcf.py`, `hou01c2.xml`): 1,750 mm arm span, 2-DoF wrist on two RS00, five-finger hand with six
+actuators. `reach_hou01.py` (inverse-kinematics reachability and workspace), `hand_rig.py` (power grasp and pinch on a
+fixed palm) and `phase2_hou01c.py` (arm actuator sizing, lower-body effect). Results:
+`docs/engineering/hou01_revc_phase2.md`.
+
