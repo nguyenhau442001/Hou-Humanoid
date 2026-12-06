@@ -137,6 +137,29 @@ def envelope_gaps(sp, steps=7):
     return gaps
 
 
+def arm_envelope_gaps(sp, samples=2000, seed=2):
+    """Smallest gap (mm) between actuator envelopes over random left-arm poses inside the limits (arm, torso and
+    pelvis pairs only), with the pose where it happens."""
+    m = envelope_model(sp)
+    d = mujoco.MjData(m)
+    rng = np.random.default_rng(seed)
+    arm = [m.joint(f"l_{n}_joint").id for n in ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow")]
+    gaps = {}
+    for _ in range(samples):
+        pose = {**ARM_REST_BASE, **{m.joint(j).name: rng.uniform(*m.jnt_range[j]) for j in arm}}
+        mujoco.mj_resetData(m, d)
+        for name, q in pose.items():
+            d.qpos[m.joint(name).qposadr[0]] = q
+        mujoco.mj_forward(m, d)
+        for c in d.contact[:d.ncon]:
+            b1, b2 = sorted((m.body(m.geom_bodyid[c.geom1]).name, m.body(m.geom_bodyid[c.geom2]).name))
+            if b1 == b2 or "world" in (b1, b2) or not any(k in b1 + b2 for k in ("shoulder", "arm", "elbow")):
+                continue
+            if c.dist * 1000 < gaps.get((b1, b2), (1e9,))[0]:
+                gaps[(b1, b2)] = (c.dist * 1000, tuple(round(math.degrees(pose[m.joint(j).name])) for j in arm))
+    return gaps
+
+
 def random_poses(sp, n, limit=2.0, seed=0):
     """Joint angles drawn uniformly inside every joint's limits; returns the share of poses with a shell contact
     deeper than limit and the body pairs that collide most often."""
@@ -214,6 +237,10 @@ def main():
         print("actuator envelopes closer than 20 mm anywhere in the hip workspace (gap, mm):")
         for (x, y), (v, at) in sorted(gaps.items(), key=lambda kv: kv[1][0]):
             print(f"  {x}/{y}: {v:.0f} at hip yaw/roll/pitch {at[0]:.0f}/{at[1]:.0f}/{at[2]:.0f} deg")
+    if a.envelopes and "c2" in a.rev:
+        print("arm actuator envelopes closer than 20 mm over random arm poses (gap, mm; shoulder p/r/y, elbow deg):")
+        for (x, y), (v, at) in sorted(arm_envelope_gaps(SPECS[a.rev]).items(), key=lambda kv: kv[1][0]):
+            print(f"  {x}/{y}: {v:.0f} at {at}")
     if a.random:
         share, pairs = random_poses(SPECS[a.rev], a.random, a.limit)
         print(f"random poses: {100 * share:.0f} % of {a.random} collide; most often: "
