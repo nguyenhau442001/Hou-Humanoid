@@ -103,3 +103,50 @@ def test_revc_single_support_gate():                    # P1.5
     hip = check.SPECS["c"].ACT["RS04x2"]
     assert rows[0.0]["l_hip_roll_joint"] <= 35.0 * 2 * 0.9           # static load within the enclosed rating
     assert rows[3.0]["l_hip_roll_joint"] <= 0.6 * hip[1]              # push within 0.6 of peak
+
+
+# Rev.C Phase 2 (docs/engineering/hou01_revc_phase2.md)
+
+@needs_mujoco
+def test_revc2_up_to_date_and_proportions():
+    import mujoco
+    from hou01c2_mjcf import OUT, mjcf
+    assert OUT.read_text() == mjcf()
+    m = check.load(check.SPECS["c2"])
+    d = mujoco.MjData(m)
+    mujoco.mj_forward(m, d)
+    reach = d.body("l_shoulder_pitch_link").xpos[2] - d.site("l_middle_tip").xpos[2]
+    span = 2 * (d.body("l_shoulder_pitch_link").xpos[1] + reach)
+    assert 1.74 <= span <= 1.76                                    # 1,750 mm target
+
+
+@needs_mujoco
+def test_revc2_reachability():
+    import reach_hou01 as reach
+    m, d, nested = reach.setup(check.SPECS["c2"])
+    for name, (target, both, waist) in reach.TARGETS.items():
+        if "cross-body" in name and not waist:
+            continue                                               # cross-body reach needs the waist, as tested next
+        err, hits, _, _ = reach.solve(m, d, nested, target, both, waist, seeds=30)
+        assert err <= reach.TOL and not hits, name
+
+
+@needs_mujoco
+def test_revc2_hand_grasp_and_fingertip():
+    import hand_rig
+    _, slip = hand_rig.grasp(2.0)
+    assert slip < 0.01                                             # 2 kg cylinder held by friction alone
+    assert check.SPECS["c2"].ACT["FINGER"][0] / hand_rig.fingertip_lever(-45.0) >= 10.0
+
+
+@needs_mujoco
+def test_revc2_arm_sizing():
+    import mujoco
+    import phase2_hou01c as sizing
+    m = check.load(check.SPECS["c2"])
+    d = mujoco.MjData(m)
+    d.qpos[m.joint("l_shoulder_pitch_joint").qposadr[0]] = -1.5708
+    mujoco.mj_forward(m, d)
+    t = sizing.torques(m, d, 2.0)
+    act = check.SPECS["c2"].ACT
+    assert t["shoulder_pitch"] <= 0.7 * act["RS04"][0] and t["elbow"] <= 0.7 * act["RS03"][0]
