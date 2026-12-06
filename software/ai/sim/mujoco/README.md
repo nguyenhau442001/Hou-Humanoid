@@ -86,4 +86,7 @@ Rev.C Phase 1 (`hou01c_mjcf.py`, `hou01c.xml`): new hip (RS04 + 2:1 belt hip rol
 actuator envelopes) and a two-RS03 parallel ankle (`ankle_linkage.py`). `phase1_hou01c.py` sizes the hip transmission,
 the pelvis beam and the cable loops; `clearance_hou01.py --rev c --sweep --envelopes` checks the workspace. Results:
 `docs/engineering/hou01_revc_phase1.md`.
+`thermal_hou01c.py` turns the RS04 datasheet ratings into a heat-path requirement for the hip roll and checks two
+pelvis designs against it (unvalidated model); `ankle_linkage.limit_ankle_torque()` is the ankle guard a balance
+controller calls.
 
