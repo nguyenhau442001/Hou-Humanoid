@@ -20,14 +20,16 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hou01_mjcf  # noqa: E402
 import hou01b_mjcf  # noqa: E402
+import hou01c_mjcf  # noqa: E402
 
-SPECS = {"a": hou01_mjcf, "b": hou01b_mjcf}          # Rev.A (A+ look) and Rev.B (athletic)
+SPECS = {"a": hou01_mjcf, "b": hou01b_mjcf, "c": hou01c_mjcf}   # Rev.A (A+), Rev.B (athletic), Rev.C (Phase 1)
 spec = hou01_mjcf
 
 
 def rated_torque(sp):
     r = {f"{s}_{n}_joint": sp.ACT[a][0] for s in "lr" for n, *_, a in sp.LEG + sp.ARM}
     r.update({f"{n}_joint": sp.ACT[a][0] for n, *_, a in sp.BODY})
+    r.update(getattr(sp, "RATED", {}))                   # actuators that are not on a joint (Rev.C ankle tendons)
     return r
 
 
@@ -56,7 +58,10 @@ def settle(model, targets, seconds):
     sole = min(data.site(f"{s}_sole").xpos[2] for s in "lr")
     data.qpos[2] -= sole - 0.001                              # feet on the floor
     for i in range(model.nu):
-        data.ctrl[i] = targets.get(model.actuator(i).name, 0.0)
+        if model.actuator_trntype[i] == mujoco.mjtTrn.mjTRN_TENDON:     # target = the tendon's length at the pose
+            data.ctrl[i] = data.ten_length[model.actuator_trnid[i, 0]]
+        else:
+            data.ctrl[i] = targets.get(model.actuator(i).name, 0.0)
     mujoco.mj_forward(model, data)
     steps = int(seconds / model.opt.timestep)
     tail, forces, z_min = steps // 2, [], data.qpos[2]
@@ -126,7 +131,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--squat", type=float, default=60.0, help="knee bend of the squat, deg")
     ap.add_argument("--seconds", type=float, default=3.0)
-    ap.add_argument("--rev", choices=sorted(SPECS), default="a", help="a: Rev.A (A+), b: Rev.B (athletic)")
+    ap.add_argument("--rev", choices=sorted(SPECS), default="a", help="a: Rev.A (A+), b: Rev.B, c: Rev.C Phase 1")
     a = ap.parse_args()
     return 1 if failed(run(a.squat, a.seconds, sp=SPECS[a.rev])) else 0
 
