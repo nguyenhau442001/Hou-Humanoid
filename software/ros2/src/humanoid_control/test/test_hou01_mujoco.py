@@ -67,8 +67,20 @@ def test_revc_ankle_linkage_gate():                     # P1.3 and P1.4: no nump
     s = al.summary(al.Geometry(), al.analyse(al.Geometry(), 15))
     assert s["reach"] == 1.0 and len(s["det_sign"]) == 1          # whole workspace reachable, no singularity
     assert s["trans_min"] >= 35 and s["trans_max"] <= 145          # clear of dead points
-    for case in ("one-foot stance (statics)", "roll at the foot-edge limit, stance", "push-off, 0.9 Nm/kg x 55 kg"):
-        assert s["motor"][case] <= 0.6 * al.RS03_PEAK
+    assert s["trans_min"] >= 40 and s["cond_max"] <= 1.5 and s["det_margin"] >= 0.5   # Decision 2 margins
+    for case, worst in s["motor"].items():                         # every case, the combined one included
+        assert worst <= 0.6 * al.RS03_PEAK, case
+
+
+def test_revc_ankle_guard():                            # Decision 2: the controller constraint
+    import math
+    import ankle_linkage as al
+    calm = al.limit_ankle_torque(0.0, 0.0, 9.0, 5.0)
+    assert not calm["step_needed"] and calm["tau_roll"] == 5.0
+    edge = al.limit_ankle_torque(0.0, 0.0, 9.0, 45.0)               # more roll than the foot can take
+    assert edge["step_needed"] and abs(edge["tau_roll"]) <= al.MASS_NOW * al.G * 0.075
+    heavy = al.limit_ankle_torque(math.radians(20), math.radians(10), 70.0, 30.0)
+    assert heavy["motor"] <= 0.6 * al.RS03_PEAK + 1e-6 and heavy["step_needed"]
 
 
 @needs_mujoco

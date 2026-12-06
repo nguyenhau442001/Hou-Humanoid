@@ -156,11 +156,13 @@ def random_poses(sp, n, limit=2.0, seed=0):
     return hits / n, sorted(pairs.items(), key=lambda kv: -kv[1])
 
 
-# Leg joints are swept with the other leg in swing (hip -30 deg, knee 60 deg, abducted 8 deg) and the arms 20 deg out,
-# which is how hip roll and yaw are used in walking; a straight other leg and hanging arms are checked by the poses
-# above. The 8 deg swing abduction is a gait constraint for Rev.C (see docs/engineering/hou01_revc_phase1.md).
+# Leg joints are swept with the other leg in swing (hip -30 deg, knee 60 deg, abducted 8 deg) and the arms resting
+# 12 deg out, which is how hip roll and yaw are used in walking; a straight other leg and hanging arms are checked by
+# the poses above. The 8 deg swing abduction and the 12 deg arm rest are Rev.C operating conditions
+# (docs/engineering/hou01_revc_phase1.md).
 LEG_SWEEP_BASE = {**STAND, **legs("r", -30, 60, roll=8),
-                  "l_shoulder_roll_joint": D(20), "r_shoulder_roll_joint": -D(20)}
+                  "l_shoulder_roll_joint": D(12), "r_shoulder_roll_joint": -D(12)}
+ARM_REST_BASE = {**STAND, "l_shoulder_roll_joint": D(12), "r_shoulder_roll_joint": -D(12)}
 
 
 def joint_sweep(sp, limit=2.0, steps=61):
@@ -175,7 +177,8 @@ def joint_sweep(sp, limit=2.0, steps=61):
             continue
         name = m.joint(j).name
         lo, hi = m.jnt_range[j]
-        base = LEG_SWEEP_BASE if name.startswith("l_") and any(k in name for k in ("hip", "knee", "ankle")) else STAND
+        legs_joint = name.startswith("l_") and any(k in name for k in ("hip", "knee", "ankle"))
+        base = LEG_SWEEP_BASE if legs_joint else ARM_REST_BASE
         q0 = min(max(base.get(name, 0.0), lo), hi)
         free, blocker = [q0, q0], []
         for end, step in ((1, (hi - q0) / steps), (0, (lo - q0) / steps)):
