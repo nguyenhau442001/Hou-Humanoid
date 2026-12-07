@@ -30,7 +30,7 @@ jobs:
         run: pip install cadquery matplotlib
 
       - name: Install Pinocchio, MuJoCo and shapely
-        run: pip install pin mujoco shapely
+        run: pip install pin mujoco shapely markdown
 
       - name: Clearance, servo removal, tool access, both legs
         working-directory: hardware/mechanical
@@ -39,6 +39,9 @@ jobs:
       - name: Assembly guide matches the CAD
         working-directory: hardware/mechanical
         run: python gen_docs.py --check
+
+      - name: YuHou-01 report pages match their Markdown
+        run: python docs/engineering/md_html.py --check
 
       - name: URDF twin matches the CAD and loads in Pinocchio and MuJoCo
         working-directory: hardware/mechanical
