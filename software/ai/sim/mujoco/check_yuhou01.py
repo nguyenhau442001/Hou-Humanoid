@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check HOU-01 (hou01.xml) in MuJoCo physics: mass, height, and whether the assumed actuators hold the robot
+"""Check YuHou-01 (yuhou01.xml) in MuJoCo physics: mass, height, and whether the assumed actuators hold the robot
 standing and in a squat. Each pose is held for a few seconds by the joint position servos; the report gives, per
 joint, the mean torque against the actuator's rated (continuous) and peak torque.
 
-    python3 sim/mujoco/check_hou01.py
-    python3 sim/mujoco/check_hou01.py --squat 60
+    python3 sim/mujoco/check_yuhou01.py
+    python3 sim/mujoco/check_yuhou01.py --squat 60
 
 Exit code 1 if the robot falls or a joint needs more than its peak torque.
 """
@@ -18,14 +18,14 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import hou01_mjcf  # noqa: E402
-import hou01b_mjcf  # noqa: E402
-import hou01c2_mjcf  # noqa: E402
-import hou01c_mjcf  # noqa: E402
+import yuhou01_mjcf  # noqa: E402
+import yuhou01b_mjcf  # noqa: E402
+import yuhou01c2_mjcf  # noqa: E402
+import yuhou01c_mjcf  # noqa: E402
 
 # Rev.A (A+), Rev.B (athletic), Rev.C Phase 1, Rev.C Phase 2
-SPECS = {"a": hou01_mjcf, "b": hou01b_mjcf, "c": hou01c_mjcf, "c2": hou01c2_mjcf}
-spec = hou01_mjcf
+SPECS = {"a": yuhou01_mjcf, "b": yuhou01b_mjcf, "c": yuhou01c_mjcf, "c2": yuhou01c2_mjcf}
+spec = yuhou01_mjcf
 
 
 def rated_torque(sp):

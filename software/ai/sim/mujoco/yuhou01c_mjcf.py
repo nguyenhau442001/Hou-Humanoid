@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""HOU-01 Rev.C, Phase 1 (hip and ankle), as a MuJoCo model. Rev.A and Rev.B are not touched: this file builds on the
+"""YuHou-01 Rev.C, Phase 1 (hip and ankle), as a MuJoCo model. Rev.A and Rev.B are not touched: this file builds on the
 Rev.B generator and changes only the hip, the ankle and what they force (pelvis, mass budget).
 
-Phase 1 changes (why, evidence and trade-offs: docs/engineering/hou01_revc_phase1.md):
+Phase 1 changes (why, evidence and trade-offs: docs/engineering/yuhou01_revc_phase1.md):
 - Hip roll: RS04 through a 2:1 timing belt; the motor sits above the hip on the yaw link, the belt behind it.
   Joint rating 35 x 2 x 0.9 = 63 Nm rated, 216 Nm peak (enclosed RS04 rating, 90 % transmission efficiency assumed).
 - Knee: the Rev.B 2:1 linkage, now also derated: 63 / 216 Nm. Direct RS04 joints are rated 35 Nm, not 40.
@@ -11,13 +11,13 @@ Phase 1 changes (why, evidence and trade-offs: docs/engineering/hou01_revc_phase
 - Ankle: two RS03 high on the shank drive pitch and roll through cranks and rods (ankle_linkage.py). In MuJoCo the two
   loops are two fixed tendons whose coefficients are the linkage Jacobian at neutral; their actuators are the motors.
   The real Jacobian changes over the workspace (condition number up to 1.31), which this model leaves out.
-- Actuator envelopes (real RS04 / RS03 sizes) are collision-only geoms in group 4, so clearance_hou01.py --envelopes
+- Actuator envelopes (real RS04 / RS03 sizes) are collision-only geoms in group 4, so clearance_yuhou01.py --envelopes
   can check motor against motor and motor against frame.
 Shell: Rev.B's, except the pelvis, hips and shanks, which are reshaped only as far as the new actuators need. No
 cosmetic work in Phase 1.
 
-    python3 sim/mujoco/hou01c_mjcf.py           # writes hou01c.xml
-    python3 sim/mujoco/hou01c_mjcf.py --check   # exit 1 if hou01c.xml is out of date
+    python3 sim/mujoco/yuhou01c_mjcf.py           # writes yuhou01c.xml
+    python3 sim/mujoco/yuhou01c_mjcf.py --check   # exit 1 if yuhou01c.xml is out of date
 """
 import sys
 from pathlib import Path
@@ -25,10 +25,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ankle_linkage as AL  # noqa: E402
-import hou01_mjcf as A  # noqa: E402
-import hou01b_mjcf as B  # noqa: E402
+import yuhou01_mjcf as A  # noqa: E402
+import yuhou01b_mjcf as B  # noqa: E402
 
-OUT = HERE / "hou01c.xml"
+OUT = HERE / "yuhou01c.xml"
 H = A.H
 g = B.g
 ETA = 0.9                                              # assumed efficiency of each 2:1 stage
@@ -118,9 +118,9 @@ def ankle_tendons():
     return "\n".join(ten), "\n".join(act)
 
 
-OVERRIDES = {**B.OVERRIDES, "MODEL": "hou01c", "ACT": ACT, "LEG": LEG, "MASS": MASS, "HIP_Y": HIP_HALF}
+OVERRIDES = {**B.OVERRIDES, "MODEL": "yuhou01c", "ACT": ACT, "LEG": LEG, "MASS": MASS, "HIP_Y": HIP_HALF}
 
-# ratings per actuator name, for check_hou01.py (the ankle motors are tendon actuators)
+# ratings per actuator name, for check_yuhou01.py (the ankle motors are tendon actuators)
 RATED = {f"{s}_ankle_{k}": RS03_RATED for s in "lr" for k in "ab"}
 
 
@@ -151,7 +151,7 @@ def main():
     text = mjcf()
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text() != text:
-            print(f"{OUT.name} is out of date: run hou01c_mjcf.py")
+            print(f"{OUT.name} is out of date: run yuhou01c_mjcf.py")
             return 1
         return 0
     OUT.write_text(text)

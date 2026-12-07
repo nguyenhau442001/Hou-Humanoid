@@ -1,11 +1,11 @@
-# HOU-01 Rev.C Phase 2: upper body (arms, wrists, hands)
+# YuHou-01 Rev.C Phase 2: upper body (arms, wrists, hands)
 
-Simulation-only results for the model `software/ai/sim/mujoco/hou01c2.xml` (generator `hou01c2_mjcf.py`). The plan
-written before any model change is `hou01_revc_phase2_plan.md`; this report records what was built, what was measured
+Simulation-only results for the model `software/ai/sim/mujoco/yuhou01c2.xml` (generator `yuhou01c2_mjcf.py`). The plan
+written before any model change is `yuhou01_revc_phase2_plan.md`; this report records what was built, what was measured
 and what changed from the plan. Nothing here is a claim about walking: all numbers are statics, kinematics or a
 fixed-palm grasp rig.
 
-Untouched: Rev.A (`hou01.xml`), Rev.B (`hou01b.xml`), the A+ reference, the Phase 1 model `hou01c.xml`, the hip
+Untouched: Rev.A (`yuhou01.xml`), Rev.B (`yuhou01b.xml`), the A+ reference, the Phase 1 model `yuhou01c.xml`, the hip
 geometry, the ankle linkage and every lower-body actuator position (all generators pass `--check`). Height stays
 1,740 mm. The Mico face and the white / navy / orange palette are unchanged. No cosmetic shell work was done: the arm
 shells are working volumes for clearance checks.
@@ -104,7 +104,7 @@ The 1.0 friction coefficient is an assumption for rubber pads. The 72 mm fingers
 ## 4. Reachability
 
 Damped-least-squares IK on the left palm centre, 60 random seeds, pass = error ≤ 20 mm and no shell contact
-(`reach_hou01.py`).
+(`reach_yuhou01.py`).
 
 | Target | Arm only | With waist yaw |
 | --- | --- | --- |
@@ -122,7 +122,7 @@ Collision-free workspace of one palm: 0.44 m³ (20,000 random arm poses, 50 mm v
 
 ## 5. Collision
 
-- 18 whole-body poses (`clearance_hou01.py --rev c2`): all clear except "arms at sides" at 6°, which is the known
+- 18 whole-body poses (`clearance_yuhou01.py --rev c2`): all clear except "arms at sides" at 6°, which is the known
   reason for the 12° rest.
 - Joint sweeps from the rest pose: shoulder roll is free from 10° outward (forearm on the hip roll housing below that);
   wrist pitch is free to −65° with the arm hanging.
@@ -132,7 +132,7 @@ Collision-free workspace of one palm: 0.44 m³ (20,000 random arm poses, 50 mm v
 
 ## 6. Actuator sizing
 
-Static joint torque with the Phase 2 masses (`phase2_hou01c.py`); ratios are to rated / peak.
+Static joint torque with the Phase 2 masses (`phase2_yuhou01c.py`); ratios are to rated / peak.
 
 | Case | Joint | Torque | Actuator | Ratio |
 | --- | --- | --- | --- | --- |

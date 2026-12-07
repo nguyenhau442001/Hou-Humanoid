@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""HOU-01, the human-size humanoid (1.74 m, about 48 kg), as a MuJoCo model. Simulation only: no CAD yet, so this
-file is the single source of the dimensions, the mass budget and the assumed actuators, and hou01.xml is generated
+"""YuHou-01, the human-size humanoid (1.74 m, about 48 kg), as a MuJoCo model. Simulation only: no CAD yet, so this
+file is the single source of the dimensions, the mass budget and the assumed actuators, and yuhou01.xml is generated
 from it.
 
 Dimensions: segment heights of a 1.74 m adult (Drillis and Contini ratios), shoulders widened for the A3 look.
@@ -12,15 +12,15 @@ Actuators: never bought, taken from the RobStride datasheets (rated / peak torqu
     RS02   6 /  17 Nm, 0.41 kg    shoulder yaw, elbow, neck
 The ankle pitch is two RS03 driving the foot through a parallel linkage, modelled as one joint with twice the torque.
 
-    python3 sim/mujoco/hou01_mjcf.py           # writes hou01.xml
-    python3 sim/mujoco/hou01_mjcf.py --check   # exit 1 if hou01.xml is out of date
+    python3 sim/mujoco/yuhou01_mjcf.py           # writes yuhou01.xml
+    python3 sim/mujoco/yuhou01_mjcf.py --check   # exit 1 if yuhou01.xml is out of date
 """
 import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "hou01.xml"
+OUT = HERE / "yuhou01.xml"
 
 H = 1.74
 HIP_Z, KNEE_Z, ANKLE_Z = 0.922, 0.496, 0.075        # joint heights above the sole, standing straight
@@ -29,10 +29,10 @@ WAIST_Z, SHOULDER_Z, NECK_Z = 0.100, 0.400, 0.458   # above the pelvis origin / 
 UPPER_ARM, FOREARM = 0.310, 0.250
 PELVIS_BOX, TORSO_BOX, HEAD_BOX = "0.09 0.15 0.07", "0.11 0.17 0.21", "0.13 0.15 0.12"   # mass geoms, half sizes
 FOOT_BOX = "0.13 0.05 0.02"
-MODEL = "hou01"
+MODEL = "yuhou01"
 HEAD_H = 0.26                                        # head height above the neck pitch axis
 
-ACT = {  # rated Nm, peak Nm, then the stiff position-hold gains kp, kv of check_hou01.py
+ACT = {  # rated Nm, peak Nm, then the stiff position-hold gains kp, kv of check_yuhou01.py
     "RS04": (40.0, 120.0, 800.0, 20.0),
     "RS03": (20.0, 60.0, 400.0, 10.0),
     "2xRS03": (40.0, 120.0, 800.0, 20.0),
@@ -275,7 +275,7 @@ def main():
     text = mjcf()
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text() != text:
-            print(f"{OUT.name} is out of date: run hou01_mjcf.py")
+            print(f"{OUT.name} is out of date: run yuhou01_mjcf.py")
             return 1
         return 0
     OUT.write_text(text)

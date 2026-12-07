@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HOU-01 Rev.C Phase 2 hand on a test rig (the same hand as hou01c2.xml, palm fixed in the world).
+"""YuHou-01 Rev.C Phase 2 hand on a test rig (the same hand as yuhou01c2.xml, palm fixed in the world).
 
 1. Power grasp: a 50 mm cylinder lies across the palm; the four fingers close on it with gravity off,
    then gravity is turned on along the cylinder axis, so only friction from the grip holds it. The heaviest cylinder
@@ -22,7 +22,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import hou01c2_mjcf as P2  # noqa: E402
+import yuhou01c2_mjcf as P2  # noqa: E402
 
 R_CYL, L_CYL = 0.025, 0.12
 

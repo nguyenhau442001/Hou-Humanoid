@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HOU-01 Rev.C hip roll thermal path (Decision 1): a steady-state lumped model, NOT validated. It turns the two RS04
+"""YuHou-01 Rev.C hip roll thermal path (Decision 1): a steady-state lumped model, NOT validated. It turns the two RS04
 datasheet ratings into a requirement on the robot's own heat path, then checks one proposed design against it.
 
 Method
@@ -15,14 +15,14 @@ Method
 Absolute temperatures need the winding limit, which the sources found do not give: dT_RATED (winding rise at the
 rating) is an assumption, so the temperatures are illustrative; the resistance requirement does not depend on it.
 
-    python3 sim/mujoco/thermal_hou01c.py
+    python3 sim/mujoco/thermal_yuhou01c.py
 """
 import sys
 
 TAU_BIG, A_BIG = 40.0, 0.345 * 0.345                  # Nm, m^2 plate (one face)
 TAU_SMALL, A_SMALL = 35.0, 0.220 * 0.200
 H_PLATE = (6.0, 8.0, 10.0, 12.0)                       # W/m^2K, natural convection + radiation; spread, not known
-RMS_ACT = 25.6                                         # Nm, hip roll RMS at the actuator (phase1_hou01c.py)
+RMS_ACT = 25.6                                         # Nm, hip roll RMS at the actuator (phase1_yuhou01c.py)
 TARGET = 0.70
 DT_RATED = 80.0                                        # K winding rise at the rating: an assumption
 T_AMB = 30.0                                           # degC inside a room, plus the shell

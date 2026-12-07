@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HOU-01 Rev.C ankle: two RS03 high on the shank drive ankle pitch and roll through two cranks and two rods (a
+"""YuHou-01 Rev.C ankle: two RS03 high on the shank drive ankle pitch and roll through two cranks and two rods (a
 parallel, two-loop linkage). Kinematics, Jacobian, torque mapping and singularity check over the whole ankle workspace,
 gates P1.3 and P1.4.
 
@@ -27,7 +27,7 @@ ROLL = (-15.0, 15.0)
 G = 9.81
 
 # joint loads to carry, Nm (pitch, roll), each over the part of the workspace where it can occur (pitch, roll ranges in
-# deg); see docs/engineering/hou01_revc_phase1.md for where each comes from
+# deg); see docs/engineering/yuhou01_revc_phase1.md for where each comes from
 MASS_NOW, MASS_BUDGET = 51.5, 55.0                     # Rev.C model mass and its Phase 1 budget ceiling, kg
 EDGE = MASS_BUDGET * G * 0.075                         # roll moment at the foot-edge limit, budget mass, 150 mm foot
 EDGE_NOW = MASS_NOW * G * 0.075                        # the same for today's model: 37.9 Nm

@@ -50,21 +50,21 @@ jobs:
       - name: The demo walks, turns and waves on the CAD robot in MuJoCo
         run: python software/ai/sim/mujoco/check_mujoco.py --no-write
 
-      - name: HOU-01 model (hou01.xml) matches its spec and holds its poses
+      - name: YuHou-01 model (yuhou01.xml) matches its spec and holds its poses
         run: |
-          python software/ai/sim/mujoco/hou01_mjcf.py --check
-          python software/ai/sim/mujoco/check_hou01.py
-          python software/ai/sim/mujoco/hou01b_mjcf.py --check
-          python software/ai/sim/mujoco/check_hou01.py --rev b --squat 90
-          python software/ai/sim/mujoco/clearance_hou01.py --rev b
-          python software/ai/sim/mujoco/hou01c_mjcf.py --check
+          python software/ai/sim/mujoco/yuhou01_mjcf.py --check
+          python software/ai/sim/mujoco/check_yuhou01.py
+          python software/ai/sim/mujoco/yuhou01b_mjcf.py --check
+          python software/ai/sim/mujoco/check_yuhou01.py --rev b --squat 90
+          python software/ai/sim/mujoco/clearance_yuhou01.py --rev b
+          python software/ai/sim/mujoco/yuhou01c_mjcf.py --check
           python software/ai/sim/mujoco/ankle_linkage.py
-          python software/ai/sim/mujoco/phase1_hou01c.py
-          python software/ai/sim/mujoco/thermal_hou01c.py
-          python software/ai/sim/mujoco/hou01c2_mjcf.py --check
-          python software/ai/sim/mujoco/reach_hou01.py
+          python software/ai/sim/mujoco/phase1_yuhou01c.py
+          python software/ai/sim/mujoco/thermal_yuhou01c.py
+          python software/ai/sim/mujoco/yuhou01c2_mjcf.py --check
+          python software/ai/sim/mujoco/reach_yuhou01.py
           python software/ai/sim/mujoco/hand_rig.py
-          python software/ai/sim/mujoco/phase2_hou01c.py
+          python software/ai/sim/mujoco/phase2_yuhou01c.py
 
       - name: N3 drawing matches the CAD (dimensions, features, layout)
         working-directory: hardware/mechanical

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Reachability of the HOU-01 Rev.C Phase 2 arms (hou01c2.xml): inverse kinematics of the palm centre to the test
+"""Reachability of the YuHou-01 Rev.C Phase 2 arms (yuhou01c2.xml): inverse kinematics of the palm centre to the test
 targets of the Phase 2 plan, from several starting poses, inside the joint limits; each solution is then checked for
-shell collisions (visual shells made collidable, as in clearance_hou01.py). Also the reachable workspace of one hand.
+shell collisions (visual shells made collidable, as in clearance_yuhou01.py). Also the reachable workspace of one hand.
 
-    python3 sim/mujoco/reach_hou01.py
-    python3 sim/mujoco/reach_hou01.py --samples 20000      # workspace volume
+    python3 sim/mujoco/reach_yuhou01.py
+    python3 sim/mujoco/reach_yuhou01.py --samples 20000      # workspace volume
 """
 import argparse
 import math
@@ -16,8 +16,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import clearance_hou01 as clearance  # noqa: E402
-from check_hou01 import SPECS  # noqa: E402
+import clearance_yuhou01 as clearance  # noqa: E402
+from check_yuhou01 import SPECS  # noqa: E402
 
 ARM_JOINTS = ["shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow", "wrist_pitch", "wrist_yaw"]
 SHOULDER = np.array([0.0, 0.185, 1.422])              # left shoulder joint, standing (from the model)

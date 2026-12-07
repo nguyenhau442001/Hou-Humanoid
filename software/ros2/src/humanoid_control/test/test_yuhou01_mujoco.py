@@ -1,7 +1,7 @@
-"""HOU-01 (the 1.74 m simulation-only humanoid) in MuJoCo: the model is up to date with its spec, has the target
+"""YuHou-01 (the 1.74 m simulation-only humanoid) in MuJoCo: the model is up to date with its spec, has the target
 size and mass, and the assumed actuators hold it standing and in a squat. Skipped where MuJoCo is missing.
 
-    python3 -m pytest software/ros2/src/humanoid_control/test/test_hou01_mujoco.py
+    python3 -m pytest software/ros2/src/humanoid_control/test/test_yuhou01_mujoco.py
 """
 import sys
 from pathlib import Path
@@ -14,8 +14,8 @@ while REPO.parent != REPO and not (REPO / ".git").exists() and not (REPO / "AGEN
     REPO = REPO.parent
 sys.path.insert(0, str(REPO / "software" / "ai" / "sim" / "mujoco"))
 try:
-    import check_hou01 as check
-    import hou01_mjcf as spec
+    import check_yuhou01 as check
+    import yuhou01_mjcf as spec
 except ImportError:
     check = spec = None
 
@@ -40,7 +40,7 @@ def test_size_mass_and_static_poses():
 
 @needs_mujoco
 def test_revb_up_to_date_and_holds_squat():
-    from hou01b_mjcf import OUT, mjcf
+    from yuhou01b_mjcf import OUT, mjcf
     assert OUT.read_text() == mjcf()
     r = check.run(squat_deg=90.0, seconds=2.0, verbose=False, sp=check.SPECS["b"])
     assert abs(r["height"] - 1.74) < 0.005
@@ -49,16 +49,16 @@ def test_revb_up_to_date_and_holds_squat():
 
 @needs_mujoco
 def test_revb_shell_clears_every_pose():
-    import clearance_hou01 as clearance
+    import clearance_yuhou01 as clearance
     worst = clearance.run(check.SPECS["b"], verbose=False)
     assert all(v <= 2.0 for new in worst.values() for v in new.values())
 
 
-# Rev.C Phase 1 gates (docs/engineering/hou01_revc_phase1.md). Gates that are still open are documented, not tested.
+# Rev.C Phase 1 gates (docs/engineering/yuhou01_revc_phase1.md). Gates that are still open are documented, not tested.
 
 @needs_mujoco
 def test_revc_up_to_date():
-    from hou01c_mjcf import OUT, mjcf
+    from yuhou01c_mjcf import OUT, mjcf
     assert OUT.read_text() == mjcf()
 
 
@@ -85,7 +85,7 @@ def test_revc_ankle_guard():                            # Decision 2: the contro
 
 @needs_mujoco
 def test_revc_leg_workspace_gate():                     # P1.2
-    import clearance_hou01 as clearance
+    import clearance_yuhou01 as clearance
     sweep = clearance.joint_sweep(check.SPECS["c"])
     targets = {"l_hip_yaw_joint": (-25, 25), "l_hip_roll_joint": (-12, 25), "l_hip_pitch_joint": (-100, 30),
                "l_ankle_pitch_joint": (-40, 25), "l_ankle_roll_joint": (-15, 15)}
@@ -98,19 +98,19 @@ def test_revc_leg_workspace_gate():                     # P1.2
 
 @needs_mujoco
 def test_revc_single_support_gate():                    # P1.5
-    import statics_hou01 as statics
+    import statics_yuhou01 as statics
     _, rows = statics.run(check.SPECS["c"], (0.0, 3.0), verbose=False)
     hip = check.SPECS["c"].ACT["RS04x2"]
     assert rows[0.0]["l_hip_roll_joint"] <= 35.0 * 2 * 0.9           # static load within the enclosed rating
     assert rows[3.0]["l_hip_roll_joint"] <= 0.6 * hip[1]              # push within 0.6 of peak
 
 
-# Rev.C Phase 2 (docs/engineering/hou01_revc_phase2.md)
+# Rev.C Phase 2 (docs/engineering/yuhou01_revc_phase2.md)
 
 @needs_mujoco
 def test_revc2_up_to_date_and_proportions():
     import mujoco
-    from hou01c2_mjcf import OUT, mjcf
+    from yuhou01c2_mjcf import OUT, mjcf
     assert OUT.read_text() == mjcf()
     m = check.load(check.SPECS["c2"])
     d = mujoco.MjData(m)
@@ -122,7 +122,7 @@ def test_revc2_up_to_date_and_proportions():
 
 @needs_mujoco
 def test_revc2_reachability():
-    import reach_hou01 as reach
+    import reach_yuhou01 as reach
     m, d, nested = reach.setup(check.SPECS["c2"])
     for name, (target, both, waist) in reach.TARGETS.items():
         if "cross-body" in name and not waist:
@@ -142,7 +142,7 @@ def test_revc2_hand_grasp_and_fingertip():
 @needs_mujoco
 def test_revc2_arm_sizing():
     import mujoco
-    import phase2_hou01c as sizing
+    import phase2_yuhou01c as sizing
     m = check.load(check.SPECS["c2"])
     d = mujoco.MjData(m)
     d.qpos[m.joint("l_shoulder_pitch_joint").qposadr[0]] = -1.5708

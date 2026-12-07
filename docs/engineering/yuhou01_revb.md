@@ -1,22 +1,22 @@
-# HOU-01 Rev.B: athletic, human-scale redesign
+# YuHou-01 Rev.B: athletic, human-scale redesign
 
-Rev.B takes HOU-01 from the plump A+ look (Rev.A) to an adult, athletic build at the same 1.74 m, and keeps the Mico face.
+Rev.B takes YuHou-01 from the plump A+ look (Rev.A) to an adult, athletic build at the same 1.74 m, and keeps the Mico face.
 It is a simulation model only: no part has been drawn in CAD, no actuator bought. Rev.A stays in the repo as the reference.
 
 | File | What it is |
 |---|---|
-| `software/ai/sim/mujoco/hou01_mjcf.py`, `hou01.xml` | Rev.A, unchanged |
-| `software/ai/sim/mujoco/hou01b_mjcf.py`, `hou01b.xml` | Rev.B: only what differs from Rev.A |
-| `software/ai/sim/mujoco/check_hou01.py --rev b` | mass, height, stand and squat torques, CoM support margin |
-| `software/ai/sim/mujoco/clearance_hou01.py --rev b` | shell-to-shell collisions over 18 poses |
-| `software/ai/sim/mujoco/render_hou01.py --rev b` | the images on this page |
+| `software/ai/sim/mujoco/yuhou01_mjcf.py`, `yuhou01.xml` | Rev.A, unchanged |
+| `software/ai/sim/mujoco/yuhou01b_mjcf.py`, `yuhou01b.xml` | Rev.B: only what differs from Rev.A |
+| `software/ai/sim/mujoco/check_yuhou01.py --rev b` | mass, height, stand and squat torques, CoM support margin |
+| `software/ai/sim/mujoco/clearance_yuhou01.py --rev b` | shell-to-shell collisions over 18 poses |
+| `software/ai/sim/mujoco/render_yuhou01.py --rev b` | the images on this page |
 
-![Rev.B front, three-quarter, side, rear](../images/hou01/revb_views.png)
+![Rev.B front, three-quarter, side, rear](../images/yuhou01/revb_views.png)
 
 ## 1. What was wrong with A+ (Rev.A)
 
 - Mascot proportions: a 260 mm head (6.7 heads tall), short arm segments, small feet. Scaled up, it reads as a big toy.
-- The shell blocks the joints. `clearance_hou01.py --rev a` finds 11 of 18 poses with shell collisions: the thigh hits
+- The shell blocks the joints. `clearance_yuhou01.py --rev a` finds 11 of 18 poses with shell collisions: the thigh hits
   the pelvis by 38 mm in a 90° squat and 53 mm when sitting, the ankle cuff hits the boot by 35 mm in a squat, the
   shoulder cap hits the upper arm by 8 mm when the arm is raised, and the head hits the chest by 23 mm when looking down only 18°.
 - The knee is weak: holding a 90° squat needs 61.5 Nm, 1.54 × the rated torque of its RS04.
@@ -35,7 +35,7 @@ It is a simulation model only: no part has been drawn in CAD, no actuator bought
 | Mass | new budget | 51.1 kg (Rev.A 47.5 kg) |
 | Joints | | 23, as Rev.A |
 
-![Rev.A next to Rev.B, front and side](../images/hou01/reva_vs_revb.png)
+![Rev.A next to Rev.B, front and side](../images/yuhou01/reva_vs_revb.png)
 
 ## 3. Look
 
@@ -48,8 +48,8 @@ It is a simulation model only: no part has been drawn in CAD, no actuator bought
 - Legs: navy hip housings left visible, white thigh shell, a white knee guard over the navy knee drum with an orange
   accent, a navy ankle actuator pack on the back of the shank, white boot on a navy sole with an orange heel tab.
 
-![Head](../images/hou01/revb_head.png)
-![Shoulder and knee](../images/hou01/revb_joints.png)
+![Head](../images/yuhou01/revb_head.png)
+![Shoulder and knee](../images/yuhou01/revb_joints.png)
 
 ## 4. Joint and actuator packaging
 
@@ -82,7 +82,7 @@ In the model the masses and contacts sit on simple hidden geoms (group 3); the s
 
 ## 6. Evidence from simulation
 
-`check_hou01.py`: the pose is held 3 s by the joint position servos (stiff hold gains, no balance controller).
+`check_yuhou01.py`: the pose is held 3 s by the joint position servos (stiff hold gains, no balance controller).
 
 | | Rev.A | Rev.B |
 |---|---|---|
@@ -92,7 +92,7 @@ In the model the masses and contacts sit on simple hidden geoms (group 3); the s
 | 90° squat, knee | 61.5 Nm, 1.54 × rated | 60.7 Nm, 0.76 × rated |
 | Standing: CoM inside the support area | 102 mm | 115 mm |
 
-`clearance_hou01.py` (penetration allowed: 2 mm):
+`clearance_yuhou01.py` (penetration allowed: 2 mm):
 
 | Check from the brief | Poses | Rev.A | Rev.B |
 |---|---|---|---|
@@ -110,7 +110,7 @@ Rev.B passes only with three joint limits the shell imposes:
 - Shoulder roll (arm raise) limited to 165°: beyond it the upper arm touches the ear module.
 - Rest pose keeps the arms at least 6° out (A-pose); straight down, the forearm touches the pelvis shell.
 
-![Rev.B in a 90° squat](../images/hou01/revb_squat90.png)
+![Rev.B in a 90° squat](../images/yuhou01/revb_squat90.png)
 
 ## 7. Rev.A against Rev.B
 
@@ -137,4 +137,4 @@ Rev.B passes only with three joint limits the shell imposes:
 - Finger joints and hand actuation: the hand is visual only.
 - Real masses from CAD to replace the budget.
 
-The name in the code stays HOU-01; the brief writes HOU-01.
+The name in the code stays YuHou-01; the brief writes YuHou-01.

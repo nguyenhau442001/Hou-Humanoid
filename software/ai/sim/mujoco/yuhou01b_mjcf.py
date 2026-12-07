@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""HOU-01 Rev.B, the athletic redesign of HOU-01 (still 1.74 m), as a MuJoCo model. Rev.A (hou01_mjcf.py, the plump
+"""YuHou-01 Rev.B, the athletic redesign of YuHou-01 (still 1.74 m), as a MuJoCo model.
+Rev.A (yuhou01_mjcf.py, the plump
 A+ look) stays as the reference; Rev.B reuses its joint tree and generator and changes only what is listed here.
 
 Proportions (concept targets of the Rev.B brief, rescaled from 1.60 m to 1.74 m):
@@ -10,17 +11,17 @@ needed 1.09 x the RS04 rating to hold a 60 deg squat.
 Shell: athletic, not muscular: structured panels over a navy frame and visible actuator housings; the Mico face
 (navy visor, oval LED eyes, smile, orange ear pods) is kept at 88 % scale. Visual geoms only, as in Rev.A.
 
-    python3 sim/mujoco/hou01b_mjcf.py           # writes hou01b.xml
-    python3 sim/mujoco/hou01b_mjcf.py --check   # exit 1 if hou01b.xml is out of date
+    python3 sim/mujoco/yuhou01b_mjcf.py           # writes yuhou01b.xml
+    python3 sim/mujoco/yuhou01b_mjcf.py --check   # exit 1 if yuhou01b.xml is out of date
 """
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import hou01_mjcf as A  # noqa: E402
+import yuhou01_mjcf as A  # noqa: E402
 
-OUT = HERE / "hou01b.xml"
+OUT = HERE / "yuhou01b.xml"
 H = A.H
 g = A.g
 
@@ -33,7 +34,7 @@ MASS = {**A.MASS, "pelvis": 5.6, "hip_roll": 2.1, "thigh": 4.0, "shank": 2.8, "f
 
 HEAD_H = 0.235
 OVERRIDES = {
-    "MODEL": "hou01b", "ACT": ACT, "LEG": LEG, "ARM": ARM, "BODY": BODY, "MASS": MASS,
+    "MODEL": "yuhou01b", "ACT": ACT, "LEG": LEG, "ARM": ARM, "BODY": BODY, "MASS": MASS,
     "HIP_Y": 0.110, "SHOULDER_Y": 0.185, "UPPER_ARM": 0.320,
     "NECK_Z": round(H - HEAD_H - A.HIP_Z - A.WAIST_Z, 3), "HEAD_H": HEAD_H,
     "PELVIS_BOX": "0.1 0.16 0.07", "TORSO_BOX": "0.13 0.155 0.22", "HEAD_BOX": "0.12 0.14 0.1175",
@@ -124,7 +125,7 @@ def main():
     text = mjcf()
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text() != text:
-            print(f"{OUT.name} is out of date: run hou01b_mjcf.py")
+            print(f"{OUT.name} is out of date: run yuhou01b_mjcf.py")
             return 1
         return 0
     OUT.write_text(text)

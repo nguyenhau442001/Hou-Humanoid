@@ -1,15 +1,15 @@
-# HOU-01 Rev.C, Phase 2 plan: upper body
+# YuHou-01 Rev.C, Phase 2 plan: upper body
 
-> Changed during implementation (see `hou01_revc_phase2.md`): fingers 90 mm and palm 80 mm (72 mm fingers could
+> Changed during implementation (see `yuhou01_revc_phase2.md`): fingers 90 mm and palm 80 mm (72 mm fingers could
 > not hold a 50 mm cylinder), forearm 220 mm to keep the span, finger actuator 1.7 Nm, shoulder roll −60° to +165°,
 > elbow on RS03; cross-body reach needs waist yaw.
 
 Written before any model change, as the Phase 2 authorization asks. Hand calculations here are checked against the
-simulation in `hou01_revc_phase2.md` once the model exists.
+simulation in `yuhou01_revc_phase2.md` once the model exists.
 
 Phase 1 statuses do not change in Phase 2: P1.3, P1.5, P1.8 PASS; P1.2, P1.4, P1.7 PARTIAL; P1.1 (hip thermal) and
 P1.6 (pelvis bearings) BLOCKED. The hip, ankle, lower-body actuators, 1,740 mm height, Mico face and colours stay as
-they are. Rev.A, Rev.B and the Phase 1 model (`hou01c.xml`) are not edited; Phase 2 is a new file, `hou01c2.xml`.
+they are. Rev.A, Rev.B and the Phase 1 model (`yuhou01c.xml`) are not edited; Phase 2 is a new file, `yuhou01c2.xml`.
 
 ## 1. Upper-body dimensions
 

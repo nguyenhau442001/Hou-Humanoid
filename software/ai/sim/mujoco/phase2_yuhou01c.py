@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""HOU-01 Rev.C Phase 2 actuator sizing for the arm (hou01c2.xml): static joint torques in the load cases of the Phase 2
-plan, from the model's masses plus a payload at the palm centre, against each actuator's rated and peak torque. Also the
-lower-body effect of the heavier upper body (one-foot hip roll).
+"""YuHou-01 Rev.C Phase 2 actuator sizing for the arm (yuhou01c2.xml): static joint torques in the load cases of the
+Phase 2 plan, from the model's masses plus a payload at the palm centre, against each actuator's rated and peak
+torque. Also the lower-body effect of the heavier upper body (one-foot hip roll).
 
-    python3 sim/mujoco/phase2_hou01c.py
+    python3 sim/mujoco/phase2_yuhou01c.py
 """
 import math
 import sys
@@ -14,9 +14,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import check_hou01 as check  # noqa: E402
-import hou01c2_mjcf as P2  # noqa: E402
-import statics_hou01 as statics  # noqa: E402
+import check_yuhou01 as check  # noqa: E402
+import yuhou01c2_mjcf as P2  # noqa: E402
+import statics_yuhou01 as statics  # noqa: E402
 
 D = math.radians
 PAYLOAD = 2.0                                          # kg held in the hand (assumed requirement, see the plan)

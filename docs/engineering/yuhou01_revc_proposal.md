@@ -1,26 +1,26 @@
-# HOU-01: Rev.B review and Rev.C proposal
+# YuHou-01: Rev.B review and Rev.C proposal
 
 Status: proposal for review. Rev.B is not changed; nothing here is implemented yet.
-Rev.B stays reproducible: `hou01b_mjcf.py` writes `hou01b.xml`, CI checks it.
+Rev.B stays reproducible: `yuhou01b_mjcf.py` writes `yuhou01b.xml`, CI checks it.
 
 Evidence comes from three tools, all run on the Rev.B model:
 
 | Tool | What it computes |
 |---|---|
-| `check_hou01.py --rev b` | servo-held stand and squat in physics: joint torque against rated and peak |
-| `statics_hou01.py --rev b` | one-foot stance, solved so the CoM is over the stance foot; joint loads with a sideways acceleration added |
-| `clearance_hou01.py --rev b --sweep --random 2000` | shell collisions: 18 poses, each joint swept alone, random poses inside the limits |
+| `check_yuhou01.py --rev b` | servo-held stand and squat in physics: joint torque against rated and peak |
+| `statics_yuhou01.py --rev b` | one-foot stance, solved so the CoM is over the stance foot; joint loads with a sideways acceleration added |
+| `clearance_yuhou01.py --rev b --sweep --random 2000` | shell collisions: 18 poses, each joint swept alone, random poses inside the limits |
 
 All of it is statics or quasi-statics. None of it shows the robot is safe to walk.
 
 ## 1. Naming
 
-Done in its own commit (`refactor: rename HAU-01 to HOU-01`), no design change in it.
+Done in its own commit (`refactor: rename HAU-01 to HOU-01 (now YuHou-01)`), no design change in it.
 
-- Files moved with `git mv`, so `git log --follow` keeps their history: `hou01_mjcf.py`, `hou01b_mjcf.py`, `hou01.xml`,
-  `hou01b.xml`, `check_hou01.py`, `clearance_hou01.py`, `render_hou01.py`, `test_hou01_mujoco.py`,
-  `docs/engineering/hou01_revb.md`, `docs/images/hou01/`.
-- MuJoCo model names are now `hou01` and `hou01b`; CI steps, README and docs follow. No `HAU` reference is left.
+- Files moved with `git mv`, so `git log --follow` keeps their history: `yuhou01_mjcf.py`, `yuhou01b_mjcf.py`, `yuhou01.xml`,
+  `yuhou01b.xml`, `check_yuhou01.py`, `clearance_yuhou01.py`, `render_yuhou01.py`, `test_yuhou01_mujoco.py`,
+  `docs/engineering/yuhou01_revb.md`, `docs/images/yuhou01/`.
+- MuJoCo model names are now `yuhou01` and `yuhou01b`; CI steps, README and docs follow. No `HAU` reference is left.
 - External references: GitHub redirects the old repository URL to Hou-Humanoid, so old clones and links keep working.
   The old file names were never used outside this repository.
 - Not renamed: the 570 mm Bazan/Mico files (`bazan_*`, drawings `BZN-*`). They are the scale model, kept as history.
@@ -167,7 +167,7 @@ How the two forces are measured:
 
 | Phase | Work | Gate |
 |---|---|---|
-| 0 | Rename to HOU-01 | done |
+| 0 | Rename to YuHou-01 | done |
 | 1 | Hip: RS04 + 2:1 hip roll, hip joints 200 mm apart, new hip housings and pelvis. Ankle: two-motor parallel linkage | statics and joint sweeps pass |
 | 2 | Arms: new lengths, 2-DoF wrist, hand with 6 actuated joints in simulation | reach and payload checks pass |
 | 3 | Dynamics: walking and weight shift in physics, pushes, thermal model | torque, speed, thermal criteria pass |
@@ -192,4 +192,4 @@ Acceptance criteria for Rev.C:
 Rev.C implementation starts only after this proposal is reviewed.
 
 Update: the proposal was approved with conditions. Phase 1 is split into gates P1.1 to P1.8, each with its own numbers;
-results in `hou01_revc_phase1.md`.
+results in `yuhou01_revc_phase1.md`.

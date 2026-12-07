@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static joint torques of HOU-01 standing on one foot, with and without a sideways acceleration of the body.
+"""Static joint torques of YuHou-01 standing on one foot, with and without a sideways acceleration of the body.
 
 The left foot is the base. The pelvis stays level; the stance hip and ankle roll by the same angle, so the whole-body
 CoM sits over the centre of the left foot (solved by bisection). The right leg is lifted (hip -30 deg, knee 60 deg).
@@ -8,8 +8,8 @@ on the far side of it from the foot; for any other joint, its own subtree. A lat
 tilted effective gravity (0, +-a, -g), which gives the quasi-static load of a weight shift or a sideways push.
 This is statics, not dynamics: it ignores the angular acceleration of the links and any impact.
 
-    python3 sim/mujoco/statics_hou01.py --rev b
-    python3 sim/mujoco/statics_hou01.py --rev b --accel 0 1.4 3.0
+    python3 sim/mujoco/statics_yuhou01.py --rev b
+    python3 sim/mujoco/statics_yuhou01.py --rev b --accel 0 1.4 3.0
 """
 import argparse
 import math
@@ -21,7 +21,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import check_hou01 as check  # noqa: E402
+import check_yuhou01 as check  # noqa: E402
 
 G = 9.81
 SWING = {"r_hip_pitch_joint": -math.radians(30), "r_knee_joint": math.radians(60),

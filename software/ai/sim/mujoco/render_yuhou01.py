@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render HOU-01 (Rev.A or Rev.B) standing, held by its servos for a second: front, side, rear and three-quarter
+"""Render YuHou-01 (Rev.A or Rev.B) standing, held by its servos for a second: front, side, rear and three-quarter
 views side by side, or one pose from the clearance set.
 
-    MUJOCO_GL=egl python3 sim/mujoco/render_hou01.py --rev b --out hou01b_views.png
-    MUJOCO_GL=egl python3 sim/mujoco/render_hou01.py --rev b --pose "squat 90" --views 3q --out squat.png
+    MUJOCO_GL=egl python3 sim/mujoco/render_yuhou01.py --rev b --out yuhou01b_views.png
+    MUJOCO_GL=egl python3 sim/mujoco/render_yuhou01.py --rev b --pose "squat 90" --views 3q --out squat.png
 """
 import argparse
 import sys
@@ -15,8 +15,8 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import check_hou01 as check  # noqa: E402
-from clearance_hou01 import POSES, STAND  # noqa: E402
+import check_yuhou01 as check  # noqa: E402
+from clearance_yuhou01 import POSES, STAND  # noqa: E402
 
 VIEWS = {"front": 180, "3q": 145, "side": 90, "rear": 0}
 

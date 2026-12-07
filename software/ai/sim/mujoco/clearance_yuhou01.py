@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Shell clearance of HOU-01 across a set of poses: the visual shell geoms are made collidable in a copy of the model,
+"""Shell clearance of YuHou-01 across a set of poses: the visual shell geoms are made collidable in a copy of the model,
 each pose is set kinematically (no physics), and every shell-to-shell contact between bodies that are not parent and
 child is reported with its penetration depth. Contacts already present when standing are the nested housings the
 design means to overlap (actuator inside its shell): for those pairs a pose counts only the extra depth beyond
 standing.
 
-    python3 sim/mujoco/clearance_hou01.py --rev b
-    python3 sim/mujoco/clearance_hou01.py --rev a --limit 2
+    python3 sim/mujoco/clearance_yuhou01.py --rev b
+    python3 sim/mujoco/clearance_yuhou01.py --rev a --limit 2
 
 Exit code 1 if a new contact in any pose is deeper than --limit mm.
 """
@@ -20,7 +20,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from check_hou01 import SPECS  # noqa: E402
+from check_yuhou01 import SPECS  # noqa: E402
 
 D = math.radians
 STAND = {"l_knee_joint": D(10), "r_knee_joint": D(10), "l_hip_pitch_joint": -D(5), "r_hip_pitch_joint": -D(5),
@@ -182,7 +182,7 @@ def random_poses(sp, n, limit=2.0, seed=0):
 # Leg joints are swept with the other leg in swing (hip -30 deg, knee 60 deg, abducted 8 deg) and the arms resting
 # 12 deg out, which is how hip roll and yaw are used in walking; a straight other leg and hanging arms are checked by
 # the poses above. The 8 deg swing abduction and the 12 deg arm rest are Rev.C operating conditions
-# (docs/engineering/hou01_revc_phase1.md).
+# (docs/engineering/yuhou01_revc_phase1.md).
 LEG_SWEEP_BASE = {**STAND, **legs("r", -30, 60, roll=8),
                   "l_shoulder_roll_joint": D(12), "r_shoulder_roll_joint": -D(12)}
 ARM_REST_BASE = {**STAND, "l_shoulder_roll_joint": D(12), "r_shoulder_roll_joint": -D(12)}

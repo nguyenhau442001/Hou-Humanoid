@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""HOU-01 Rev.C Phase 1 calculations that are not simulations: hip roll transmission sizing (P1.1), pelvis frame
-check (P1.6) and cable travel at the joints (P1.7). Loads come from statics_hou01.py on hou01c.xml; every other
+"""YuHou-01 Rev.C Phase 1 calculations that are not simulations: hip roll transmission sizing (P1.1), pelvis frame
+check (P1.6) and cable travel at the joints (P1.7). Loads come from statics_yuhou01.py on yuhou01c.xml; every other
 input is listed below with its source or marked as an assumption.
 
-    python3 sim/mujoco/phase1_hou01c.py                      # tables
-    python3 sim/mujoco/phase1_hou01c.py --plot envelope.png  # hip roll torque-speed envelope
+    python3 sim/mujoco/phase1_yuhou01c.py                      # tables
+    python3 sim/mujoco/phase1_yuhou01c.py --plot envelope.png  # hip roll torque-speed envelope
 """
 import argparse
 import math
@@ -15,8 +15,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import check_hou01 as check  # noqa: E402
-import statics_hou01 as statics  # noqa: E402
+import check_yuhou01 as check  # noqa: E402
+import statics_yuhou01 as statics  # noqa: E402
 
 RPM = 2 * math.pi / 60
 # RS04, from the datasheets: peak 120 Nm; rated 40 Nm with a 345 x 345 mm heat sink, 35 Nm with 220 x 200 mm;
@@ -74,7 +74,7 @@ def envelope_plot(path, loads):
         ax.annotate(lab, (s, t), textcoords="offset points", xytext=off, fontsize=8)
     ax.set_xlabel("hip roll joint speed, rad/s")
     ax.set_ylabel("hip roll joint torque, Nm")
-    ax.set_title("HOU-01 Rev.C hip roll: RS04 + 2:1 belt (eta 0.9), joint side")
+    ax.set_title("YuHou-01 Rev.C hip roll: RS04 + 2:1 belt (eta 0.9), joint side")
     ax.grid(alpha=0.3)
     ax.legend(fontsize=8, loc="upper right")
     fig.tight_layout()

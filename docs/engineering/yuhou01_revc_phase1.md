@@ -1,6 +1,6 @@
-# HOU-01 Rev.C, Phase 1: hip and ankle
+# YuHou-01 Rev.C, Phase 1: hip and ankle
 
-Rev.A (`hou01.xml`) and Rev.B (`hou01b.xml`) are unchanged; Rev.C is `hou01c_mjcf.py` → `hou01c.xml`. Everything below
+Rev.A (`yuhou01.xml`) and Rev.B (`yuhou01b.xml`) are unchanged; Rev.C is `yuhou01c_mjcf.py` → `yuhou01c.xml`. Everything below
 is statics, quasi-statics, kinematics or an unvalidated thermal model. **Nothing here shows that Rev.C can walk.**
 
 Gate statuses: **PASS** full evidence; **PARTIAL** part verified, conditions still open; **OPEN** not enough evidence;
@@ -16,12 +16,12 @@ Baselines used everywhere on this page:
 Reproduce every number:
 
 ```zsh
-python3 software/ai/sim/mujoco/phase1_hou01c.py        # P1.1 transmission, P1.6 frame and interfaces, P1.7 cables
-python3 software/ai/sim/mujoco/thermal_hou01c.py       # P1.1 thermal path (Decision 1)
+python3 software/ai/sim/mujoco/phase1_yuhou01c.py        # P1.1 transmission, P1.6 frame and interfaces, P1.7 cables
+python3 software/ai/sim/mujoco/thermal_yuhou01c.py       # P1.1 thermal path (Decision 1)
 python3 software/ai/sim/mujoco/ankle_linkage.py        # P1.3, P1.4 ankle (add --search to rank geometries)
-python3 software/ai/sim/mujoco/statics_hou01.py --rev c                      # P1.5 one-foot equilibrium
-python3 software/ai/sim/mujoco/clearance_hou01.py --rev c --sweep --envelopes # P1.2 workspace and envelopes
-python3 -m pytest software/ros2/src/humanoid_control/test/test_hou01_mujoco.py   # P1.8 gate tests
+python3 software/ai/sim/mujoco/statics_yuhou01.py --rev c                      # P1.5 one-foot equilibrium
+python3 software/ai/sim/mujoco/clearance_yuhou01.py --rev c --sweep --envelopes # P1.2 workspace and envelopes
+python3 -m pytest software/ros2/src/humanoid_control/test/test_yuhou01_mujoco.py   # P1.8 gate tests
 ```
 
 ## Summary
@@ -35,7 +35,7 @@ python3 -m pytest software/ros2/src/humanoid_control/test/test_hou01_mujoco.py  
 | P1.5 One-foot static equilibrium | **PASS** | hip roll 50.5 Nm = 0.80 of 63 Nm; each ankle motor 4.5 Nm | |
 | P1.6 Pelvis structure and interfaces | **BLOCKED** | beam 5.5 MPa; interface loads computed; adapter flanges sized | RS04 / RS03 output bearing ratings from RobStride |
 | P1.7 Cables and service | **PARTIAL** | loop lengths and routing rules per joint | check in CAD |
-| P1.8 Model and regression | **PASS** | `hou01c.xml`, 5 gate tests, Rev.A and Rev.B unchanged | |
+| P1.8 Model and regression | **PASS** | `yuhou01c.xml`, 5 gate tests, Rev.A and Rev.B unchanged | |
 
 Count: 3 PASS, 3 PARTIAL, 0 OPEN, 2 BLOCKED.
 
@@ -74,7 +74,7 @@ actuators do not move to make the robot look narrower.
 
 ### Decision 1: hip roll thermal path
 
-`thermal_hou01c.py`, a steady-state lumped model:
+`thermal_yuhou01c.py`, a steady-state lumped model:
 
 1. Copper loss goes with torque squared, so both datasheet ratings (40 Nm on 345 × 345 mm, 35 Nm on 220 × 200 mm)
    mean the same winding temperature rise. With each plate at R = 1 / (h · 2 · area), the two points give the motor's
@@ -189,7 +189,7 @@ sweeps now use the 12° rest.
 | Walking speed 0.7 rad/s / speed at rated torque | 0.27 | ≤ 0.80 |
 | Push speed 3 rad/s / no-load speed | 0.29 | ≤ 0.80 (the curve shape between the published points is assumed) |
 
-![Hip roll torque-speed envelope, joint side](../images/hou01/revc_hip_roll_envelope.png)
+![Hip roll torque-speed envelope, joint side](../images/yuhou01/revc_hip_roll_envelope.png)
 
 Requirements on the belt stage, to check against vendor data (RS04 backlash and output inertia are not published in
 the sources found):
@@ -302,10 +302,10 @@ PARTIAL until checked in CAD.
 
 ## P1.8 Model and regression (PASS)
 
-`hou01c.xml`: 51.5 kg, enclosed ratings, ankle as two tendon actuators per leg (Jacobian at neutral), real-size actuator
+`yuhou01c.xml`: 51.5 kg, enclosed ratings, ankle as two tendon actuators per leg (Jacobian at neutral), real-size actuator
 envelopes. Gate tests:
 
-- `hou01c.xml` is up to date with its generator.
+- `yuhou01c.xml` is up to date with its generator.
 - Ankle kinematics and every load case ≤ 0.6 peak.
 - Ankle guard behaviour.
 - Leg workspace and envelope gaps.
