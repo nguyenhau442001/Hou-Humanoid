@@ -120,10 +120,12 @@ class Retargeter:
     """Landmarks in, safe joint targets out: retarget, clamp to the model's limits, One Euro filter, then limit
     each joint's speed. Starts from the rest pose (all zero, clamped)."""
 
+    joints = JOINTS
+
     def __init__(self, limits, mirror=True, min_vis=0.5, min_cutoff=1.0, beta=0.3):
         self.limits, self.mirror, self.min_vis = limits, mirror, min_vis
-        self.filters = {j: pr.OneEuro(min_cutoff, beta) for j in JOINTS}
-        self.q = {j: self._clamp(j, 0.0) for j in JOINTS}
+        self.filters = {j: pr.OneEuro(min_cutoff, beta) for j in self.joints}
+        self.q = {j: self._clamp(j, 0.0) for j in self.joints}
         self.raw = dict(self.q)
         self.t = None
 
@@ -131,12 +133,15 @@ class Retargeter:
         lo, hi, _ = self.limits[j]
         return min(max(v, lo), hi)
 
+    def _raw(self, lm, vis):
+        return raw_angles(lm, vis, self.mirror, self.min_vis, self.raw, self.limits)
+
     def update(self, lm, vis, t):
         """Joint targets {joint: rad} for landmarks seen at time t (s)."""
         dt = 0.0 if self.t is None else t - self.t
         self.t = t
-        self.raw = raw_angles(lm, vis, self.mirror, self.min_vis, self.raw, self.limits)
-        for j in JOINTS:
+        self.raw = self._raw(lm, vis)
+        for j in self.joints:
             target = self.filters[j](self._clamp(j, self.raw[j]), dt)
             if dt <= 0:                      # first frame (or a repeated stamp): seed the filter, never jump
                 continue
