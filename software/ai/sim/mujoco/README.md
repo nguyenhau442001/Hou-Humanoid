@@ -95,3 +95,14 @@ actuators. `reach_yuhou01.py` (inverse-kinematics reachability and workspace), `
 fixed palm) and `phase2_yuhou01c.py` (arm actuator sizing, lower-body effect). Results:
 `docs/engineering/yuhou01_revc_phase2.md`.
 
+
+Webcam imitation on Rev.C2 (no ROS, run from a terminal on the Mac): `yuhou_webcam.py` feeds MediaPipe Pose and Hands
+through `yuhou_retarget.py` (6-DoF arms, waist, neck) and `yuhou_hand_retarget.py` (five fingers, six actuators per hand)
+in `humanoid_perception/scripts`, and poses `yuhou01c2.xml` kinematically (legs at zero) beside the selfie view. On exit
+it prints the frame rate and the latency of each stage.
+
+```bash
+python3 -m pip install "mediapipe==0.10.*" mujoco opencv-python
+python3 sim/mujoco/yuhou_webcam.py                    # q quits; --pose-model lite, --no-hands, --no-mirror
+python3 sim/mujoco/yuhou_webcam.py --source clip.mp4 --seconds 20 --headless       # benchmark
+```
