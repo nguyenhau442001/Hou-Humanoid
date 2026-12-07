@@ -30,9 +30,10 @@ shells are working volumes for clearance checks.
 | Wrist range | pitch −70° to +60°, yaw −25° to +30°, no hand/forearm contact over the full range | PASS |
 | Hand grasp (rig) | 50 mm cylinder held to 5 kg, slips at 8 kg (friction 1.0 assumed) | PASS (rig only) |
 | Precision pinch | thumb–index tip gap 2 mm reachable; index tip 12.2 N at 1.7 Nm | PASS (rig only) |
-| Arm actuator sizing | all arm joints ≤ 0.62 of rated with 2 kg, shoulder roll 0.80 with 1 kg held sideways | PASS |
+| Arm actuator sizing | all arm joints ≤ 0.61 of rated with 2 kg, shoulder roll 0.72 with 1 kg held sideways | PASS |
 | Self-collision | arm-to-body contact is possible inside the joint limits | OPEN (control-level avoidance) |
-| Lower-body effect | mass 55.6 kg (budget 55); hip roll walking RMS 0.80 of the enclosed rating | BLOCKED (decision needed) |
+| Mass budget | 54.7 kg after the wrist actuator change (budget 55 kg) | PASS |
+| Lower-body effect | hip roll walking RMS 0.79 of the enclosed rating; depends on P1.1 | BLOCKED (by P1.1) |
 
 PARTIAL and OPEN items are not counted as PASS.
 
@@ -45,21 +46,25 @@ PARTIAL and OPEN items are not counted as PASS.
 | | yaw (z, along the upper arm) | ±90° | RS03 | top of the upper arm |
 | Upper arm | 290 mm | | | |
 | Elbow | pitch | −145° to 0° | RS03 | bottom of the upper arm |
-| Forearm | 220 mm, elbow to wrist centre | | 2 × RS00 for the wrist | forearm, near the elbow |
-| Wrist | pitch (x), yaw (y) | −70°..+60°, −25°..+30° | 2 × RS00 + parallel linkage, 1.5:1 | rods to the wrist |
+| Forearm | 220 mm, elbow to wrist centre | | 2 × XM430-W350-R for the wrist | forearm, near the elbow |
+| Wrist | pitch (x), yaw (y) | −70°..+60°, −25°..+30° | 2 × XM430 + parallel linkage, 1.5:1 | rods to the wrist |
 | Hand | 4 fingers × 3 joints, thumb opposition + 2 joints | 0°..90° per finger joint | 6 actuators in the palm | palm 85 × 80 × 30 mm, fingers 90 mm |
 
-Mass: 55.6 kg (Phase 1 model 51.5 kg). Arm, wrist and hand add 4.1 kg.
+Mass: 54.7 kg (Phase 1 model 51.5 kg). Arm, wrist and hand add 3.2 kg. The first build was 55.6 kg with RS00 wrist
+motors; section 9 records the change.
 
 ## 2. Wrist
 
 - Axes: pitch (flexion/extension) about the forearm x axis, yaw (radial/ulnar deviation) about y. The two axes cross at
   the wrist centre, 220 mm below the elbow.
-- Drive: two RS00 (5 / 14 Nm, 310 g, 57 × 57 × 51 mm) in the forearm, each driving a rod to the wrist cross. Motor
-  angle = 1.5 × (pitch ± yaw): equal motion of the two motors pitches the hand, opposite motion yaws it. Modelled as
-  two fixed tendons (constant Jacobian at neutral).
-- Torque: 2 kg held with the hand level and the arm forward needs 0.5 Nm per motor (0.10 of rated). The motors are
-  oversized for torque; RS00 is chosen for the closed CAN-bus actuator family, not for load.
+- Drive: two Dynamixel XM430-W350-R (4.1 Nm stall at 12 V, 82 g, 28.5 × 46.5 × 34 mm, RS-485) in the forearm, each
+  driving a rod to the wrist cross. Motor angle = 1.5 × (pitch ± yaw): equal motion of the two motors pitches the hand,
+  opposite motion yaws it. Modelled as two fixed tendons (constant Jacobian at neutral).
+- Torque: 2 kg held with the hand level and the arm forward needs 0.5 Nm per motor, 0.61 of the 0.82 Nm continuous
+  estimate (20 % of stall, the vendor's estimate) and 0.12 of stall.
+- Speed: 46 rpm at the motor, about 31 rpm (185°/s) at the wrist through the 1.5:1 linkage.
+- Bus: RS-485, not the CAN bus of the RobStride joints. A CAN-to-RS-485 bridge on the palm distribution board serves
+  the two wrist motors.
 - Stops: hard stops on the wrist cross at −72° / +62° pitch and −27° / +32° yaw, 2° past the software limits.
 - Clearance: the forearm shell ends 27 mm above the wrist centre and the palm starts 26 mm below it, so no hand/forearm
   contact occurs anywhere in the range (checked on a 10° × 5-point grid). With the arm hanging, wrist flexion below
@@ -131,12 +136,12 @@ Static joint torque with the Phase 2 masses (`phase2_hou01c.py`); ratios are to 
 
 | Case | Joint | Torque | Actuator | Ratio |
 | --- | --- | --- | --- | --- |
-| Arm forward, straight, 2 kg | shoulder pitch | 21.6 Nm | RS04 | 0.62 / 0.18 |
-| | elbow | 8.0 Nm | RS03 | 0.40 / 0.13 |
-| | wrist motor | 0.5 Nm | RS00 | 0.10 / 0.04 |
-| Arm sideways, no payload | shoulder roll | 10.5 Nm | RS03 | 0.52 / 0.17 |
-| Arm sideways, 1 kg | shoulder roll | 16.0 Nm | RS03 | 0.80 / 0.27 |
-| Forearm sideways at 90°, 2 kg | shoulder yaw | 8.0 Nm | RS03 | 0.40 / 0.13 |
+| Arm forward, straight, 2 kg | shoulder pitch | 19.9 Nm | RS04 | 0.57 / 0.17 |
+| | elbow | 7.7 Nm | RS03 | 0.38 / 0.13 |
+| | wrist motor | 0.5 Nm | XM430 (0.82 continuous / 4.1 stall) | 0.61 / 0.12 |
+| Arm sideways, no payload | shoulder roll | 8.8 Nm | RS03 | 0.44 / 0.15 |
+| Arm sideways, 1 kg | shoulder roll | 14.3 Nm | RS03 | 0.72 / 0.24 |
+| Forearm sideways at 90°, 2 kg | shoulder yaw | 7.7 Nm | RS03 | 0.38 / 0.13 |
 
 Payload limits: 2 kg with the arm forward, 1 kg held sideways at full reach.
 
@@ -144,7 +149,8 @@ Payload limits: 2 kg with the arm forward, 1 kg held sideways at full reach.
 
 - One CAN bus and one 48 V pair per arm, entering the shoulder through the hollow pitch actuator bore.
 - Upper arm: harness along the back face, 80 mm service loop at the shoulder roll axis, 60 mm at the elbow.
-- Forearm: the two wrist RS00 tap the bus; the hand harness passes through the wrist cross with a 60 mm loop.
+- Forearm: the two wrist XM430 run on RS-485 from the bridge; the hand harness passes through the wrist cross with a
+  60 mm loop.
 - Hand: a palm distribution board feeds the six actuators; each finger has a single plug.
 - Not yet checked: bend radius over the full shoulder roll range (165°). This needs the cable model used in P1.7.
 
@@ -161,27 +167,26 @@ Payload limits: 2 kg with the arm forward, 1 kg held sideways at full reach.
 
 Bolt and bearing sizes are not given here: as in P1.6, they wait for vendor data.
 
-## 9. Conflict with the lower body (decision needed)
+## 9. Lower-body effect and the mass decision
 
-Phase 2 adds 4.1 kg above the hips. Nothing in the lower body was changed.
+Decision (owner): take 0.6 kg or more off the arms; nothing in the lower body changes.
 
-| One-foot hip roll | Phase 1 model | Phase 2 model | Ratio to 63 Nm (RS04 2:1, enclosed) |
-| --- | --- | --- | --- |
-| Static | 50.5 Nm | 54.5 Nm | 0.87 |
-| Sway 1.4 m/s² | 57.2 Nm | 62.9 Nm | 1.00 |
-| Push 3.0 m/s² | 64.9 Nm | 72.5 Nm | 1.15 |
-| Walking RMS | | 50.4 Nm | 0.80 |
+- Why: the first Phase 2 build was 55.6 kg against the 55 kg budget.
+- Evidence: the wrist RS00 ran at 0.10 of rating, so they were the largest mass with the least use. Two XM430-W350-R
+  per arm (82 g each) in place of two RS00 (310 g each) remove 0.91 kg for both arms; the model is now 54.7 kg.
+- Trade-off: the wrist motors now run at 0.61 of their continuous estimate instead of 0.10, the wrist is a second bus
+  (RS-485) behind a bridge, and the XM430 has 15 arcmin backlash.
 
-Mass is 55.6 kg against the 55 kg budget, and the walking RMS hip roll torque needs a verified 40.0 Nm actuator rating
-to stay at 0.70. That rating depends on P1.1, which is BLOCKED.
+| One-foot hip roll | Phase 1 model | Phase 2, RS00 wrists | Phase 2, XM430 wrists | Ratio to 63 Nm |
+| --- | --- | --- | --- | --- |
+| Static | 50.5 Nm | 54.5 Nm | 53.6 Nm | 0.85 |
+| Sway 1.4 m/s² | 57.2 Nm | 62.9 Nm | 61.9 Nm | 0.98 |
+| Push 3.0 m/s² | 64.9 Nm | 72.5 Nm | 71.3 Nm | 1.13 |
+| Walking RMS | | 50.4 Nm | 49.6 Nm | 0.79 |
 
-Options, none applied:
-
-1. Lighten the arm (shells, wrist motors): needs at least 0.6 kg off to meet the budget; the hip roll effect has to
-   be recomputed with `phase2_hou01c.py`.
-2. Payload cap: limit carried mass to 1 kg in one-foot stance; this does not change the static margin.
-3. Change the hip roll drive to 2.5:1 (79 Nm joint rating at 35 Nm): moves hip geometry, so it reopens P1.2 and P1.8.
-4. Accept the margin and make the thermal test of P1.1 also prove 40 Nm continuous.
+The mass budget is met, but the hip roll margin barely moves: the mass comes off both arms equally, so the moments of
+the stance-side and swing-side arms about the stance hip nearly cancel, and only the smaller total weight helps. Keeping walking RMS at 0.70 still needs a verified 39.3 Nm continuous
+rating at the actuator, which is what the P1.1 thermal test has to prove. Hip roll stays tied to P1.1 (BLOCKED).
 
 ## 10. Open items
 
