@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """YuHou-01 copies you from the Mac webcam in MuJoCo, no ROS: MediaPipe Pose + Hands -> yuhou_retarget (arms 6-DoF,
-waist, neck) and yuhou_hand_retarget (five fingers) -> the yuhou01c2.xml twin, posed kinematically (no physics; the
-legs hold zero). One window: you (selfie view, landmarks drawn) beside the robot seen from the front, so with mirror
-on it moves like your reflection. On exit it prints the frame rate and the processing latency per stage, from the
-frame leaving the camera to the robot on screen (the camera's own exposure and transfer, ~1-2 frames, comes on top).
+waist, neck), yuhou_arm_ik (wrists placed where yours are) and yuhou_hand_retarget (five fingers) -> the
+yuhou01c2.xml twin, posed kinematically (no physics; the legs hold zero). One window: you (selfie view, landmarks
+drawn) beside the robot seen from the front, so with mirror on it moves like your reflection. On exit it prints
+the frame rate and the processing latency per stage, from the frame leaving the camera to the robot on screen (the
+camera's own exposure and transfer, ~1-2 frames, comes on top).
 
 Needs: python3 -m pip install "mediapipe==0.10.*" mujoco opencv-python. The two MediaPipe models (~10 MB) are
 downloaded once to ~/.cache/yuhou. macOS asks for camera access for the terminal app on the first run.
@@ -27,6 +28,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "ros2" / "src" / "humanoid_perception" / "scripts"))
 import pose_retarget as pr  # noqa: E402
+import yuhou_arm_ik as ik  # noqa: E402
 import yuhou_hand_retarget as hr  # noqa: E402
 import yuhou_retarget as yr  # noqa: E402
 
@@ -216,6 +218,7 @@ def main():
     ap.add_argument("--source", default="0", help="camera index or video file (default 0)")
     ap.add_argument("--pose-model", default="full", choices=("lite", "full", "heavy"))
     ap.add_argument("--no-hands", action="store_true", help="arms, waist and neck only")
+    ap.add_argument("--no-ik", action="store_true", help="arms from joint angles only, no wrist-position IK")
     ap.add_argument("--no-mirror", action="store_true", help="your right drives the robot's right")
     ap.add_argument("--seconds", type=float, default=0.0, help="stop after this long (0: until q)")
     ap.add_argument("--headless", action="store_true", help="no window (benchmark)")
@@ -243,7 +246,8 @@ def main():
 
     robot = Robot(*ROBOT_RENDER)
     mirror = not args.no_mirror
-    body = yr.Retargeter(yr.load_limits(robot.model), mirror, args.min_vis)
+    body = yr.Retargeter(yr.load_limits(robot.model), mirror, args.min_vis) if args.no_ik else \
+        ik.IKRetargeter(robot.model, yr.load_limits(robot.model), mirror, args.min_vis)
     params = hr.load_params(robot.model)
     fingers = hr.HandRetargeter(yr.load_limits(robot.model, hr.JOINTS), params, mirror)
     times, seen = {s: [] for s in STAGES}, {"person": 0, "hands": 0, "light": 0.0, "size": None}

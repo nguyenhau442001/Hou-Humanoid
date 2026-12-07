@@ -15,6 +15,17 @@ Template:
 
 ---
 
+## 2026-12-07 — YuHou arms: wrist-position IK over the angle retarget
+- **Chose:** Keep the angle retarget, then move shoulder pitch/roll/yaw and elbow by damped least squares (MuJoCo
+  `mj_jacBody`) so each robot wrist reaches the person's wrist relative to the chest, scaled by shoulder width
+  (`yuhou_arm_ik.py`); wrist and finger angles stay as retargeted; `--no-ik` in the webcam viewer compares.
+- **Why:** Palms pressed together left the robot's hands 0.81 shoulder widths apart (person 0.45): close to the
+  camera MediaPipe reads the upper arm at 0.10-0.14 m (real ~0.28 m), and copied angles amplify that. With IK the
+  real clip gives 0.43; with a misread elbow the wrist error falls from 10.7 cm to 0.07 mm (median).
+- **Dropped:** A shoulder-yaw bias when the wrists are close (fixes one gesture only); scaling the shoulder angles
+  (wrong elsewhere); full IK from scratch (loses the elbow plane the angle retarget reads, the arm's free DoF).
+- **Files:** `software/ros2/src/humanoid_perception/scripts/yuhou_arm_ik.py`, its test, `yuhou_webcam.py`
+
 ## 2026-12-07 — YuHou-01 Rev.C: leg shells closed, motor masses on the motors
 - **Chose:** Each RS04 / RS03 / XM430 envelope carries the motor's datasheet mass, taken off its link's collision geom
   (body totals unchanged). Shell gaps closed with an 85 mm navy ball at the hip centre (thigh block raised to 83 mm
