@@ -133,7 +133,7 @@ def hand_angles(lm, right, params):
 
 def raw_angles(hands, params, mirror=True, prev=None):
     """Lead joint angles for one frame. hands: {"Left" | "Right": 21 landmarks} for the hands seen, labelled with
-    the person's own hand (MediaPipe labels assume a mirrored, selfie image: flip them for an unmirrored one).
+    the person's own hand (label_hands gives them; MediaPipe's own labels assume a mirrored image).
     mirror=True: the person's right hand drives the robot's left hand, as with the arms."""
     out = dict(prev or {j: 0.0 for j in JOINTS})
     for label, lm in (hands or {}).items():
@@ -143,6 +143,28 @@ def raw_angles(hands, params, mirror=True, prev=None):
         if ang is not None:
             sign = 1.0 if side == "l" else -1.0
             out.update({f"{side}_{n}_joint": sign * v for n, v in ang.items()})
+    return out
+
+
+def label_hands(hand_xy, mp_labels, pose_wrists):
+    """The person's own hand ("Left"/"Right") for each detected hand, or None to drop it.
+    hand_xy: image (x, y) of each hand's wrist; pose_wrists: {"Left"/"Right": image (x, y)} of the Pose wrists seen.
+    Two hands take the pairing with the shorter total distance; without Pose wrists the MediaPipe label is swapped:
+    it assumes a mirrored (selfie) image, and the frame given to MediaPipe is the unflipped camera image. A label
+    already taken drops the hand."""
+    if pose_wrists:
+        names = list(pose_wrists)
+        d = [{n: float(np.hypot(*(np.subtract(xy, pose_wrists[n])))) for n in names} for xy in hand_xy]
+        if len(d) == 2 and len(names) == 2:
+            a, b = names
+            return [a, b] if d[0][a] + d[1][b] <= d[0][b] + d[1][a] else [b, a]
+        labels = [min(di, key=di.get) for di in d]
+    else:
+        labels = [{"Left": "Right", "Right": "Left"}[s] for s in mp_labels]
+    out, seen = [], set()
+    for s in labels:
+        out.append(None if s in seen else s)
+        seen.add(s)
     return out
 
 

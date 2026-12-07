@@ -211,3 +211,12 @@ def test_couple_satisfies_the_equality_constraints():
     assert len(hand) == 18
     assert max(abs(d.efc_pos[i]) for i in range(d.nefc) if d.efc_type[i] == mujoco.mjtConstraint.mjCNSTR_EQUALITY
                and d.efc_id[i] in hand) < 1e-9
+
+
+def test_label_hands():
+    L, R = (0.3, 0.5), (0.7, 0.5)                    # image xy of the Pose wrists
+    assert hr.label_hands([(0.68, 0.52), (0.31, 0.49)], ["Left", "Left"], {"Left": L, "Right": R}) == \
+        ["Right", "Left"]                            # by position, whatever MediaPipe's labels say
+    assert hr.label_hands([(0.32, 0.5)], ["Right"], {"Right": R}) == ["Right"]   # the only wrist seen
+    assert hr.label_hands([(0.3, 0.5), (0.7, 0.5)], ["Left", "Right"], {}) == ["Right", "Left"]  # swapped
+    assert hr.label_hands([(0.3, 0.5), (0.7, 0.5)], ["Left", "Left"], {}) == ["Right", None]     # one per side
