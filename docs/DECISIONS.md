@@ -15,6 +15,17 @@ Template:
 
 ---
 
+## 2026-12-07 — YuHou webcam: record and replay landmarks, not video
+- **Chose:** `--record` / `--replay` in `yuhou_webcam.py` save MediaPipe's output per frame (Pose world + image
+  landmarks, visibility, labelled Hands, time stamps) to one compressed `.npz` in `sim/mujoco/takes/` (in the repo),
+  NaN for a missing person or hand, no pickle (`landmark_log.py`). A replay runs as fast as it can.
+- **Why:** The retarget and IK can be rerun and compared on the same motion, with no camera or MediaPipe: the same
+  take gives the same angles every time. MediaPipe gives float32, so float32 storage is exact (tested). Size: ~1.7 MB a minute.
+- **Dropped:** Recording video (~100x larger, holds the face, reruns MediaPipe on changing time stamps; `--source
+  clip.mp4` already covers it); replay at recorded speed (the owner prefers fast); pickled frame lists (unsafe to load).
+- **Not replayed:** `label_hands` (the take holds labelled hands); it has its own tests.
+- **Files:** `humanoid_perception/scripts/landmark_log.py`, its test, `sim/mujoco/yuhou_webcam.py`, `sim/mujoco/takes/`
+
 ## 2026-12-07 — YuHou arms: wrist-position IK over the angle retarget
 - **Chose:** Keep the angle retarget, then move shoulder pitch/roll/yaw and elbow by damped least squares (MuJoCo
   `mj_jacBody`) so each robot wrist reaches the person's wrist relative to the chest, scaled by shoulder width

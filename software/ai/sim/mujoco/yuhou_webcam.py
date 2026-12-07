@@ -11,6 +11,9 @@ downloaded once to ~/.cache/yuhou. macOS asks for camera access for the terminal
     python3 software/ai/sim/mujoco/yuhou_webcam.py                  # q or Esc quits
     python3 software/ai/sim/mujoco/yuhou_webcam.py --pose-model lite --no-hands
     python3 software/ai/sim/mujoco/yuhou_webcam.py --source clip.mp4 --seconds 20 --headless   # benchmark
+    python3 software/ai/sim/mujoco/yuhou_webcam.py --record wave --seconds 20      # takes/wave.npz (landmark_log)
+    python3 software/ai/sim/mujoco/yuhou_webcam.py --replay wave --headless        # no camera, no MediaPipe
+A replay runs as fast as it can (retarget, IK and render only), on the time stamps of the take.
 
 MediaPipe's hand labels assume a mirrored (selfie) image, which an unflipped webcam frame is not, so each hand takes
 its label from the nearest wrist of the Pose landmarks instead (the swapped MediaPipe label if no wrist is seen).
@@ -27,12 +30,14 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "ros2" / "src" / "humanoid_perception" / "scripts"))
+import landmark_log as ll  # noqa: E402
 import pose_retarget as pr  # noqa: E402
 import yuhou_arm_ik as ik  # noqa: E402
 import yuhou_hand_retarget as hr  # noqa: E402
 import yuhou_retarget as yr  # noqa: E402
 
 MJCF = HERE / "yuhou01c2.xml"
+TAKES = HERE / "takes"                    # recorded landmark takes (landmark_log), kept in the repo
 CACHE = Path("~/.cache/yuhou").expanduser()
 URL = "https://storage.googleapis.com/mediapipe-models/"
 POSE_URL = URL + "pose_landmarker/pose_landmarker_{0}/float16/latest/pose_landmarker_{0}.task"
@@ -195,15 +200,24 @@ def draw_torso(cv2, img, found, min_vis, length=80):
                     cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 80, 0), 2)
 
 
+def take_path(name):
+    """A bare name is a take in TAKES; anything with a directory is used as given."""
+    p = Path(name)
+    return (TAKES / p if p.parent == Path(".") else p).with_suffix(".npz")
+
+
 def report(times, wall, seen):
     n = len(times["total"])
     if n < 2:
         print("no frames processed")
         return
+    src = "replayed take" if seen["size"] == "replay" else \
+        f"camera {seen['size']}, brightness {seen['light'] / n:.0f}/255"
     print(f"{n} frames in {wall:.1f} s: {n / wall:.1f} fps; person in {seen['person']} frames, "
-          f"{seen['hands'] / n:.1f} hands per frame; "
-          f"camera {seen['size']}, brightness {seen['light'] / n:.0f}/255")
-    if seen["light"] / n < 15:
+          f"{seen['hands'] / n:.1f} hands per frame; {src}")
+    if seen["size"] == "replay":
+        pass
+    elif seen["light"] / n < 15:
         print("  the camera frames are black: restart the terminal after allowing camera access, or pick another "
               "camera with --source 1")
     elif seen["person"] < n / 2:
@@ -223,26 +237,40 @@ def main():
     ap.add_argument("--seconds", type=float, default=0.0, help="stop after this long (0: until q)")
     ap.add_argument("--headless", action="store_true", help="no window (benchmark)")
     ap.add_argument("--min-vis", type=float, default=0.5)
+    take = ap.add_mutually_exclusive_group()
+    take.add_argument("--record", metavar="TAKE", help="save the landmarks to TAKE (a bare name: takes/TAKE.npz)")
+    take.add_argument("--replay", metavar="TAKE", help="run a recorded take instead of the camera")
     args = ap.parse_args()
 
     import cv2
-    import mediapipe as mp
-    from mediapipe.tasks.python import BaseOptions, vision
+    rec = ll.Recorder() if args.record else None
+    pose = hand = cap = None
+    if args.replay:
+        path = take_path(args.replay)
+        if not path.exists():
+            have = ", ".join(sorted(t.stem for t in TAKES.glob("*.npz"))) or "none yet"
+            sys.exit(f"no take {path}; record it first with --record {args.replay} (takes in {TAKES}: {have})")
+        meta, log = ll.load(path)
+        blank = np.zeros((*meta.get("size", (640, 480))[::-1], 3), np.uint8)
+        hand = not args.no_hands
+    else:
+        import mediapipe as mp
+        from mediapipe.tasks.python import BaseOptions, vision
 
-    video = vision.RunningMode.VIDEO
-    pose = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=ensure_model(POSE_URL.format(args.pose_model))),
-        running_mode=video, num_poses=1))
-    hand = None if args.no_hands else vision.HandLandmarker.create_from_options(vision.HandLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=ensure_model(HAND_URL)), running_mode=video, num_hands=2))
+        video = vision.RunningMode.VIDEO
+        pose = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(
+            base_options=BaseOptions(model_asset_path=ensure_model(POSE_URL.format(args.pose_model))),
+            running_mode=video, num_poses=1))
+        hand = None if args.no_hands else vision.HandLandmarker.create_from_options(vision.HandLandmarkerOptions(
+            base_options=BaseOptions(model_asset_path=ensure_model(HAND_URL)), running_mode=video, num_hands=2))
 
-    src = int(args.source) if args.source.isdigit() else args.source
-    cap = cv2.VideoCapture(src)
-    if not cap.isOpened():
-        sys.exit(f"cannot open {args.source} (macOS: allow camera access for the terminal app in System "
-                 "Settings > Privacy & Security > Camera, then restart the terminal)")
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+        src = int(args.source) if args.source.isdigit() else args.source
+        cap = cv2.VideoCapture(src)
+        if not cap.isOpened():
+            sys.exit(f"cannot open {args.source} (macOS: allow camera access for the terminal app in System "
+                     "Settings > Privacy & Security > Camera, then restart the terminal)")
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 
     robot = Robot(*ROBOT_RENDER)
     mirror = not args.no_mirror
@@ -264,20 +292,30 @@ def main():
     cw, ch = CANVAS
     try:
         while not stop and (not args.seconds or time.perf_counter() - t0 < args.seconds):
-            ok, frame = cap.read()
-            if not ok:
-                break
-            seen["size"] = f"{frame.shape[1]}x{frame.shape[0]}"
-            seen["light"] += float(frame.mean())
-            t_cap = time.perf_counter()
-            t = t_cap - t0
-            last_ms = max(int(t * 1000), last_ms + 1)          # VIDEO mode needs increasing timestamps
-            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-            found = pose_of(pose.detect_for_video(image, last_ms), args.min_vis)
-            t_pose = time.perf_counter()
-            hands, hand_xy = hands_of(hand.detect_for_video(image, last_ms), found[2] if found else {}) \
-                if hand else ({}, [])
-            t_hand = time.perf_counter()
+            if args.replay:
+                if len(times["total"]) == len(log):
+                    break
+                t, found, hands, hand_xy = log[len(times["total"])]
+                hands, hand_xy = (hands, hand_xy) if hand else ({}, [])
+                frame, seen["size"] = blank.copy(), "replay"
+                t_cap = t_pose = t_hand = time.perf_counter()
+            else:
+                ok, frame = cap.read()
+                if not ok:
+                    break
+                seen["size"] = f"{frame.shape[1]}x{frame.shape[0]}"
+                seen["light"] += float(frame.mean())
+                t_cap = time.perf_counter()
+                t = t_cap - t0
+                last_ms = max(int(t * 1000), last_ms + 1)          # VIDEO mode needs increasing timestamps
+                image = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                found = pose_of(pose.detect_for_video(image, last_ms), args.min_vis)
+                t_pose = time.perf_counter()
+                hands, hand_xy = hands_of(hand.detect_for_video(image, last_ms), found[2] if found else {}) \
+                    if hand else ({}, [])
+                t_hand = time.perf_counter()
+                if rec:
+                    rec.add(t, found, hands, hand_xy)
             q = body.update(found[0], found[1], t) if found else dict(body.q)
             if hand:
                 q.update(hr.couple(fingers.update(hands, None, t), params))
@@ -324,10 +362,18 @@ def main():
         if view is not None:
             cv2.imwrite(str(LAST), view)
             print(f"last view saved to {LAST}")
-        cap.release()
-        pose.close()
-        if hand:
-            hand.close()
+        if rec and rec.rows:
+            path = take_path(args.record)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            rec.save(path, pose_model=args.pose_model, hands=hand is not None, min_vis=args.min_vis,
+                     size=[int(v) for v in seen["size"].split("x")], source=args.source,
+                     mediapipe=mp.__version__, date=time.strftime("%Y-%m-%d %H:%M:%S"))
+            print(f"{len(rec.rows)} frames recorded to {path}")
+        if cap:
+            cap.release()
+            pose.close()
+            if hand:
+                hand.close()
         cv2.destroyAllWindows()
     report(times, wall, seen)
 

@@ -105,4 +105,6 @@ it prints the frame rate and the latency of each stage.
 python3 -m pip install "mediapipe==0.10.*" mujoco opencv-python
 python3 sim/mujoco/yuhou_webcam.py                    # q quits; --pose-model lite, --no-hands, --no-mirror
 python3 sim/mujoco/yuhou_webcam.py --source clip.mp4 --seconds 20 --headless       # benchmark
+python3 sim/mujoco/yuhou_webcam.py --record wave --seconds 20   # takes/wave.npz
+python3 sim/mujoco/yuhou_webcam.py --replay wave --headless      # no camera, no MediaPipe
 ```
