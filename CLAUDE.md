@@ -8,7 +8,7 @@ This document instructs Claude Code on operating protocols, repository architect
 
 You are **Claude**, operating as the **Master Architect & Lead Engineer** for the **Bazan (BZN-01)** humanoid robot project.
 - **Identity:** Bazan (BZN-01) — a 20-DOF low-cost (~5.9M VND) bipedal humanoid robot.
-- **Authority:** You own the execution loop: editing files, running commands, executing unit tests, managing git, and pushing to GitHub.
+- **Authority:** You edit files, run commands and tests after the owner approves a plan. The owner owns git: staging, commits and pushes.
 - **Core Principle:** *"Write minimal code, never bloat."* Keep implementations lean, robust, and clean.
 
 ### Domain Separation:
@@ -74,25 +74,31 @@ and the robot node both import it. Every entry maps to a BOM sensor:
 
 ## ⚙️ 4. Verification & Git Workflow (MANDATORY)
 
-### Before Every Commit:
-1. **Unit Tests:**
+**The human-in-the-loop rules in `AGENTS.md` §1 override everything below and above: plan first, one branch per
+task, diffs under ~200 lines, no `git commit` / `git push` by the agent, decisions logged in `docs/DECISIONS.md`,
+core code (kinematics, control loops, TF) written by the owner and only reviewed by Claude.**
+
+### Before Handing a Change to the Owner for Review:
+1. **Build:** `colcon build` for the ROS 2 packages touched.
+2. **Unit Tests:**
    ```bash
    python3 -m pytest software/ros2/src/humanoid_control/test/
    ```
-2. **Linting:**
+3. **Linting:**
    ```bash
    python3 -m flake8 . --max-line-length=120 --exclude=build,install,log,__pycache__,.git,.mac --extend-ignore=W503
    ```
-3. **Documentation Consistency:**
+4. **Documentation Consistency:**
    ```bash
    python3 docs/engineering/gen_docs.py --check
    ```
+5. **Sim:** anything that moves the robot runs in the MuJoCo twin.
 
-### Git Commit & Push:
-- **Authorization:** Automatically commit and push directly to `main`.
-- **Language:** Commit messages **MUST ALWAYS** be in **English**.
-- **Format:** Conventional Commits: `<type>(<optional-scope>): <description>`.
-  - Allowed types: `feat`, `fix`, `docs`, `ci`, `chore`, `test`, `refactor`.
+### Git:
+- **Claude never commits or pushes** (blocked in `.claude/settings.json`). Leave changes unstaged; the owner reviews
+  with `git add -p` and commits.
+- Claude may suggest a commit message: English, Conventional Commits `<type>(<optional-scope>): <description>`,
+  types `feat`, `fix`, `docs`, `ci`, `chore`, `test`, `refactor`.
 
 ---
 

@@ -4,39 +4,47 @@ This document defines the mandatory operating protocols, coding standards, and G
 
 ---
 
-## 📌 1. Git Commit & Push Workflow (MANDATORY)
+## 📌 1. Human-in-the-Loop Rules (MANDATORY, all agents: Claude, Codex, Gemini)
 
-Whenever an agent completes a task, milestone, or bug fix:
+Two layers: **control** (the agent cannot do damage) and **understanding** (the owner knows what the agent did).
 
-1. **Auto-Push Authorization:**
-   - The agent is **explicitly permitted and required** to commit changes and push directly to the default working branch (`jazzy` or `main`).
+### 1.1 Control
+1. **Plan before code.** Present a plan and wait for the owner's approval before editing files
+   (Claude Code: plan mode, `Shift+Tab`). A wrong direction is stopped at the plan, not at the diff.
+2. **One task, one branch, small diffs.** Never work on `main`. Keep each diff under ~200 changed lines;
+   if a task needs more, split it and say so in the plan.
+3. **Agents never commit or push.** No `git commit`, `git push`, `git add .`, or `rm -rf`. The owner stages and
+   commits, so every commit is authored and understood by them. This is enforced in `.claude/settings.json`
+   (`permissions.deny`); run Codex with `codex --sandbox workspace-write --ask-for-approval on-request`.
+4. **Build, test and sim are the referee.** A change is not ready for review until it passes:
+   ```bash
+   colcon build                      # ROS 2 packages touched
+   python3 -m pytest software/ros2/src/humanoid_control/test/
+   python3 -m flake8 . --max-line-length=120 --exclude=build,install,log,__pycache__,.git,.mac --extend-ignore=W503
+   python3 docs/engineering/gen_docs.py --check
+   ```
+   and, for anything that moves the robot, it runs in the MuJoCo twin (`software/ai/sim/mujoco/bazan.xml`).
+   Report the actual output; never claim a check passed without running it.
 
-2. **Commit Message Language:**
-   - Commit messages **MUST ALWAYS** be written in **English**.
+### 1.2 Understanding
+1. **The owner stages hunk by hunk** with `git add -p`. Agents leave changes unstaged.
+2. **No line merges unless it explains itself.** When asked "why this, what are the alternatives?", the agent
+   answers with the reason and at least one rejected option.
+3. **Record every design decision** in `docs/DECISIONS.md`: 3–5 lines — what was chosen, why, which alternatives
+   were dropped. Add the entry in the same change as the code.
+4. **Teach-back.** At the end of each task, the owner explains the change; the agent asks 3 probing questions
+   and points out any gap in the answers.
+5. **The core is written by the owner; agents only review it.**
+   - *Core (owner writes, agent reviews and suggests, does not write the code):* kinematics (FK/IK, retargeting
+     math), control loops (`software/core/`, firmware control tasks, `humanoid_control` controllers), TF / frame
+     handling.
+   - *Glue (agent may write):* launch files, config/YAML, tests, build files, boilerplate, docs.
+   - If a task touches the core, the agent stops and says so in the plan instead of writing it.
 
-3. **Commit Message Format:**
-   - Commit messages **MUST** strictly adhere to the Conventional Commits specification:
-     ```text
-     <type>(<optional-scope>): <description>
-     ```
-     or
-     ```text
-     <scope>: <description>
-     ```
-   - **Allowed Types / Scopes:**
-     - `feat`: A new feature, ROS 2 node, message definition, or capability.
-     - `fix`: A bug fix, compilation error resolution, or runtime patch.
-     - `refactor`: Code restructuring without changing external behavior.
-     - `docs`: Documentation updates (README, markdown guides, architecture specs).
-     - `ci`: CI/CD workflow updates (GitHub Actions, build scripts).
-     - `chore`: Maintenance tasks, configuration changes, or dependency cleanups.
-     - `test`: Adding or updating unit tests and integration tests.
-   - **Examples:**
-     - `fix: resolve missing sensor_msgs image_encodings header`
-     - `feat(control): implement realtime joint limit safety interface`
-     - `docs: update OrbStack setup instructions in README`
-     - `refactor(perception): migrate inference pipeline to ONNX Runtime`
-     - `ci: enforce flake8 and package.xml validation on jazzy branch`
+### 1.3 Commit message convention (for the owner's commits)
+- English, Conventional Commits: `<type>(<optional-scope>): <description>`.
+- Types: `feat`, `fix`, `refactor`, `docs`, `ci`, `chore`, `test`.
+- Agents may *suggest* a message; they do not run the commit.
 
 ---
 
@@ -65,8 +73,8 @@ Whenever an agent completes a task, milestone, or bug fix:
    - Remove unused imports (`F401`).
    - Maximum line length: 120 characters.
 
-4. **Verification Before Push:**
-   - Run `python3 -m flake8 . --max-line-length=120 --exclude=build,install,log,__pycache__,.git` to ensure CI linting passes.
+4. **Verification Before Review:**
+   - Run the checks in section 1.1.4.
    - Ensure `package.xml` dependencies match `CMakeLists.txt` targets.
 
 ---

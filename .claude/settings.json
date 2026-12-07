@@ -5,6 +5,13 @@
       "mcp__gemini__ask_gemini",
       "mcp__gemini__gemini_chat",
       "mcp__gemini__gemini_review_files"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(git commit:*)",
+      "Bash(git add .:*)",
+      "Bash(git add -A:*)",
+      "Bash(rm -rf:*)"
     ]
   }
 }
