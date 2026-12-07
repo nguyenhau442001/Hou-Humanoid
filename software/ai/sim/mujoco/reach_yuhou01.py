@@ -97,8 +97,7 @@ def solve(m, d, nested, target, both, waist=False, seeds=60, rng=None):
             mirror = [target[0], -target[1], target[2]]
             qr, err_r, _, _ = ik(m, d, "r", mirror, [q[0], -q[1], -q[2], q[3], -q[4], q[5]])
             pose.update({f"r_{n}_joint": v for n, v in zip(ARM_JOINTS, qr)})
-        hits = {k: v - nested.get(k, 0.0) for k, v in clearance.contacts(m, d, pose).items()}
-        hits = {k: v for k, v in hits.items() if v > 2.0}
+        hits = {k: v for k, v in clearance.fresh(nested, clearance.contacts(m, d, pose)).items() if v > 2.0}
         margin = float(np.min(np.minimum(q - lo, hi - q)))
         score = (max(err, err_r) > TOL, bool(hits), max(err, err_r))
         if best is None or score < best[0]:
@@ -115,8 +114,7 @@ def workspace(m, d, nested, samples, voxel=0.05, seed=1):
     for _ in range(samples):
         q = rng.uniform(lo, hi)
         pose = {**clearance.ARM_REST_BASE, **{f"l_{n}_joint": v for n, v in zip(ARM_JOINTS, q)}}
-        hits = {k: v - nested.get(k, 0.0) for k, v in clearance.contacts(m, d, pose).items()}
-        if any(v > 2.0 for v in hits.values()):
+        if any(v > 2.0 for v in clearance.fresh(nested, clearance.contacts(m, d, pose)).values()):
             continue
         free.add(tuple(np.floor(d.site_xpos[site] / voxel).astype(int)))
     return len(free) * voxel ** 3

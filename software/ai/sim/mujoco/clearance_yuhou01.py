@@ -71,10 +71,19 @@ def contacts(m, d, pose):
     mujoco.mj_forward(m, d)
     out = {}
     for c in d.contact[:d.ncon]:
-        b1, b2 = sorted((m.body(m.geom_bodyid[c.geom1]).name, m.body(m.geom_bodyid[c.geom2]).name))
+        (b1, g1), (b2, g2) = sorted(((m.body(m.geom_bodyid[g]).name, g) for g in (c.geom1, c.geom2)))
         if "world" in (b1, b2):
             continue
-        out[(b1, b2)] = max(out.get((b1, b2), 0.0), -c.dist * 1000)
+        out[(b1, b2, g1, g2)] = max(out.get((b1, b2, g1, g2), 0.0), -c.dist * 1000)
+    return out
+
+
+def fresh(nested, now):
+    """Depth beyond standing per body pair (mm). Nesting is matched geom by geom, so a shell that sits inside a
+    housing when standing (the hip ball) cannot hide a new contact between two other geoms of the same bodies."""
+    out = {}
+    for (b1, b2, g1, g2), v in now.items():
+        out[(b1, b2)] = max(out.get((b1, b2), 0.0), v - nested.get((b1, b2, g1, g2), 0.0))
     return out
 
 
@@ -84,11 +93,10 @@ def run(sp, limit=2.0, verbose=True):
     nested = contacts(m, d, STAND)
     worst = {}
     for name, pose in POSES.items():
-        new = {k: v - nested.get(k, 0.0) for k, v in contacts(m, d, pose).items()}
-        new = {k: v for k, v in new.items() if v > 0.5}
+        new = {k: v for k, v in fresh(nested, contacts(m, d, pose)).items() if v > 0.5}
         worst[name] = new
     if verbose:
-        print(f"{sp.OUT.stem}: {len(nested)} nested pairs when standing (housings inside shells)")
+        print(f"{sp.OUT.stem}: {len({k[:2] for k in nested})} nested pairs when standing (housings inside shells)")
         for name, new in worst.items():
             deep = sorted(new.items(), key=lambda kv: -kv[1])
             flag = "OK " if not deep or deep[0][1] <= limit else "HIT"
@@ -171,8 +179,7 @@ def random_poses(sp, n, limit=2.0, seed=0):
     hits, pairs = 0, {}
     for _ in range(n):
         pose = {m.joint(j).name: rng.uniform(*m.jnt_range[j]) for j in joints}
-        new = {k: v - nested.get(k, 0.0) for k, v in contacts(m, d, pose).items()}
-        bad = [k for k, v in new.items() if v > limit]
+        bad = [k for k, v in fresh(nested, contacts(m, d, pose)).items() if v > limit]
         hits += bool(bad)
         for k in bad:
             pairs[k] = pairs.get(k, 0) + 1
@@ -207,8 +214,7 @@ def joint_sweep(sp, limit=2.0, steps=61):
         for end, step in ((1, (hi - q0) / steps), (0, (lo - q0) / steps)):
             for k in range(1, steps + 1):
                 q = q0 + k * step
-                new = {kk: v - nested.get(kk, 0.0) for kk, v in contacts(m, d, {**base, name: q}).items()}
-                bad = [kk for kk, v in new.items() if v > limit]
+                bad = [kk for kk, v in fresh(nested, contacts(m, d, {**base, name: q})).items() if v > limit]
                 if bad:
                     blocker += bad[:1]
                     break
