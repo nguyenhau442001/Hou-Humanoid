@@ -14,6 +14,7 @@ downloaded once to ~/.cache/yuhou. macOS asks for camera access for the terminal
     python3 software/ai/sim/mujoco/yuhou_webcam.py --record wave --seconds 20      # takes/wave.npz (landmark_log)
     python3 software/ai/sim/mujoco/yuhou_webcam.py --replay wave --headless        # no camera, no MediaPipe
 A replay runs as fast as it can (retarget, IK and render only), on the time stamps of the take.
+    python3 software/ai/sim/mujoco/yuhou_webcam.py --replay wave --headless --out wave.mp4   # H.264, real speed
 
 MediaPipe's hand labels assume a mirrored (selfie) image, which an unflipped webcam frame is not, so each hand takes
 its label from the nearest wrist of the Pose landmarks instead (the swapped MediaPipe label if no wrist is seen).
@@ -49,6 +50,13 @@ ROBOT_RENDER = (800, 1000)                # full size: measured only ~2 ms slowe
 FRAME_BODIES = ("world", "torso_link", "head_link", *(f"{s}_{b}" for s in "lr"
                                                       for b in ("upper_arm_link", "forearm_link", "hand_link")))
 PANEL = (*yr.ARM, *hr.LEADS)              # per side; pip, dip and thumb ip follow their lead joint
+# MediaPipe Pose bones (arms, legs, feet, hands) and the torso outline; Hands bones per finger from the wrist
+BONES = ((11, 13), (13, 15), (12, 14), (14, 16), (15, 17), (15, 19), (17, 19), (16, 18), (16, 20), (18, 20),
+         (23, 25), (25, 27), (27, 29), (29, 31), (27, 31), (24, 26), (26, 28), (28, 30), (30, 32), (28, 32))
+TORSO = (11, 12, 24, 23)
+FINGER_CHAINS = ((0, 1, 2, 3, 4), (0, 5, 6, 7, 8), (5, 9, 10, 11, 12), (9, 13, 14, 15, 16), (13, 17, 18, 19, 20),
+                 (0, 17))
+HAND_BONES = tuple((a, b) for f in FINGER_CHAINS for a, b in zip(f, f[1:]))
 
 
 def ensure_model(url):
@@ -177,6 +185,29 @@ def draw(cv2, img, pts, color):
         cv2.circle(img, (int((1 - x) * w), int(y * h)), 3, color, -1)       # selfie view: x flipped
 
 
+def draw_body(cv2, img, found, hand_xy, min_vis, solid):
+    """The person as a figure from the landmarks: torso, head, limbs and fingers (selfie view: x flipped).
+    solid: a filled silhouette for a replay on black; otherwise thin bones over the camera image."""
+    h, w = img.shape[:2]
+    px = (lambda xy: (int((1 - xy[0]) * w), int(xy[1] * h)))
+    body, bone, hand = ((200, 200, 200), 14, 5) if solid else ((0, 200, 0), 2, 2)
+    if found:
+        _, vis, _, xy = found
+        seen = vis >= min_vis
+        if solid and seen[list(TORSO)].all():
+            cv2.fillPoly(img, [np.array([px(xy[i]) for i in TORSO], np.int32)], (120, 120, 120))
+        for a, b in BONES + tuple(zip(TORSO, TORSO[1:] + TORSO[:1])):
+            if seen[a] and seen[b]:
+                cv2.line(img, px(xy[a]), px(xy[b]), body, bone, cv2.LINE_AA)
+        if seen[pr.NOSE]:
+            ears = [xy[i] for i in (pr.L_EAR, pr.R_EAR) if seen[i]]
+            r = int(0.7 * w * abs(ears[0][0] - ears[1][0])) if len(ears) == 2 else bone * 2
+            cv2.circle(img, px(xy[pr.NOSE]), max(r, 6), body, -1 if solid else 2, cv2.LINE_AA)
+    for pts in hand_xy:
+        for a, b in HAND_BONES:
+            cv2.line(img, px(pts[a]), px(pts[b]), (0, 180, 255), hand, cv2.LINE_AA)
+
+
 def draw_torso(cv2, img, found, min_vis, length=80):
     """The person's torso frame as the retarget sees it (pr.torso_frame: x forward red, y left green, z up blue),
     at the shoulder centre, projected orthographically: MediaPipe world x, y run along image right, down, so an
@@ -240,7 +271,10 @@ def main():
     take = ap.add_mutually_exclusive_group()
     take.add_argument("--record", metavar="TAKE", help="save the landmarks to TAKE (a bare name: takes/TAKE.npz)")
     take.add_argument("--replay", metavar="TAKE", help="run a recorded take instead of the camera")
+    ap.add_argument("--out", metavar="MP4", help="with --replay: save the view as an H.264 video at the take's pace")
     args = ap.parse_args()
+    if args.out and not args.replay:
+        ap.error("--out needs --replay")
 
     import cv2
     rec = ll.Recorder() if args.record else None
@@ -253,6 +287,8 @@ def main():
         meta, log = ll.load(path)
         blank = np.zeros((*meta.get("size", (640, 480))[::-1], 3), np.uint8)
         hand = not args.no_hands
+        span = log[-1][0] - log[0][0] if len(log) > 1 else 0.0
+        out_fps = (len(log) - 1) / span if span > 0 else 30.0
     else:
         import mediapipe as mp
         from mediapipe.tasks.python import BaseOptions, vision
@@ -290,6 +326,7 @@ def main():
         cv2.moveWindow(title, 0, 0)       # the main (built-in) display, so full screen lands there
         cv2.setWindowProperty(title, cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
     cw, ch = CANVAS
+    writer = cv2.VideoWriter(args.out, cv2.VideoWriter_fourcc(*"avc1"), out_fps, CANVAS) if args.out else None
     try:
         while not stop and (not args.seconds or time.perf_counter() - t0 < args.seconds):
             if args.replay:
@@ -327,6 +364,7 @@ def main():
             img = cv2.flip(frame, 1)
             s = min(cw / 2 / img.shape[1], ch * 0.6 / img.shape[0])
             img = cv2.resize(img, (int(img.shape[1] * s), int(img.shape[0] * s)))
+            draw_body(cv2, img, found, hand_xy, args.min_vis, solid=bool(args.replay))
             if found:
                 draw(cv2, img, found[3][:25], (0, 200, 0))
                 if robot.axes:
@@ -340,6 +378,8 @@ def main():
                         (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 200, 0) if found else (0, 0, 255), 2)
             left = np.vstack([fit(cv2, img, cw // 2, ch * 6 // 10), panel(cv2, robot, cw // 2, ch - ch * 6 // 10)])
             view = np.hstack([left, fit(cv2, cv2.cvtColor(robot_img, cv2.COLOR_RGB2BGR), cw - cw // 2, ch)])
+            if writer:
+                writer.write(view)
             if not args.headless:
                 cv2.imshow(title, view)
                 key = cv2.waitKey(1) & 0xFF
@@ -362,6 +402,9 @@ def main():
         if view is not None:
             cv2.imwrite(str(LAST), view)
             print(f"last view saved to {LAST}")
+        if writer:
+            writer.release()
+            print(f"video saved to {Path(args.out).resolve()}")
         if rec and rec.rows:
             path = take_path(args.record)
             path.parent.mkdir(parents=True, exist_ok=True)

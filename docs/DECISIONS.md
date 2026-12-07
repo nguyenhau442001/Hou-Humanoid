@@ -15,6 +15,16 @@ Template:
 
 ---
 
+## 2026-12-07 — YuHou webcam: the person drawn from landmarks, replay exported as video
+- **Chose:** A replay draws the person as a figure from the take's landmarks (filled torso, head, limbs, fingers);
+  live, the same bones are drawn thin over the camera. `--replay T --out x.mp4` writes the view as H.264 at the
+  take's pace. The robot now starts with a solid shell (key a still shows frames, see-through).
+- **Why:** The owner wants to see their motion beside the robot and share it without showing their face or room;
+  the figure needs nothing beyond the take. OpenCV's `avc1` writer gives H.264 yuv420p, which Instagram accepts.
+- **Dropped:** Recording the camera video next to the take (face and room in the file, far larger); `mp4v`
+  (MPEG-4 part 2, rejected by most social uploads).
+- **Files:** `software/ai/sim/mujoco/yuhou_webcam.py`
+
 ## 2026-12-07 — YuHou webcam: record and replay landmarks, not video
 - **Chose:** `--record` / `--replay` in `yuhou_webcam.py` save MediaPipe's output per frame (Pose world + image
   landmarks, visibility, labelled Hands, time stamps) to one compressed `.npz` in `sim/mujoco/takes/` (in the repo),
