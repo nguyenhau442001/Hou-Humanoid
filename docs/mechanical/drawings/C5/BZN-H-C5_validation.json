@@ -106,8 +106,8 @@
  },
  {
   "check": "tờ 1: chữ không chồng nhau",
-  "ok": false,
-  "detail": "'49' × 'A1'"
+  "ok": true,
+  "detail": "ok"
  },
  {
   "check": "tờ 2 hình A: trong khung, không chạm khung tên",

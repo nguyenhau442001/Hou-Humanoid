@@ -1,6 +1,6 @@
 # BZN-L-L0 · kiểm tra bản vẽ tự động
 
-Sinh bởi `hardware/mechanical/drawings_parts.py L0`. Lỗi: **1**.
+Sinh bởi `hardware/mechanical/drawings_parts.py L0`. Lỗi: **0**.
 
 | Kiểm tra | Kết quả | Chi tiết |
 | --- | --- | --- |
@@ -17,4 +17,4 @@ Sinh bởi `hardware/mechanical/drawings_parts.py L0`. Lỗi: **1**.
 | đánh số tờ liên tục | đạt |  |
 | mọi mục trong danh mục có đúng một số chỉ dẫn (balloon) | đạt | 15 số chỉ dẫn, 15 mục |
 | trình tự lắp nằm trên khổ giấy | đạt | đáy 163 |
-| số servo trên chân = 6 | **LỖI** |  |
+| số servo trên chân = 6 | đạt | 6 servo |

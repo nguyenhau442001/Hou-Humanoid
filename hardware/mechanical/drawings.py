@@ -303,8 +303,11 @@ class Sheet:
             self.arrow(Q1, Q1 + d * 3)
             mid = Q1 + d * (3.5 + tw / 2)
         horizontal = where in ("above", "below")
-        self.text(mid[0] + (0 if horizontal else -0.8), mid[1] + (0.8 if horizontal else 0), text, fs=FS_DIM,
-                  role="dim", ha="center", va="bottom", rotation=0 if horizontal else 90, rotation_mode="anchor")
+        tx, ty = mid[0] + (0 if horizontal else -0.8), mid[1] + (0.8 if horizontal else 0)
+        self.text(tx, ty, text, fs=FS_DIM, role="dim", ha="center", va="bottom", rotation=0 if horizontal else 90,
+                  rotation_mode="anchor")
+        w, h = 2.0 * len(text) + 1.0, 3.4             # the text's box, kept free of feature tags (tag())
+        self.boxes.append((tx - w / 2, ty, tx + w / 2, ty + h) if horizontal else (tx - h, ty - w / 2, tx, ty + w / 2))
         self.dims.append(Dim(tuple(p0), tuple(p1), tuple(a), text, val, name, on_surface))
 
     def _free(self, x, y, w, h):

@@ -865,6 +865,7 @@ def _group(comps, keys, printed):
 
 def spec_l0():
     import gen_manual as GM
+    import hardware as hw
     import leg as LEG
     import pose as P
     leg = LEG.Leg()
@@ -876,6 +877,7 @@ def spec_l0():
     items = _group(comps, keys, printed)
     solids = {k: comps[k] for it in items for k in it[0]}
     fast = fast_from(GM.count_leg(leg), "chân trái")
+    n_servo = sum(it[3] for it in items if it[1] in hw.SERVOS)      # v4 mixes MG90S, DS3218 and DS3225
     steps = ["1. Ép mọi tán M2/M3 (leg_v3.md, bảng lỗ từng chi tiết; tán M3 vào mặt ngoài thành idler).",
              "2. Đặt mọi servo ở 1500 µs; servo vào ổ, 2 × M2×6 qua tai mỗi con.",
              "3. Từ hông xuống: horn lên đĩa link bằng 2 × ST2×3, đẩy link dọc trục cho horn ăn then hoa, "
@@ -886,8 +888,7 @@ def spec_l0():
              "7. Nắp navy ép vào hốc ngoài mỗi khớp; dây servo + FSR bó dọc chân lên tấm hông.",
              "Tháo một servo: nắp, ốc idler, vít tâm horn, kéo link dọc trục (không banh khung)."]
     return dict(code="L0", ser="L", title="L0 Chân trái (bản vẽ lắp)", items=items, solids=solids, explode="z",
-                fast=fast, steps=steps, checks=[("số servo trên chân = 6", sum(it[3] for it in items
-                                                                               if it[1].startswith("MG")) == 6, "")],
+                fast=fast, steps=steps, checks=[("số servo trên chân = 6", n_servo == 6, f"{n_servo} servo")],
                 front="Chân trái lắp xong (nhìn từ +X)", left="Nhìn từ −Y; dấu tâm = điểm hông H (O)")
 
 

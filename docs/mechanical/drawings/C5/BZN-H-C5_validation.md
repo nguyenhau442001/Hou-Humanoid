@@ -1,6 +1,6 @@
 # BZN-H-C5 · kiểm tra bản vẽ tự động
 
-Sinh bởi `hardware/mechanical/drawings_parts.py C5`. Lỗi: **1**.
+Sinh bởi `hardware/mechanical/drawings_parts.py C5`. Lỗi: **0**.
 
 | Kiểm tra | Kết quả | Chi tiết |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Sinh bởi `hardware/mechanical/drawings_parts.py C5`. Lỗi: **1**.
 | tỉ lệ tờ 1 hình top là tỉ lệ ISO 5455 | đạt | 1:1 |
 | tỉ lệ tờ 1 hình left là tỉ lệ ISO 5455 | đạt | 1:1 |
 | tờ 1: chữ nằm trong khung | đạt | ok |
-| tờ 1: chữ không chồng nhau | **LỖI** | '49' × 'A1' |
+| tờ 1: chữ không chồng nhau | đạt | ok |
 | tờ 2 hình A: trong khung, không chạm khung tên | đạt | [55, 212, 104, 259] |
 | tờ 2 hình B: trong khung, không chạm khung tên | đạt | [154, 212, 162, 259] |
 | tỉ lệ tờ 2 hình A là tỉ lệ ISO 5455 | đạt | 1:1 |
