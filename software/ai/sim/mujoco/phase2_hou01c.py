@@ -49,7 +49,7 @@ def main():
     m = check.load(check.SPECS["c2"])
     d = mujoco.MjData(m)
     rating = {"shoulder_pitch": "RS04", "shoulder_roll": "RS03", "shoulder_yaw": "RS03", "elbow": "RS03"}
-    print("Arm, static joint torque / rated / peak (the wrist row is per RS00, through the 1.5:1 two-motor linkage)")
+    print("Arm, static joint torque / rated / peak (the wrist row is per XM430, through the 1.5:1 two-motor linkage)")
     for name, (pose, payload) in CASES.items():
         mujoco.mj_resetData(m, d)
         for j, v in pose.items():
@@ -61,7 +61,7 @@ def main():
             rated, peak = P2.ACT[rating[j]][:2]
             cells.append(f"{j} {t[j]:5.1f} Nm ({t[j] / rated:.2f}/{t[j] / peak:.2f})")
         wrist = max(t["wrist_pitch"], t["wrist_yaw"]) / (2 * P2.WRIST_RATIO)   # both motors share the load
-        rated, peak = P2.ACT["RS00"][:2]
+        rated, peak = P2.ACT["XM430"][:2]
         cells.append(f"wrist motor {wrist:4.1f} Nm ({wrist / rated:.2f}/{wrist / peak:.2f})")
         print(f"  {name}:\n    " + "; ".join(cells))
     print("\nLower body: one-foot hip roll with the Phase 2 upper body (Phase 1 model in brackets)")

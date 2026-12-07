@@ -8,8 +8,10 @@ Plan and hand calculations: docs/engineering/hou01_revc_phase2_plan.md; results:
   with the shoulder joints unchanged (370 mm apart).
 - Actuators: shoulder pitch RS04 (35 / 120 Nm, enclosed rating); shoulder roll, shoulder yaw and elbow RS03
   (20 / 60 Nm).
-- Wrist: pitch (flexion, about x) and yaw (deviation, about y), driven by two RS00 (5 / 14 Nm, 310 g) in the forearm
-  through a parallel linkage, modelled as two fixed tendons (motor angle = 1.5 x (pitch +- yaw)).
+- Wrist: pitch (flexion, about x) and yaw (deviation, about y), driven by two Dynamixel XM430-W350-R (4.1 Nm stall,
+  0.82 Nm continuous at 20 % of stall, 82 g, RS-485) in the forearm, in place of the first choice of two RS00 (310 g):
+  0.91 kg less for both arms. Through a parallel linkage, modelled as two fixed tendons
+  (motor angle = 1.5 x (pitch +- yaw)).
 - Hand: palm 85 x 80 x 30 mm, fingers 90 mm (40 + 28 + 22; 72 mm fingers could not hold a 50 mm cylinder); four
   fingers, each with 3 joints coupled to one actuator (linkage-driven: the middle and
   tip joints follow the knuckle through equality constraints); thumb with opposition and flexion actuators, its tip
@@ -39,7 +41,7 @@ FINGERS = (("index", 0.030), ("middle", 0.010), ("ring", -0.010), ("little", -0.
 PROX, MID, DIST = 0.040, 0.028, 0.022                 # finger segment lengths, m (90 mm finger)
 PALM_LEN = 0.080                                      # wrist centre 10 mm above the palm, palm 70 mm + knuckle
 
-ACT = {**C.ACT, "RS00": (5.0, 14.0, 60.0, 1.5), "FINGER": (1.7, 2.3, 6.0, 0.06), "THUMB_OPP": (0.4, 0.6, 2.0, 0.02)}
+ACT = {**C.ACT, "XM430": (0.82, 4.1, 20.0, 0.5), "FINGER": (1.7, 2.3, 6.0, 0.06), "THUMB_OPP": (0.4, 0.6, 2.0, 0.02)}
 ARM = [("shoulder_pitch", "0 1 0", -180, 60, "RS04"), ("shoulder_roll", "1 0 0", -60, 165, "RS03"),
        ("shoulder_yaw", "0 0 1", -90, 90, "RS03"), ("elbow", "0 1 0", -145, 0, "RS03"),
        *[(f"{f}_mcp", "1 0 0", -90, 10, "FINGER") for f, _ in FINGERS],
@@ -48,7 +50,8 @@ WRIST = [("wrist_pitch", "1 0 0", -70, 60), ("wrist_yaw", "0 1 0", -25, 30)]
 COUPLED = [*[(f"{f}_pip", f"{f}_mcp", 1.0) for f, _ in FINGERS], *[(f"{f}_dip", f"{f}_pip", 0.8) for f, _ in FINGERS],
            ("thumb_ip", "thumb_mcp", 0.9)]
 MASS = {**C.MASS, "torso": C.MASS["torso"] + 2 * (1.42 - 0.88),            # shoulder pitch RS04 instead of RS03
-        "shoulder_pitch": 1.1, "shoulder_roll": 1.1, "upper_arm": 1.4, "forearm": 1.1, "wrist": 0.05,
+        "shoulder_pitch": 1.1, "shoulder_roll": 1.1, "upper_arm": 1.4, "wrist": 0.05,
+        "forearm": round(1.1 - 2 * (0.310 - 0.082), 3),                    # two XM430 (82 g) instead of two RS00
         "palm": 0.36, "proximal": 0.02, "middle": 0.012, "distal": 0.008}
 
 
@@ -127,15 +130,15 @@ def arm(side, y):
 
 
 def arm_envelopes(body, s):
-    """Real actuator envelopes of the arm (RS04 120 x 56, RS03 106 x 56, RS00 57 x 57 x 51 mm), collision-only."""
+    """Real actuator envelopes of the arm (RS04 120 x 56, RS03 106 x 56, XM430 28.5 x 46.5 x 34 mm), collision-only."""
     y = lambda v: f"{v * s:.3f}"                                        # noqa: E731
     shapes = {
         "torso_link": [C.env("cylinder", "0.06 0.028", f"0 {y(0.097)} {A.SHOULDER_Z}", euler="90 0 0")],  # sh. pitch
         "shoulder_pitch_link": [C.env("cylinder", "0.053 0.028", "0 0 -0.02", euler="0 90 0")],    # shoulder roll
         "shoulder_roll_link": [C.env("cylinder", "0.053 0.028", "0 0 -0.108")],                  # shoulder yaw
         "upper_arm_link": [C.env("cylinder", "0.053 0.028", "0 0 -0.20", euler="90 0 0")],        # elbow (+ rod)
-        "forearm_link": [C.env("box", "0.0285 0.0285 0.0255", f"0.0 {y(0.03)} -0.09"),           # wrist RS00 a
-                         C.env("box", "0.0285 0.0285 0.0255", f"0.0 {y(-0.03)} -0.09")],         # wrist RS00 b
+        "forearm_link": [C.env("box", "0.017 0.01425 0.02325", f"0.0 {y(0.02)} -0.09"),          # wrist XM430 a
+                         C.env("box", "0.017 0.01425 0.02325", f"0.0 {y(-0.02)} -0.09")],        # wrist XM430 b
     }
     return "".join(shapes.get(body, []))
 
@@ -170,7 +173,7 @@ def wrist_tendons():
             t = f"{side}_wrist_{k}"
             ten.append(f'    <fixed name="{t}"><joint joint="{side}_wrist_pitch_joint" coef="{WRIST_RATIO}"/>'
                        f'<joint joint="{side}_wrist_yaw_joint" coef="{sign * WRIST_RATIO}"/></fixed>')
-            rated, peak, kp, kv = ACT["RS00"]
+            rated, peak, kp, kv = ACT["XM430"]
             act.append(f'    <position name="{t}" tendon="{t}" kp="{kp}" kv="{kv}" forcerange="-{peak} {peak}"/>')
     return "\n".join(ten), "\n".join(act)
 
@@ -185,7 +188,7 @@ def couplings():
 
 
 OVERRIDES = {"MODEL": "hou01c2", "ACT": ACT, "ARM": ARM, "MASS": MASS, "UPPER_ARM": UPPER_ARM, "FOREARM": FOREARM}
-RATED = {**C.RATED, **{f"{s}_wrist_{k}": ACT["RS00"][0] for s in "lr" for k in "ab"}}
+RATED = {**C.RATED, **{f"{s}_wrist_{k}": ACT["XM430"][0] for s in "lr" for k in "ab"}}
 LEG, BODY = C.LEG, C.BODY
 
 

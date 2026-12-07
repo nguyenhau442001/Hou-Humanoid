@@ -131,8 +131,8 @@
           <geom type="cylinder" size="0.05 0.035" pos="0 0 -0.07" mass="1.1" class="col"/>
           <body name="l_upper_arm_link"><joint name="l_shoulder_yaw_joint" axis="0 0 1" range="-90 90"/><geom class="vis" type="mesh" pos="0 0 -0.175" material="white" mesh="rb_0055_005_0095"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0 0 -0.20" euler="90 0 0"/>
             <geom type="capsule" fromto="0 0 -0.08 0 0 -0.240" size="0.05" mass="1.4" class="col"/>
-            <body name="l_forearm_link" pos="0 0 -0.29"><joint name="l_elbow_joint" axis="0 1 0" range="-145 0"/><geom class="vis" type="cylinder" size="0.048 0.045" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="mesh" pos="0 0 -0.11" material="white" mesh="rb_0047_0045_0075"/><geom class="vis" type="cylinder" size="0.034 0.008" pos="0 0 -0.185" material="navy"/><geom class="env" type="box" size="0.0285 0.0285 0.0255" pos="0.0 0.030 -0.09"/><geom class="env" type="box" size="0.0285 0.0285 0.0255" pos="0.0 -0.030 -0.09"/>
-              <geom type="capsule" fromto="0 0 -0.03 0 0 -0.140" size="0.042" mass="1.1" class="col"/>
+            <body name="l_forearm_link" pos="0 0 -0.29"><joint name="l_elbow_joint" axis="0 1 0" range="-145 0"/><geom class="vis" type="cylinder" size="0.048 0.045" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="mesh" pos="0 0 -0.11" material="white" mesh="rb_0047_0045_0075"/><geom class="vis" type="cylinder" size="0.034 0.008" pos="0 0 -0.185" material="navy"/><geom class="env" type="box" size="0.017 0.01425 0.02325" pos="0.0 0.020 -0.09"/><geom class="env" type="box" size="0.017 0.01425 0.02325" pos="0.0 -0.020 -0.09"/>
+              <geom type="capsule" fromto="0 0 -0.03 0 0 -0.140" size="0.042" mass="0.644" class="col"/>
               <body name="l_wrist_link" pos="0 0 -0.22"><joint name="l_wrist_pitch_joint" axis="1 0 0" range="-70 60"/><geom class="vis" type="sphere" size="0.026" pos="0 0 0" material="navy"/>
                 <geom type="sphere" size="0.022" mass="0.05" class="col"/>
             <body name="l_hand_link"><joint name="l_wrist_yaw_joint" axis="0 1 0" range="-25 30"/><geom class="vis" type="mesh" pos="0 0 -0.059" material="white" mesh="rb_0044_0017_0033"/><geom class="vis" type="mesh" pos="0 -0.018 -0.059" material="grey" mesh="rb_0036_0003_0026"/>
@@ -207,8 +207,8 @@
           <geom type="cylinder" size="0.05 0.035" pos="0 0 -0.07" mass="1.1" class="col"/>
           <body name="r_upper_arm_link"><joint name="r_shoulder_yaw_joint" axis="0 0 1" range="-90 90"/><geom class="vis" type="mesh" pos="0 0 -0.175" material="white" mesh="rb_0055_005_0095"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0 0 -0.20" euler="90 0 0"/>
             <geom type="capsule" fromto="0 0 -0.08 0 0 -0.240" size="0.05" mass="1.4" class="col"/>
-            <body name="r_forearm_link" pos="0 0 -0.29"><joint name="r_elbow_joint" axis="0 1 0" range="-145 0"/><geom class="vis" type="cylinder" size="0.048 0.045" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="mesh" pos="0 0 -0.11" material="white" mesh="rb_0047_0045_0075"/><geom class="vis" type="cylinder" size="0.034 0.008" pos="0 0 -0.185" material="navy"/><geom class="env" type="box" size="0.0285 0.0285 0.0255" pos="0.0 -0.030 -0.09"/><geom class="env" type="box" size="0.0285 0.0285 0.0255" pos="0.0 0.030 -0.09"/>
-              <geom type="capsule" fromto="0 0 -0.03 0 0 -0.140" size="0.042" mass="1.1" class="col"/>
+            <body name="r_forearm_link" pos="0 0 -0.29"><joint name="r_elbow_joint" axis="0 1 0" range="-145 0"/><geom class="vis" type="cylinder" size="0.048 0.045" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="mesh" pos="0 0 -0.11" material="white" mesh="rb_0047_0045_0075"/><geom class="vis" type="cylinder" size="0.034 0.008" pos="0 0 -0.185" material="navy"/><geom class="env" type="box" size="0.017 0.01425 0.02325" pos="0.0 -0.020 -0.09"/><geom class="env" type="box" size="0.017 0.01425 0.02325" pos="0.0 0.020 -0.09"/>
+              <geom type="capsule" fromto="0 0 -0.03 0 0 -0.140" size="0.042" mass="0.644" class="col"/>
               <body name="r_wrist_link" pos="0 0 -0.22"><joint name="r_wrist_pitch_joint" axis="1 0 0" range="-60 70"/><geom class="vis" type="sphere" size="0.026" pos="0 0 0" material="navy"/>
                 <geom type="sphere" size="0.022" mass="0.05" class="col"/>
             <body name="r_hand_link"><joint name="r_wrist_yaw_joint" axis="0 1 0" range="-25 30"/><geom class="vis" type="mesh" pos="0 0 -0.059" material="white" mesh="rb_0044_0017_0033"/><geom class="vis" type="mesh" pos="0 0.018 -0.059" material="grey" mesh="rb_0036_0003_0026"/>
@@ -332,10 +332,10 @@
     <position name="l_ankle_b" tendon="l_ankle_b" kp="400.0" kv="10.0" forcerange="-60.0 60.0"/>
     <position name="r_ankle_a" tendon="r_ankle_a" kp="400.0" kv="10.0" forcerange="-60.0 60.0"/>
     <position name="r_ankle_b" tendon="r_ankle_b" kp="400.0" kv="10.0" forcerange="-60.0 60.0"/>
-    <position name="l_wrist_a" tendon="l_wrist_a" kp="60.0" kv="1.5" forcerange="-14.0 14.0"/>
-    <position name="l_wrist_b" tendon="l_wrist_b" kp="60.0" kv="1.5" forcerange="-14.0 14.0"/>
-    <position name="r_wrist_a" tendon="r_wrist_a" kp="60.0" kv="1.5" forcerange="-14.0 14.0"/>
-    <position name="r_wrist_b" tendon="r_wrist_b" kp="60.0" kv="1.5" forcerange="-14.0 14.0"/>
+    <position name="l_wrist_a" tendon="l_wrist_a" kp="20.0" kv="0.5" forcerange="-4.1 4.1"/>
+    <position name="l_wrist_b" tendon="l_wrist_b" kp="20.0" kv="0.5" forcerange="-4.1 4.1"/>
+    <position name="r_wrist_a" tendon="r_wrist_a" kp="20.0" kv="0.5" forcerange="-4.1 4.1"/>
+    <position name="r_wrist_b" tendon="r_wrist_b" kp="20.0" kv="0.5" forcerange="-4.1 4.1"/>
   </actuator>
   <equality>
     <joint joint1="l_index_pip_joint" joint2="l_index_mcp_joint" polycoef="0 1.0 0 0 0"/>
