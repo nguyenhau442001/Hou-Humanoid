@@ -52,7 +52,7 @@ shells are working volumes for clearance checks.</p>
 <td><span class="st partial">PARTIAL</span></td>
 </tr>
 <tr>
-<td>P1.1 hip thermal (0.56 K/W model unvalidated), P1.6 pelvis bearings and bolts (vendor data)</td>
+<td>P1.1 hip thermal (0.58 K/W model unvalidated), P1.6 pelvis bearings and bolts (vendor data)</td>
 <td><span class="st blocked">BLOCKED</span></td>
 </tr>
 </tbody>
@@ -74,7 +74,7 @@ shells are working volumes for clearance checks.</p>
 </tr>
 <tr>
 <td>Arm rest</td>
-<td>12° holds with forearm-to-hip clearance; 6° touches the hip housing (24 mm)</td>
+<td>12° holds with arm-to-hip clearance; 6° puts the upper arm into the pelvis (8 mm)</td>
 <td><span class="st pass">PASS</span></td>
 </tr>
 <tr>
@@ -99,7 +99,7 @@ shells are working volumes for clearance checks.</p>
 </tr>
 <tr>
 <td>Arm actuator sizing</td>
-<td>all arm joints ≤ 0.61 of rated with 2 kg, shoulder roll 0.72 with 1 kg held sideways</td>
+<td>all arm joints ≤ 0.61 of rated with 2 kg, shoulder roll 0.75 with 1 kg held sideways</td>
 <td><span class="st pass">PASS</span></td>
 </tr>
 <tr>
@@ -114,7 +114,7 @@ shells are working volumes for clearance checks.</p>
 </tr>
 <tr>
 <td>Lower-body effect</td>
-<td>hip roll walking RMS 0.79 of the enclosed rating; depends on P1.1</td>
+<td>hip roll walking RMS 0.82 of the enclosed rating; sway at 1.4 m/s² is 1.02 of it; depends on P1.1</td>
 <td><span class="st blocked">BLOCKED</span> (by P1.1)</td>
 </tr>
 </tbody>
@@ -292,7 +292,7 @@ the wrist.</p>
 </tr>
 <tr>
 <td>Cross-body to the right hip</td>
-<td><span class="st blocked">FAIL</span> (upper arm and forearm on the pelvis, 35 mm)</td>
+<td><span class="st blocked">FAIL</span> (upper arm and forearm on the pelvis, 42 mm)</td>
 <td><span class="st pass">PASS</span></td>
 </tr>
 <tr>
@@ -317,10 +317,10 @@ the wrist.</p>
 <ul>
 <li>18 whole-body poses (<code>clearance_yuhou01.py --rev c2</code>): all clear except "arms at sides" at 6°, which is the known
   reason for the 12° rest.</li>
-<li>Joint sweeps from the rest pose: shoulder roll is free from 10° outward (forearm on the hip roll housing below that);
+<li>Joint sweeps from the rest pose: shoulder roll is free from 8° outward (upper arm on the pelvis below that);
   wrist pitch is free to −65° with the arm hanging.</li>
 <li>Actuator envelopes: the shoulder stack keeps ≥ 7 mm between neighbouring envelopes at neutral.</li>
-<li>Random poses inside the joint limits: 78 % collide, mostly shoulder roll link or upper arm against the torso. Joint
+<li>Random poses inside the joint limits: 81 % of 2,000 collide, mostly shoulder roll link or upper arm against the torso. Joint
   limits cannot prevent this without losing the reach above; the controller needs self-collision avoidance (OPEN).</li>
 </ul>
 <h2>6. Actuator sizing</h2>
@@ -339,9 +339,9 @@ the wrist.</p>
 <tr>
 <td>Arm forward, straight, 2 kg</td>
 <td>shoulder pitch</td>
-<td>19.9 Nm</td>
+<td>20.7 Nm</td>
 <td>RS04</td>
-<td>0.57 / 0.17</td>
+<td>0.59 / 0.17</td>
 </tr>
 <tr>
 <td></td>
@@ -360,16 +360,16 @@ the wrist.</p>
 <tr>
 <td>Arm sideways, no payload</td>
 <td>shoulder roll</td>
-<td>8.8 Nm</td>
+<td>9.5 Nm</td>
 <td>RS03</td>
-<td>0.44 / 0.15</td>
+<td>0.47 / 0.16</td>
 </tr>
 <tr>
 <td>Arm sideways, 1 kg</td>
 <td>shoulder roll</td>
-<td>14.3 Nm</td>
+<td>15.0 Nm</td>
 <td>RS03</td>
-<td>0.72 / 0.24</td>
+<td>0.75 / 0.25</td>
 </tr>
 <tr>
 <td>Forearm sideways at 90°, 2 kg</td>
@@ -455,37 +455,40 @@ the wrist.</p>
 <tbody>
 <tr>
 <td>Static</td>
-<td>50.5 Nm</td>
+<td>51.3 Nm</td>
 <td>54.5 Nm</td>
-<td>53.6 Nm</td>
-<td>0.85</td>
+<td>54.4 Nm</td>
+<td>0.86</td>
 </tr>
 <tr>
 <td>Sway 1.4 m/s²</td>
-<td>57.2 Nm</td>
+<td>59.4 Nm</td>
 <td>62.9 Nm</td>
-<td>61.9 Nm</td>
-<td>0.98</td>
+<td>64.4 Nm</td>
+<td>1.02</td>
 </tr>
 <tr>
 <td>Push 3.0 m/s²</td>
-<td>64.9 Nm</td>
+<td>68.6 Nm</td>
 <td>72.5 Nm</td>
-<td>71.3 Nm</td>
-<td>1.13</td>
+<td>75.8 Nm</td>
+<td>1.20</td>
 </tr>
 <tr>
 <td>Walking RMS</td>
 <td></td>
 <td>50.4 Nm</td>
-<td>49.6 Nm</td>
-<td>0.79</td>
+<td>51.4 Nm</td>
+<td>0.82</td>
 </tr>
 </tbody>
 </table></div>
 <p>The mass budget is met, but the hip roll margin barely moves: the mass comes off both arms equally, so the moments of
-the stance-side and swing-side arms about the stance hip nearly cancel, and only the smaller total weight helps. Keeping walking RMS at 0.70 still needs a verified 39.3 Nm continuous
+the stance-side and swing-side arms about the stance hip nearly cancel, and only the smaller total weight helps. Keeping walking RMS at 0.70 still needs a verified 40.8 Nm continuous
 rating at the actuator, which is what the P1.1 thermal test has to prove. Hip roll stays tied to P1.1 (BLOCKED).</p>
+<p>The Phase 1 and XM430 columns are from the current model, which carries each motor's mass on the motor (see the
+Phase 1 corrections); the RS00 column is the earlier build and was not rerun. With the motor masses placed, the
+walking sway case is now above the enclosed rating (1.02), so the sway peak also depends on the P1.1 verified rating.</p>
 <h2>10. Open items</h2>
 <ul>
 <li>No forearm roll (pronation): the brief asks for a 2-DoF wrist. Tasks such as turning a handle need waist or shoulder

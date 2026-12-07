@@ -15,6 +15,27 @@ Template:
 
 ---
 
+## 2026-12-07 — YuHou-01 Rev.C: leg shells closed, motor masses on the motors
+- **Chose:** Each RS04 / RS03 / XM430 envelope carries the motor's datasheet mass, taken off its link's collision geom
+  (body totals unchanged). Shell gaps closed with an 85 mm navy ball at the hip centre (thigh block raised to 83 mm
+  below the hip axis to meet it) and a cardan cylinder plus cuff at the ankle. `assembly_yuhou01c.py` gates both in CI. Added the missing right shoulder-pitch envelope in Rev.C2.
+- **Why:** Link CoMs sat up to 86 mm from the motors (hip yaw link), and the legs showed 11–38 mm gaps. The hip ball
+  is centred where all three hip axes cross, so no hip motion sweeps it. 85 mm is the smallest ball that keeps hip
+  extension at the +30° target (+31°); 90 mm gave +38°, 80 mm +28°.
+- **Dropped:** Lengthening the thigh block (hit the belt housing in hip extension, 6–13 mm); a hip-pitch cylinder on
+  the thigh or hip_roll link (turned against hip_yaw in roll, or hit the pelvis post in yaw); a smaller ball over the
+  unchanged thigh (keeps +38°, but leaves a visible 10-15 mm ring gap).
+- **Hip pitch motor moved in:** RS04 centre 78 → 56 mm off the leg axis, so its cover stands 3 mm proud of the ball
+  instead of 25 mm (owner disliked the side bump). No joint range lost; the 3 mm cross-step forearm contact is gone.
+  Cost on hardware: the motor's inner face is 28 mm from the leg centre, so the hip yoke and thigh bearing must fit
+  inboard of it. Dropped: a softer dome over the 78 mm motor (still 25 mm proud).
+- **Also fixed:** `clearance_yuhou01.py` subtracted standing contact per body pair, so one touch at qpos0 hid later
+  hits between other shells of the same links (hip pitch showed "full"); it now matches per geom pair.
+- **Effect:** One-foot hip roll +2 % (51.3 Nm), walking RMS 0.76 of the enclosed rating, thermal requirement
+  ≤ 0.58 K/W (was 0.73): design B now meets it with 0.02 K/W margin. Phase 1/2 reports rerun.
+- **Files:** `software/ai/sim/mujoco/{yuhou01c_mjcf,yuhou01c2_mjcf,assembly_yuhou01c,thermal_yuhou01c,clearance_yuhou01,reach_yuhou01}.py`,
+  `yuhou01c.xml`, `yuhou01c2.xml`, `docs/engineering/yuhou01_revc_phase{1,2}.md`, `.github/workflows/mechanical.yaml`
+
 ## 2026-12-07 — Human-in-the-loop rules for AI agents
 - **Chose:** Agents plan first, work on one small branch per task, never commit or push; the owner stages with
   `git add -p` and writes the core (kinematics, control loops, TF) themselves.

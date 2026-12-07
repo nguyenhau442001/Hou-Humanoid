@@ -18,22 +18,22 @@ shells are working volumes for clearance checks.
 | --- | --- |
 | P1.3 ankle kinematics, P1.5 one-foot statics, P1.8 model | PASS |
 | P1.2 hip workspace, P1.4 ankle torque, P1.7 cables | PARTIAL |
-| P1.1 hip thermal (0.56 K/W model unvalidated), P1.6 pelvis bearings and bolts (vendor data) | BLOCKED |
+| P1.1 hip thermal (0.58 K/W model unvalidated), P1.6 pelvis bearings and bolts (vendor data) | BLOCKED |
 
 ## Phase 2 results
 
 | Item | Result | Status |
 | --- | --- | --- |
 | Arm span | 1,746 mm (target 1,750), shoulder joints still 370 mm apart | PASS |
-| Arm rest | 12° holds with forearm-to-hip clearance; 6° touches the hip housing (24 mm) | PASS |
+| Arm rest | 12° holds with arm-to-hip clearance; 6° puts the upper arm into the pelvis (8 mm) | PASS |
 | Reachability (11 targets) | 9 of 9 arm-only targets pass; cross-body targets pass only with waist yaw | PARTIAL |
 | Wrist range | pitch −70° to +60°, yaw −25° to +30°, no hand/forearm contact over the full range | PASS |
 | Hand grasp (rig) | 50 mm cylinder held to 5 kg, slips at 8 kg (friction 1.0 assumed) | PASS (rig only) |
 | Precision pinch | thumb–index tip gap 2 mm reachable; index tip 12.2 N at 1.7 Nm | PASS (rig only) |
-| Arm actuator sizing | all arm joints ≤ 0.61 of rated with 2 kg, shoulder roll 0.72 with 1 kg held sideways | PASS |
+| Arm actuator sizing | all arm joints ≤ 0.61 of rated with 2 kg, shoulder roll 0.75 with 1 kg held sideways | PASS |
 | Self-collision | arm-to-body contact is possible inside the joint limits | OPEN (control-level avoidance) |
 | Mass budget | 54.7 kg after the wrist actuator change (budget 55 kg) | PASS |
-| Lower-body effect | hip roll walking RMS 0.79 of the enclosed rating; depends on P1.1 | BLOCKED (by P1.1) |
+| Lower-body effect | hip roll walking RMS 0.82 of the enclosed rating; sway at 1.4 m/s² is 1.02 of it; depends on P1.1 | BLOCKED (by P1.1) |
 
 PARTIAL and OPEN items are not counted as PASS.
 
@@ -113,7 +113,7 @@ Damped-least-squares IK on the left palm centre, 60 random seeds, pass = error �
 | Overhead, 0.15 m above the head | PASS | |
 | Sideways 0.55 m | PASS | |
 | Hands meet in front of the chest | PASS | |
-| Cross-body to the right hip | FAIL (upper arm and forearm on the pelvis, 35 mm) | PASS |
+| Cross-body to the right hip | FAIL (upper arm and forearm on the pelvis, 42 mm) | PASS |
 | Cross-body to the right shoulder | FAIL (shoulder roll link and upper arm on the torso) | PASS |
 | Hand 60 mm in front of the face | PASS | |
 | Hand on top of the head | PASS | |
@@ -124,10 +124,10 @@ Collision-free workspace of one palm: 0.44 m³ (20,000 random arm poses, 50 mm v
 
 - 18 whole-body poses (`clearance_yuhou01.py --rev c2`): all clear except "arms at sides" at 6°, which is the known
   reason for the 12° rest.
-- Joint sweeps from the rest pose: shoulder roll is free from 10° outward (forearm on the hip roll housing below that);
+- Joint sweeps from the rest pose: shoulder roll is free from 8° outward (upper arm on the pelvis below that);
   wrist pitch is free to −65° with the arm hanging.
 - Actuator envelopes: the shoulder stack keeps ≥ 7 mm between neighbouring envelopes at neutral.
-- Random poses inside the joint limits: 78 % collide, mostly shoulder roll link or upper arm against the torso. Joint
+- Random poses inside the joint limits: 81 % of 2,000 collide, mostly shoulder roll link or upper arm against the torso. Joint
   limits cannot prevent this without losing the reach above; the controller needs self-collision avoidance (OPEN).
 
 ## 6. Actuator sizing
@@ -136,11 +136,11 @@ Static joint torque with the Phase 2 masses (`phase2_yuhou01c.py`); ratios are t
 
 | Case | Joint | Torque | Actuator | Ratio |
 | --- | --- | --- | --- | --- |
-| Arm forward, straight, 2 kg | shoulder pitch | 19.9 Nm | RS04 | 0.57 / 0.17 |
+| Arm forward, straight, 2 kg | shoulder pitch | 20.7 Nm | RS04 | 0.59 / 0.17 |
 | | elbow | 7.7 Nm | RS03 | 0.38 / 0.13 |
 | | wrist motor | 0.5 Nm | XM430 (0.82 continuous / 4.1 stall) | 0.61 / 0.12 |
-| Arm sideways, no payload | shoulder roll | 8.8 Nm | RS03 | 0.44 / 0.15 |
-| Arm sideways, 1 kg | shoulder roll | 14.3 Nm | RS03 | 0.72 / 0.24 |
+| Arm sideways, no payload | shoulder roll | 9.5 Nm | RS03 | 0.47 / 0.16 |
+| Arm sideways, 1 kg | shoulder roll | 15.0 Nm | RS03 | 0.75 / 0.25 |
 | Forearm sideways at 90°, 2 kg | shoulder yaw | 7.7 Nm | RS03 | 0.38 / 0.13 |
 
 Payload limits: 2 kg with the arm forward, 1 kg held sideways at full reach.
@@ -179,14 +179,18 @@ Decision (owner): take 0.6 kg or more off the arms; nothing in the lower body ch
 
 | One-foot hip roll | Phase 1 model | Phase 2, RS00 wrists | Phase 2, XM430 wrists | Ratio to 63 Nm |
 | --- | --- | --- | --- | --- |
-| Static | 50.5 Nm | 54.5 Nm | 53.6 Nm | 0.85 |
-| Sway 1.4 m/s² | 57.2 Nm | 62.9 Nm | 61.9 Nm | 0.98 |
-| Push 3.0 m/s² | 64.9 Nm | 72.5 Nm | 71.3 Nm | 1.13 |
-| Walking RMS | | 50.4 Nm | 49.6 Nm | 0.79 |
+| Static | 51.3 Nm | 54.5 Nm | 54.4 Nm | 0.86 |
+| Sway 1.4 m/s² | 59.4 Nm | 62.9 Nm | 64.4 Nm | 1.02 |
+| Push 3.0 m/s² | 68.6 Nm | 72.5 Nm | 75.8 Nm | 1.20 |
+| Walking RMS | | 50.4 Nm | 51.4 Nm | 0.82 |
 
 The mass budget is met, but the hip roll margin barely moves: the mass comes off both arms equally, so the moments of
-the stance-side and swing-side arms about the stance hip nearly cancel, and only the smaller total weight helps. Keeping walking RMS at 0.70 still needs a verified 39.3 Nm continuous
+the stance-side and swing-side arms about the stance hip nearly cancel, and only the smaller total weight helps. Keeping walking RMS at 0.70 still needs a verified 40.8 Nm continuous
 rating at the actuator, which is what the P1.1 thermal test has to prove. Hip roll stays tied to P1.1 (BLOCKED).
+
+The Phase 1 and XM430 columns are from the current model, which carries each motor's mass on the motor (see the
+Phase 1 corrections); the RS00 column is the earlier build and was not rerun. With the motor masses placed, the
+walking sway case is now above the enclosed rating (1.02), so the sway peak also depends on the P1.1 verified rating.
 
 ## 10. Open items
 

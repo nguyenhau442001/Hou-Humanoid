@@ -134,12 +134,13 @@ def arm_envelopes(body, s):
     """Real actuator envelopes of the arm (RS04 120 x 56, RS03 106 x 56, XM430 28.5 x 46.5 x 34 mm), collision-only."""
     y = lambda v: f"{v * s:.3f}"                                        # noqa: E731
     shapes = {
-        "torso_link": [C.env("cylinder", "0.06 0.028", f"0 {y(0.097)} {A.SHOULDER_Z}", euler="90 0 0")],  # sh. pitch
-        "shoulder_pitch_link": [C.env("cylinder", "0.053 0.028", "0 0 -0.02", euler="0 90 0")],    # shoulder roll
-        "shoulder_roll_link": [C.env("cylinder", "0.053 0.028", "0 0 -0.108")],                  # shoulder yaw
-        "upper_arm_link": [C.env("cylinder", "0.053 0.028", "0 0 -0.20", euler="90 0 0")],        # elbow (+ rod)
-        "forearm_link": [C.env("box", "0.017 0.01425 0.02325", f"0.0 {y(0.02)} -0.09"),          # wrist XM430 a
-                         C.env("box", "0.017 0.01425 0.02325", f"0.0 {y(-0.02)} -0.09")],        # wrist XM430 b
+        "torso_link": [C.env("cylinder", "0.06 0.028", f"0 {v} {A.SHOULDER_Z}", "RS04", euler="90 0 0")
+                       for v in (0.097, -0.097)],                                       # shoulder pitch, both sides
+        "shoulder_pitch_link": [C.env("cylinder", "0.053 0.028", "0 0 -0.02", "RS03", euler="0 90 0")],  # sh. roll
+        "shoulder_roll_link": [C.env("cylinder", "0.053 0.028", "0 0 -0.108", "RS03")],                # sh. yaw
+        "upper_arm_link": [C.env("cylinder", "0.053 0.028", "0 0 -0.20", "RS03", euler="90 0 0")],  # elbow (+ rod)
+        "forearm_link": [C.env("box", "0.017 0.01425 0.02325", f"0.0 {y(0.02)} -0.09", "XM430"),   # wrist XM430 a
+                         C.env("box", "0.017 0.01425 0.02325", f"0.0 {y(-0.02)} -0.09", "XM430")],  # wrist XM430 b
     }
     return "".join(shapes.get(body, []))
 

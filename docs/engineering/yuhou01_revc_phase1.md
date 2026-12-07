@@ -28,20 +28,32 @@ python3 -m pytest software/ros2/src/humanoid_control/test/test_yuhou01_mujoco.py
 
 | Gate | Status | Key evidence | What closes it |
 |---|---|---|---|
-| P1.1 Hip roll actuator and transmission | **BLOCKED** | RMS 0.73 of the enclosed 35 Nm rating; thermal path B meets the derived ≤ 0.73 K/W requirement in an unvalidated model | thermal test on a pelvis mock-up; vendor winding limit |
-| P1.2 Hip workspace and collision | **PARTIAL** | hip yaw ±45°, roll −12° to +27°, pitch −120° to +38°; envelope gaps ≥ 5 mm | holds only under two operating conditions (below); shank crossing at yaw-in + flexion |
+| P1.1 Hip roll actuator and transmission | **BLOCKED** | RMS 0.76 of the enclosed 35 Nm rating; thermal path B meets the derived ≤ 0.58 K/W requirement in an unvalidated model, with 0.02 K/W margin | thermal test on a pelvis mock-up; vendor winding limit |
+| P1.2 Hip workspace and collision | **PARTIAL** | hip yaw ±45°, roll −12° to +27°, pitch −120° to +31°; envelope gaps ≥ 5 mm | holds only under two operating conditions (below); shank crossing at yaw-in + flexion |
 | P1.3 Ankle linkage kinematics | **PASS** | full workspace, no singularity, transmission angle 43° to 132°, det margin 0.66 | |
 | P1.4 Ankle torque mapping | **PARTIAL** | every load case ≤ 0.59 of peak with the new geometry; controller guard implemented | load cases are assumptions until a gait is simulated; margin is only 0.01 |
-| P1.5 One-foot static equilibrium | **PASS** | hip roll 50.5 Nm = 0.80 of 63 Nm; each ankle motor 4.5 Nm | |
+| P1.5 One-foot static equilibrium | **PASS** | hip roll 51.3 Nm = 0.81 of 63 Nm; each ankle motor 4.6 Nm | |
 | P1.6 Pelvis structure and interfaces | **BLOCKED** | beam 5.5 MPa; interface loads computed; adapter flanges sized | RS04 / RS03 output bearing ratings from RobStride |
 | P1.7 Cables and service | **PARTIAL** | loop lengths and routing rules per joint | check in CAD |
-| P1.8 Model and regression | **PASS** | `yuhou01c.xml`, 5 gate tests, Rev.A and Rev.B unchanged | |
+| P1.8 Model and regression | **PASS** | `yuhou01c.xml`, 6 gate tests, Rev.A and Rev.B unchanged | |
 
 Count: 3 PASS, 3 PARTIAL, 0 OPEN, 2 BLOCKED.
 
 Corrections from the previous version of this report:
 
-- P1.5 divided the hip roll load by 72 Nm (the 40 Nm rating). With the enclosed rating it is 50.5 / 63 = 0.80, which
+- The model now carries each motor's datasheet mass on the motor (RS04 1.42 kg, RS03 0.88 kg), not spread over its
+  link's simple collision shape; body masses are unchanged, but link CoMs moved up to 86 mm (hip yaw link), the
+  whole-body CoM 23 mm up. The leg shells also close at the hip and ankle now (`assembly_yuhou01c.py`). Every load
+  on this page was rerun: one-foot hip roll 50.5 → 51.3 Nm, walking RMS 0.73 → 0.76 of the enclosed rating, and the
+  thermal requirement tightens from ≤ 0.73 to ≤ 0.58 K/W, which design B meets with 0.02 K/W margin. `thermal_yuhou01c.py`
+  now takes the RMS load from the model instead of a copied 25.6 Nm.
+- Hip extension is now free to +31° (was reported as the full +40°): the 85 mm hip ball needs the thigh block to
+  start 83 mm below the hip axis, and that block meets the hip yaw link at +31°, 1° above the +30° target. The old
+  "full" was an artefact: the clearance check subtracted standing contact per body pair, so any touch at qpos0
+  hid later contacts between other shells of the same two links. It now matches per shell pair.
+- The hip pitch RS04 moved in from 78 mm to 56 mm off the leg axis, so its cover sits 3 mm proud of the hip ball
+  instead of 25 mm. No joint range changes; the cross-step forearm contact with the hip housing (3 mm) is gone.
+- P1.5 divided the hip roll load by 72 Nm (the 40 Nm rating). With the enclosed rating it is 51.3 / 63 = 0.81, which
   is what P1.1 already said. The model now uses 63 Nm too.
 - The foot-edge limit used 51.1 kg (Rev.B). At Rev.C's 51.5 kg it is 37.9 Nm; at the 55 kg budget, 40.5 Nm.
 - "Arms must rest at least 20° out" was wrong. The 30 mm contact was at 6°, and 20° was only the pose I swept from.
@@ -63,12 +75,12 @@ Two different numbers: the hip joint spacing is 200 mm; the outside width over t
 
 | Spacing | One-foot hip roll | Stance roll | Swing-leg abduction needed | Pelvis beam stiffness |
 |---|---|---|---|---|
-| 200 mm | 50.5 Nm | −7.4° | 7° | 385 kNm/rad |
-| 220 mm | 55.6 Nm | −8.1° | 6° | 350 kNm/rad |
-| 240 mm | 60.6 Nm | −8.9° | 5° | 321 kNm/rad |
+| 200 mm | 51.3 Nm | −7.4° | 7° | 385 kNm/rad |
+| 220 mm | 56.4 Nm | −8.1° | 6° | 350 kNm/rad |
+| 240 mm | 61.4 Nm | −8.8° | 5° | 321 kNm/rad |
 
 Actuator layout from the hip centre: hip roll RS04 160 mm above on the yaw link, belt behind the hip pitch motor;
-hip pitch RS04 outboard (centre 78 mm out); hip yaw RS03 260 mm above in the pelvis; waist RS04 above them; knee RS04
+hip pitch RS04 outboard (centre 56 mm out); hip yaw RS03 260 mm above in the pelvis; waist RS04 above them; knee RS04
 150 mm below. The actuator stack reaches 290 mm above the hip axis. The shell may be reshaped later, but the joints and
 actuators do not move to make the robot look narrower.
 
@@ -79,26 +91,26 @@ actuators do not move to make the robot look narrower.
 1. Copper loss goes with torque squared, so both datasheet ratings (40 Nm on 345 × 345 mm, 35 Nm on 220 × 200 mm)
    mean the same winding temperature rise. With each plate at R = 1 / (h · 2 · area), the two points give the motor's
    own winding-to-flange resistance R_int.
-2. RMS / rating ≤ 0.70 needs a rating of at least 25.6 / 0.70 = 36.6 Nm. That sets the largest resistance the robot's
+2. RMS / rating ≤ 0.70 needs a rating of at least 26.5 / 0.70 = 37.9 Nm. That sets the largest resistance the robot's
    own path (flange to air) may have:
 
 | h on the datasheet plate (assumed) | R_int | Largest flange-to-air resistance |
 |---|---|---|
-| 6 W/m²K | 3.2 K/W | 1.47 K/W |
-| 8 W/m²K | 2.4 K/W | 1.10 K/W |
-| 10 W/m²K | 1.9 K/W | 0.88 K/W |
-| 12 W/m²K | 1.6 K/W | 0.73 K/W |
+| 6 W/m²K | 3.2 K/W | 1.12 K/W |
+| 8 W/m²K | 2.4 K/W | 0.84 K/W |
+| 10 W/m²K | 1.9 K/W | 0.69 K/W |
+| 12 W/m²K | 1.6 K/W | 0.58 K/W |
 
-   Design to the strictest value: **≤ 0.73 K/W** per hip roll motor.
+   Design to the strictest value: **≤ 0.58 K/W** per hip roll motor.
 3. Two designs. Path per motor: gap pad (3 W/mK, 1 mm) → 6061 bracket (50 mm) → pelvis frame → air. The frame also
    carries the other hip roll motor and the low-load yaw and waist motors, counted as 2.5 motors' heat:
 
-| Design | Flange to air | vs ≤ 0.73 K/W | Frame | Flange | Winding |
+| Design | Flange to air | vs ≤ 0.58 K/W | Frame | Flange | Winding |
 |---|---|---|---|---|---|
-| A: closed shell, 8 mm bracket | 3.54 K/W | misses | 65 °C | 70 °C | 97 °C |
-| A: vented shell | 1.97 K/W | misses | 48 °C | 52 °C | 79 °C |
-| A: vented shell + 40 mm fan | 1.04 K/W | misses | 37 °C | 42 °C | 68 °C |
-| **B: vented + fan, 16 mm bracket, finned frame (0.3 m²)** | **0.56 K/W** | **meets** | 34 °C | 36 °C | 63 °C |
+| A: closed shell, 8 mm bracket | 3.54 K/W | misses | 68 °C | 73 °C | 102 °C |
+| A: vented shell | 1.97 K/W | misses | 49 °C | 54 °C | 83 °C |
+| A: vented shell + 40 mm fan | 1.04 K/W | misses | 38 °C | 43 °C | 72 °C |
+| **B: vented + fan, 16 mm bracket, finned frame (0.3 m²)** | **0.56 K/W** | **meets, 0.02 margin** | 34 °C | 37 °C | 66 °C |
 
    Temperatures are illustrative only. They assume 30 °C inside the shell and an 80 K winding rise at the rating,
    because the sources found give no winding limit. The resistance requirement does not depend on that assumption.
@@ -108,10 +120,10 @@ actuators do not move to make the robot look narrower.
 
 What closes P1.1 (BLOCKED until then):
 
-- A pelvis mock-up with design B. One RS04 runs the hip roll duty cycle (25.6 Nm RMS at the actuator) to steady state.
+- A pelvis mock-up with design B. One RS04 runs the hip roll duty cycle (26.5 Nm RMS at the actuator) to steady state.
   Log the motor thermistor, winding resistance (temperature), flange, frame, belt, encoder and harness temperatures.
 - Correlate the model, then find the torque that reaches the vendor's winding limit in this set-up (the verified
-  rating). The gate passes when RMS / verified rating ≤ 0.70, so the verified rating must be at least 36.6 Nm.
+  rating). The gate passes when RMS / verified rating ≤ 0.70, so the verified rating must be at least 37.9 Nm.
 - Ask RobStride for the winding and thermistor limits.
 
 ### Decision 2: ankle, two RS03, longer search and a controller guard
@@ -158,7 +170,7 @@ ranges (hip yaw ±25°, roll −12° to +25°, pitch −100° to +30°) and whil
 |---|---|---|---|
 | Rev.C as is | **12°** | ±90° | 1.83 m |
 | Slimmer forearm (80 mm instead of 96 mm, hand section removed) | 12° | ±90° | 1.83 m |
-| Recessed hip pitch cover | 12° | ±90° | 1.83 m |
+| Recessed hip pitch cover (now adopted, centre 56 mm out) | 12° | ±90° | 1.83 m |
 | Both of the above | 12° | ±90° | 1.83 m |
 | Shoulders +15 mm each side | 11° | ±90° | 1.86 m |
 | Shoulders +30 mm each side | standing only: 6°; not swept with legs | | 1.89 m |
@@ -176,16 +188,16 @@ sweeps now use the 12° rest.
 | Peak torque | 120 Nm | 216 Nm |
 | Speed at rated torque (50 rpm; another source says 167 rpm) | 5.2 rad/s | 2.6 rad/s |
 | No-load speed (200 rpm) | 20.9 rad/s | 10.5 rad/s |
-| Load: one foot, static | 28.1 Nm | 50.5 Nm |
-| Load: walking sway, 1.4 m/s² | 31.8 Nm | 57.2 Nm |
-| Load: push, 3 m/s² | 36.1 Nm | 64.9 Nm |
-| Load: RMS over a walking cycle (assumed duty) | 25.6 Nm | 46.1 Nm |
+| Load: one foot, static | 28.5 Nm | 51.3 Nm |
+| Load: walking sway, 1.4 m/s² | 33.0 Nm | 59.4 Nm |
+| Load: push, 3 m/s² | 38.1 Nm | 68.6 Nm |
+| Load: RMS over a walking cycle (assumed duty) | 26.5 Nm | 47.7 Nm |
 
 | Margin | Value | Target |
 |---|---|---|
-| RMS / enclosed rating | 0.73 | ≤ 0.70: fails until Decision 1 is verified |
-| Static one foot / enclosed rating | 0.80 | ≤ 1.0 |
-| Push / peak | 0.30 | ≤ 0.60 |
+| RMS / enclosed rating | 0.76 | ≤ 0.70: fails until Decision 1 is verified |
+| Static one foot / enclosed rating | 0.81 | ≤ 1.0 |
+| Push / peak | 0.32 | ≤ 0.60 |
 | Walking speed 0.7 rad/s / speed at rated torque | 0.27 | ≤ 0.80 |
 | Push speed 3 rad/s / no-load speed | 0.29 | ≤ 0.80 (the curve shape between the published points is assumed) |
 
@@ -206,7 +218,7 @@ Each joint swept alone. Leg joints start from: other leg in swing (hip −30°, 
 |---|---|---|---|
 | Hip yaw | ±45° | ±45° | ±25° |
 | Hip roll | −30° to +45° | −12° to +27° | −12° to +25° |
-| Hip pitch | −120° to +40° | −120° to +38° | −100° to +30° |
+| Hip pitch | −120° to +40° | −120° to +31° | −100° to +30° |
 | Knee | 0° to 150° | full | |
 | Ankle pitch / roll | −50° to +30° / ±20° | full | −40° to +25° / ±15° |
 | Waist yaw | ±90° | ±90° | |
@@ -225,15 +237,15 @@ mapping for every number on this page.
 
 ## P1.5 One foot, static (PASS)
 
-Left foot as base. The stance hip and ankle roll −7.4° so the CoM sits over the foot (13 mm behind its centre); the
+Left foot as base. The stance hip and ankle roll −7.4° so the CoM sits over the foot (12 mm behind its centre); the
 right leg is lifted (hip −30°, knee 60°).
 
 | Joint | Static | / rated | / peak |
 |---|---|---|---|
-| Hip roll (63 / 216 Nm) | 50.5 Nm | 0.80 | 0.23 |
-| Hip pitch (RS04, 35 / 120 Nm) | 7.5 Nm | 0.21 | 0.06 |
-| Knee (63 / 216 Nm) | 9.0 Nm | 0.14 | 0.04 |
-| Each ankle RS03 through the linkage | 4.5 Nm | 0.22 | 0.07 |
+| Hip roll (63 / 216 Nm) | 51.3 Nm | 0.81 | 0.24 |
+| Hip pitch (RS04, 35 / 120 Nm) | 7.7 Nm | 0.22 | 0.06 |
+| Knee (63 / 216 Nm) | 8.8 Nm | 0.14 | 0.04 |
+| Each ankle RS03 through the linkage | 4.6 Nm | 0.23 | 0.08 |
 | Rev.B hip roll, for comparison (40 / 120 Nm) | 55.1 Nm | 1.38 | 0.46 |
 
 ## P1.6 Pelvis structure and interfaces (BLOCKED)
@@ -246,9 +258,9 @@ bearing.
 
 | Joint | Radial | Axial | Torque | Overturning moment |
 |---|---|---|---|---|
-| Hip yaw (RS03) | 0 N | 769 N | 0 Nm | 102 Nm |
-| Hip roll (belt, own bearings) | 814 N | 0 N | 101 Nm | 15 Nm |
-| Hip pitch (RS04) | 848 N | 110 N | 15 Nm | 101 Nm |
+| Hip yaw (RS03) | 0 N | 769 N | 0 Nm | 104 Nm |
+| Hip roll (belt, own bearings) | 814 N | 0 N | 103 Nm | 16 Nm |
+| Hip pitch (RS04) | 848 N | 110 N | 16 Nm | 101 Nm |
 | Knee (linkage, own bearings) | 926 N | 120 N | 18 Nm | 52 Nm |
 
 - The hip yaw and hip pitch output bearings would carry about 100 Nm of overturning moment. That is more than a
@@ -261,8 +273,8 @@ bearing.
 
 | Joint | Bolt tension from moment | Shear per bolt | Slip safety |
 |---|---|---|---|
-| Hip yaw | 638 N | 188 N | 6.10 |
-| Hip roll | 94 N | 777 N | 1.58 |
+| Hip yaw | 649 N | 188 N | 6.09 |
+| Hip roll | 97 N | 777 N | 1.58 |
 | Hip pitch | 632 N | 481 N | 2.38 |
 | Knee | 326 N | 791 N | 1.51 |
 
@@ -309,6 +321,7 @@ envelopes. Gate tests:
 - Ankle kinematics and every load case ≤ 0.6 peak.
 - Ankle guard behaviour.
 - Leg workspace and envelope gaps.
+- Leg shells close at every joint; each motor's mass sits on the motor (`assembly_yuhou01c.py`).
 - One-foot hip roll within the enclosed rating.
 
 Rev.A and Rev.B are still checked against their generators. BLOCKED and PARTIAL gates are not tested as passing.

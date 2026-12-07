@@ -18,11 +18,15 @@ rating) is an assumption, so the temperatures are illustrative; the resistance r
     python3 sim/mujoco/thermal_yuhou01c.py
 """
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import phase1_yuhou01c as P1  # noqa: E402
 
 TAU_BIG, A_BIG = 40.0, 0.345 * 0.345                  # Nm, m^2 plate (one face)
 TAU_SMALL, A_SMALL = 35.0, 0.220 * 0.200
 H_PLATE = (6.0, 8.0, 10.0, 12.0)                       # W/m^2K, natural convection + radiation; spread, not known
-RMS_ACT = 25.6                                         # Nm, hip roll RMS at the actuator (phase1_yuhou01c.py)
+RMS_ACT = round(P1.hip_roll()[3][3] / (P1.R * P1.ETA), 1)   # Nm, hip roll RMS at the actuator, from the model
 TARGET = 0.70
 DT_RATED = 80.0                                        # K winding rise at the rating: an assumption
 T_AMB = 30.0                                           # degC inside a room, plus the shell

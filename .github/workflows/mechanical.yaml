@@ -65,6 +65,8 @@ jobs:
           python software/ai/sim/mujoco/phase1_yuhou01c.py
           python software/ai/sim/mujoco/thermal_yuhou01c.py
           python software/ai/sim/mujoco/yuhou01c2_mjcf.py --check
+          python software/ai/sim/mujoco/assembly_yuhou01c.py --rev c
+          python software/ai/sim/mujoco/assembly_yuhou01c.py --rev c2
           python software/ai/sim/mujoco/reach_yuhou01.py
           python software/ai/sim/mujoco/hand_rig.py
           python software/ai/sim/mujoco/phase2_yuhou01c.py

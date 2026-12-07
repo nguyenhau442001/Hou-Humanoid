@@ -19,6 +19,7 @@ cosmetic work in Phase 1.
     python3 sim/mujoco/yuhou01c_mjcf.py           # writes yuhou01c.xml
     python3 sim/mujoco/yuhou01c_mjcf.py --check   # exit 1 if yuhou01c.xml is out of date
 """
+import re
 import sys
 from pathlib import Path
 
@@ -42,14 +43,22 @@ ACT = {**B.ACT, "RS04": (RS04_RATED, RS04_PEAK, 800.0, 20.0),
 DRIVE = {"hip_roll": "RS04x2", "knee": "RS04x2", "ankle_pitch": "LINK", "ankle_roll": "LINK"}
 LEG = [(n, ax, lo, hi, DRIVE.get(n, act)) for n, ax, lo, hi, act in B.LEG]
 ARM, BODY = B.ARM, B.BODY
-MASS = {**B.MASS, "pelvis": 6.0, "hip_yaw": 2.3, "shank": 2.9, "foot": 0.8}
+MASS = {**B.MASS, "pelvis": 6.0, "hip_yaw": 2.3, "shank": 2.9, "foot": 0.8}   # body totals, motors included
+MOTOR_KG = {"RS04": 1.42, "RS03": 0.88, "XM430": 0.082}       # datasheet masses, carried by the actuator envelopes
+SHANK = 0.421                                          # knee to ankle joint, m
+HIP_BALL = 0.085                                       # hip ball radius, m
+HIP_PITCH_Y = 0.056                                    # hip pitch RS04 centre, out from the leg axis, m
+THIGH_TOP = 0.083                                      # top of the thigh's navy block below the hip axis, m
 
 GEOM = AL.Geometry()
 J0 = AL.jacobian(GEOM, 0.0, 0.0)                       # d(crank angles)/d(pitch, roll) at neutral
 RS03_RATED, RS03_PEAK, RS03_KP, RS03_KV = B.ACT["RS03"]
 
 
-def env(kind, size, pos, **kw):
+def env(kind, size, pos, motor=None, **kw):
+    """Collision-only envelope; a motor's envelope also carries the motor's mass (see place_motor_mass)."""
+    if motor:
+        kw["mass"] = MOTOR_KG[motor]
     extra = "".join(f' {k}="{v}"' for k, v in kw.items())
     return f'<geom class="env" type="{kind}" size="{size}" pos="{pos}"{extra}/>'
 
@@ -58,18 +67,18 @@ def envelopes(body, s):
     """Actuator and frame envelopes, real outer sizes: RS04 120 x 56 mm, RS03 106 x 56 mm (diameter x length)."""
     y = lambda v: f"{v * s:.3f}"                                        # noqa: E731
     shapes = {
-        "pelvis": [env("cylinder", "0.053 0.028", f"0 {HIP_HALF} 0.26"),             # hip yaw RS03, left
-                   env("cylinder", "0.053 0.028", f"0 {-HIP_HALF} 0.26"),            # hip yaw RS03, right
+        "pelvis": [env("cylinder", "0.053 0.028", f"0 {HIP_HALF} 0.26", "RS03"),     # hip yaw RS03, left
+                   env("cylinder", "0.053 0.028", f"0 {-HIP_HALF} 0.26", "RS03"),    # hip yaw RS03, right
                    env("box", "0.06 0.015 0.08", "0 0 0.11")],                       # central pelvis frame
-        "torso_link": [env("cylinder", "0.06 0.028", "0 0 0.23")],                    # waist RS04
-        "hip_yaw_link": [env("cylinder", "0.06 0.028", "0 0 0.16", euler="0 90 0"),  # hip roll RS04
+        "torso_link": [env("cylinder", "0.06 0.028", "0 0 0.23", "RS04")],            # waist RS04
+        "hip_yaw_link": [env("cylinder", "0.06 0.028", "0 0 0.16", "RS04", euler="0 90 0"),  # hip roll RS04
                          env("box", "0.012 0.045 0.125", "-0.08 0 0.08")],   # 2:1 belt housing, behind the pitch motor
-        "hip_roll_link": [env("cylinder", "0.06 0.028", f"0 {y(0.078)} 0", euler="90 0 0")],   # hip pitch RS04
-        "thigh_link": [env("cylinder", "0.06 0.028", "0 0 -0.15", euler="90 0 0")],  # knee RS04 (+ linkage)
-        "shank_link": [env("cylinder", "0.053 0.028", f"{GEOM.ax + GEOM.r:.3f} {GEOM.ay} {GEOM.h - 0.421:.3f}",
-                           euler="90 0 0"),
-                       env("cylinder", "0.053 0.028", f"{GEOM.ax + GEOM.r:.3f} {-GEOM.ay} {GEOM.h - 0.421:.3f}",
-                           euler="90 0 0")],                                          # ankle RS03 pair
+        "hip_roll_link": [env("cylinder", "0.06 0.028", f"0 {y(HIP_PITCH_Y)} 0", "RS04", euler="90 0 0")],  # hip pitch
+        "thigh_link": [env("cylinder", "0.06 0.028", "0 0 -0.15", "RS04", euler="90 0 0")],  # knee RS04 (+ linkage)
+        "shank_link": [env("cylinder", "0.053 0.028", f"{GEOM.ax + GEOM.r:.3f} {GEOM.ay} {GEOM.h - SHANK:.3f}",
+                           "RS03", euler="90 0 0"),
+                       env("cylinder", "0.053 0.028", f"{GEOM.ax + GEOM.r:.3f} {-GEOM.ay} {GEOM.h - SHANK:.3f}",
+                           "RS03", euler="90 0 0")],                                  # ankle RS03 pair
     }
     return "".join(shapes.get(body, []))
 
@@ -80,11 +89,13 @@ def shell(body, s):
         "pelvis": [g("rbox", "0.1 0.165 0.045", "0 0 0.275", "white"),
                    g("rbox", "0.065 0.02 0.09", "0 0 0.12", "white"),
                    g("rbox", "0.01 0.05 0.02", "0.098 0 0.275", "navy")],
-        "hip_yaw_link": [g("rbox", "0.042 0.068 0.115", "-0.008 0 0.105", "navy"),
+        "hip_yaw_link": [g("rbox", "0.042 0.068 0.1225", "-0.008 0 0.1125", "navy"),   # up into the pelvis shell
                          g("rbox", "0.016 0.05 0.13", "-0.08 0 0.08", "navy")],
-        "hip_roll_link": [g("cylinder", "0.066 0.032", f"0 {y(0.078)} 0", "navy", euler="90 0 0"),
-                          g("cylinder", "0.03 0.004", f"0 {y(0.112)} 0", "orange", euler="90 0 0")],
-        "thigh_link": [g("rbox", "0.068 0.07 0.06", "0 0 -0.15", "navy"),
+        "hip_roll_link": [g("cylinder", "0.066 0.032", f"0 {y(HIP_PITCH_Y)} 0", "navy",  # 3 mm past the hip ball
+                            euler="90 0 0")],
+        "thigh_link": [g("sphere", f"{HIP_BALL:g}", "0 0 0", "navy"),  # hip ball: all three hip axes cross at its
+                       g("rbox", f"0.068 0.07 {(0.21 - THIGH_TOP) / 2:g}",    # centre, so no hip motion sweeps it
+                         f"0 0 {-(0.21 + THIGH_TOP) / 2:g}", "navy"),         # into anything
                        g("rbox", "0.085 0.08 0.1", "0 0 -0.29", "white"),
                        g("capsule", "0.012", None, "navy", fromto="-0.07 0 -0.17 -0.07 0 -0.4")],
         "torso_link": [g("rbox", "0.1 0.135 0.035", "0 0 0.235", "navy"),          # waist band over the waist RS04
@@ -95,13 +106,42 @@ def shell(body, s):
                        g("rbox", "0.004 0.03 0.012", "0.077 0 0.005", "orange"),
                        g("rbox", "0.065 0.088 0.075", "0 0 -0.12", "navy"),
                        g("rbox", "0.06 0.07 0.1", "0 0 -0.27", "white"),
-                       g("capsule", "0.008", None, "grey",
+                       g("rbox", "0.045 0.06 0.011", f"0 0 {-(SHANK - 0.047):.3f}", "navy"),  # ankle cuff, ends 36 mm
+                       g("capsule", "0.008", None, "grey",       # above the joint: the foot's rim rises 33 mm at 50 deg
                          fromto=f"{GEOM.ax:.3f} {GEOM.ay} -0.39 {GEOM.ax:.3f} {GEOM.ay} -0.19"),
                        g("capsule", "0.008", None, "grey",
                          fromto=f"{GEOM.ax:.3f} {-GEOM.ay} -0.39 {GEOM.ax:.3f} {-GEOM.ay} -0.19")],
+        "ankle_link": [g("cylinder", "0.04 0.045", "0 0 0", "navy", euler="90 0 0"),   # cardan, coaxial with pitch
+                       g("cylinder", "0.02 0.052", "0 0 0", "navy", euler="0 90 0")],     # its roll pins
     }
     out = "".join(new[body]) if body in new else B.shell(body, s)
     return out + envelopes(body, s)
+
+
+def place_motor_mass(xml):
+    """Move each motor's mass from its body's collision geom onto the motor's envelope: a body keeps its budget
+    mass (MASS), but its CoM and inertia follow where the motors are."""
+    stack, col, motors = [], {}, {}
+    for t in re.finditer(r'<body name="(\w+)"|</body>|<geom [^>]*/>', xml):
+        if t.group(1):
+            stack.append(t.group(1))
+        elif t.group(0) == "</body>":
+            stack.pop()
+        elif stack and 'class="col"' in t.group(0):
+            col.setdefault(stack[-1], []).append(t)
+        elif stack and 'class="env"' in t.group(0) and "mass=" in t.group(0):
+            kg = float(re.search(r'mass="([\d.]+)"', t.group(0)).group(1))
+            motors[stack[-1]] = motors.get(stack[-1], 0.0) + kg
+    out, last = [], 0
+    for b in sorted(motors, key=lambda b: col[b][0].start()):
+        assert len(col[b]) == 1, f"{b}: motor mass needs exactly one collision geom"
+        t = col[b][0]
+        total = float(re.search(r'mass="([\d.]+)"', t.group(0)).group(1))
+        frame = round(total - motors[b], 4)
+        assert frame > 0, f"{b}: motors ({motors[b]} kg) outweigh the body budget ({total} kg)"
+        out += [xml[last:t.start()], re.sub(r'mass="[\d.]+"', f'mass="{frame:g}"', t.group(0))]
+        last = t.end()
+    return "".join(out) + xml[last:]
 
 
 def ankle_tendons():
@@ -142,9 +182,9 @@ def mjcf():
     ten, act = ankle_tendons()
     xml = xml.replace("  <actuator>", f"  <tendon>\n{ten}\n  </tendon>\n  <actuator>")
     xml = xml.replace("  </actuator>", f"{act}\n  </actuator>")
-    return xml.replace('    <default class="vis">',
-                       '    <default class="env"><geom contype="0" conaffinity="0" group="4" mass="0" '
-                       'rgba="1 0.3 0.2 0.35"/></default>\n    <default class="vis">')
+    return place_motor_mass(xml.replace('    <default class="vis">',
+                                        '    <default class="env"><geom contype="0" conaffinity="0" group="4" mass="0" '
+                                        'rgba="1 0.3 0.2 0.35"/></default>\n    <default class="vis">'))
 
 
 def main():
