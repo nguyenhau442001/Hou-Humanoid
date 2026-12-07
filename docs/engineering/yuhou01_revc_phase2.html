@@ -74,7 +74,7 @@ shells are working volumes for clearance checks.</p>
 </tr>
 <tr>
 <td>Arm rest</td>
-<td>12° holds with arm-to-hip clearance; 6° puts the upper arm into the pelvis (8 mm)</td>
+<td>12° holds with arm-to-hip clearance; 6° puts the upper arm into the pelvis (6 mm)</td>
 <td><span class="st pass">PASS</span></td>
 </tr>
 <tr>
@@ -207,7 +207,7 @@ motors; section 9 records the change.</p>
 <li>Stops: hard stops on the wrist cross at −72° / +62° pitch and −27° / +32° yaw, 2° past the software limits.</li>
 <li>Clearance: the forearm shell ends 27 mm above the wrist centre and the palm starts 26 mm below it, so no hand/forearm
   contact occurs anywhere in the range (checked on a 10° × 5-point grid). With the arm hanging, wrist flexion below
-  −65° reaches the hip housing; this is a body pose limit, not a wrist limit.</li>
+  −53° puts the index tip on the thigh; this is a body pose limit, not a wrist limit.</li>
 <li>Cables: the hand harness (CAN, 48 V, 2 pairs) passes through the hollow wrist cross, with a 60 mm service loop in the
   forearm sized for the combined pitch and yaw travel.</li>
 <li>Assembly: the wrist comes off the forearm with 4 bolts and 2 rod pins; the forearm and its motors stay in place.</li>
@@ -292,7 +292,7 @@ the wrist.</p>
 </tr>
 <tr>
 <td>Cross-body to the right hip</td>
-<td><span class="st blocked">FAIL</span> (upper arm and forearm on the pelvis, 42 mm)</td>
+<td><span class="st blocked">FAIL</span> (upper arm and forearm on the pelvis, 29 mm)</td>
 <td><span class="st pass">PASS</span></td>
 </tr>
 <tr>
@@ -317,10 +317,13 @@ the wrist.</p>
 <ul>
 <li>18 whole-body poses (<code>clearance_yuhou01.py --rev c2</code>): all clear except "arms at sides" at 6°, which is the known
   reason for the 12° rest.</li>
-<li>Joint sweeps from the rest pose: shoulder roll is free from 8° outward (upper arm on the pelvis below that);
-  wrist pitch is free to −65° with the arm hanging.</li>
+<li>Joint sweeps from the rest pose: shoulder roll is free from 7° outward (upper arm on the pelvis below that);
+  wrist pitch is free to −53° with the arm hanging (index tip on the thigh); thumb opposition is free only to −37°
+  of its −90° (the thumb pivot sits inside the palm shell, so the thumb swings through the palm; OPEN, hand
+  layout). The precision pinch at −30° is inside that range.</li>
 <li>Actuator envelopes: the shoulder stack keeps ≥ 7 mm between neighbouring envelopes at neutral.</li>
-<li>Random poses inside the joint limits: 81 % of 2,000 collide, mostly shoulder roll link or upper arm against the torso. Joint
+<li>Random poses inside the joint limits: all 2,000 collide, 84 % of them thumb into palm; beside that, mostly
+  shoulder roll link or upper arm against the torso. Joint
   limits cannot prevent this without losing the reach above; the controller needs self-collision avoidance (OPEN).</li>
 </ul>
 <h2>6. Actuator sizing</h2>

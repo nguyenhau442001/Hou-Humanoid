@@ -25,7 +25,7 @@ shells are working volumes for clearance checks.
 | Item | Result | Status |
 | --- | --- | --- |
 | Arm span | 1,746 mm (target 1,750), shoulder joints still 370 mm apart | PASS |
-| Arm rest | 12° holds with arm-to-hip clearance; 6° puts the upper arm into the pelvis (8 mm) | PASS |
+| Arm rest | 12° holds with arm-to-hip clearance; 6° puts the upper arm into the pelvis (6 mm) | PASS |
 | Reachability (11 targets) | 9 of 9 arm-only targets pass; cross-body targets pass only with waist yaw | PARTIAL |
 | Wrist range | pitch −70° to +60°, yaw −25° to +30°, no hand/forearm contact over the full range | PASS |
 | Hand grasp (rig) | 50 mm cylinder held to 5 kg, slips at 8 kg (friction 1.0 assumed) | PASS (rig only) |
@@ -68,7 +68,7 @@ motors; section 9 records the change.
 - Stops: hard stops on the wrist cross at −72° / +62° pitch and −27° / +32° yaw, 2° past the software limits.
 - Clearance: the forearm shell ends 27 mm above the wrist centre and the palm starts 26 mm below it, so no hand/forearm
   contact occurs anywhere in the range (checked on a 10° × 5-point grid). With the arm hanging, wrist flexion below
-  −65° reaches the hip housing; this is a body pose limit, not a wrist limit.
+  −53° puts the index tip on the thigh; this is a body pose limit, not a wrist limit.
 - Cables: the hand harness (CAN, 48 V, 2 pairs) passes through the hollow wrist cross, with a 60 mm service loop in the
   forearm sized for the combined pitch and yaw travel.
 - Assembly: the wrist comes off the forearm with 4 bolts and 2 rod pins; the forearm and its motors stay in place.
@@ -113,7 +113,7 @@ Damped-least-squares IK on the left palm centre, 60 random seeds, pass = error �
 | Overhead, 0.15 m above the head | PASS | |
 | Sideways 0.55 m | PASS | |
 | Hands meet in front of the chest | PASS | |
-| Cross-body to the right hip | FAIL (upper arm and forearm on the pelvis, 42 mm) | PASS |
+| Cross-body to the right hip | FAIL (upper arm and forearm on the pelvis, 29 mm) | PASS |
 | Cross-body to the right shoulder | FAIL (shoulder roll link and upper arm on the torso) | PASS |
 | Hand 60 mm in front of the face | PASS | |
 | Hand on top of the head | PASS | |
@@ -124,10 +124,13 @@ Collision-free workspace of one palm: 0.44 m³ (20,000 random arm poses, 50 mm v
 
 - 18 whole-body poses (`clearance_yuhou01.py --rev c2`): all clear except "arms at sides" at 6°, which is the known
   reason for the 12° rest.
-- Joint sweeps from the rest pose: shoulder roll is free from 8° outward (upper arm on the pelvis below that);
-  wrist pitch is free to −65° with the arm hanging.
+- Joint sweeps from the rest pose: shoulder roll is free from 7° outward (upper arm on the pelvis below that);
+  wrist pitch is free to −53° with the arm hanging (index tip on the thigh); thumb opposition is free only to −37°
+  of its −90° (the thumb pivot sits inside the palm shell, so the thumb swings through the palm; OPEN, hand
+  layout). The precision pinch at −30° is inside that range.
 - Actuator envelopes: the shoulder stack keeps ≥ 7 mm between neighbouring envelopes at neutral.
-- Random poses inside the joint limits: 81 % of 2,000 collide, mostly shoulder roll link or upper arm against the torso. Joint
+- Random poses inside the joint limits: all 2,000 collide, 84 % of them thumb into palm; beside that, mostly
+  shoulder roll link or upper arm against the torso. Joint
   limits cannot prevent this without losing the reach above; the controller needs self-collision avoidance (OPEN).
 
 ## 6. Actuator sizing

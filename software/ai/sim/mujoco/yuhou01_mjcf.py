@@ -60,10 +60,14 @@ MESHES = {}
 SMILE = [(0.152, -0.02, 0.07), (0.153, -0.007, 0.063), (0.153, 0.007, 0.063), (0.152, 0.02, 0.07)]
 
 
-def g(kind, size, pos, mat, **kw):
-    if kind == "rbox":                                # rounded box: a supersphere mesh, size = half extents
-        name = "rb_" + size.replace(" ", "_").replace(".", "")
-        MESHES[name] = f'<mesh name="{name}" builtin="supersphere" params="16 0.4 0.4" scale="{size}"/>'
+RB_RES = 16                                           # supersphere resolution of the rounded boxes
+
+
+def g(kind, size, pos, mat, shape="0.4 0.4", **kw):
+    if kind == "rbox":                                # rounded box: a supersphere mesh, size = half extents; shape =
+        name = "rb_" + size.replace(" ", "_").replace(".", "")      # its exponents (e, n), 1 = round, 0 = square
+        name += "" if shape == "0.4 0.4" else "_s" + shape.replace(" ", "_").replace(".", "")
+        MESHES[name] = f'<mesh name="{name}" builtin="supersphere" params="{RB_RES} {shape}" scale="{size}"/>'
         kind, size, kw = "mesh", None, {"mesh": name, **kw}
     if size is None:
         extra = "".join(f' {k}="{v}"' for k, v in kw.items())

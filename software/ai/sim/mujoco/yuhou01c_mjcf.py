@@ -86,26 +86,21 @@ def envelopes(body, s):
 def shell(body, s):
     y = lambda v: f"{v * s:.3f}"                                        # noqa: E731
     new = {
-        "pelvis": [g("rbox", "0.1 0.165 0.045", "0 0 0.275", "white"),
-                   g("rbox", "0.065 0.02 0.09", "0 0 0.12", "white"),
-                   g("rbox", "0.01 0.05 0.02", "0.098 0 0.275", "navy")],
-        "hip_yaw_link": [g("rbox", "0.042 0.068 0.1225", "-0.008 0 0.1125", "navy"),   # up into the pelvis shell
-                         g("rbox", "0.016 0.05 0.13", "-0.08 0 0.08", "navy")],
+        "pelvis": [g("rbox", "0.1 0.165 0.035", "0 0 0.26", "white")],   # belt over the hip yaw RS03s, below the waist
+        "hip_yaw_link": [g("rbox", "0.042 0.068 0.1225", "-0.008 0 0.1125", "white"),  # white like the pelvis, so the
+                         g("rbox", "0.016 0.05 0.13", "-0.08 0 0.08", "white")],        # leg starts at the hip ball
         "hip_roll_link": [g("cylinder", "0.066 0.032", f"0 {y(HIP_PITCH_Y)} 0", "navy",  # 3 mm past the hip ball
                             euler="90 0 0")],
         "thigh_link": [g("sphere", f"{HIP_BALL:g}", "0 0 0", "navy"),  # hip ball: all three hip axes cross at its
-                       g("rbox", f"0.068 0.07 {(0.21 - THIGH_TOP) / 2:g}",    # centre, so no hip motion sweeps it
-                         f"0 0 {-(0.21 + THIGH_TOP) / 2:g}", "navy"),         # into anything
-                       g("rbox", "0.085 0.08 0.1", "0 0 -0.29", "white"),
+                       g("rbox", f"0.075 0.075 {(0.39 - THIGH_TOP) / 2:g}",   # centre, so no hip motion sweeps it
+                         f"0 0 {-(0.39 + THIGH_TOP) / 2:g}", "white"),        # into anything; one thigh block
                        g("capsule", "0.012", None, "navy", fromto="-0.07 0 -0.17 -0.07 0 -0.4")],
         "torso_link": [g("rbox", "0.1 0.135 0.035", "0 0 0.235", "navy"),          # waist band over the waist RS04
-                       B.shell("torso_link", s).replace(g("rbox", "0.105 0.14 0.045", "0 0 0.03", "navy"), "")
-                       .replace(g("rbox", "0.115 0.138 0.07", "0 0 0.125", "white"), "")],   # Rev.B chest, no abdomen
+                       chest(s)],
         "shank_link": [g("cylinder", "0.06 0.065", "0 0 0", "navy", euler="90 0 0"),
                        g("rbox", "0.014 0.05 0.05", "0.063 0 0", "white"),
                        g("rbox", "0.004 0.03 0.012", "0.077 0 0.005", "orange"),
-                       g("rbox", "0.065 0.088 0.075", "0 0 -0.12", "navy"),
-                       g("rbox", "0.06 0.07 0.1", "0 0 -0.27", "white"),
+                       g("rbox", "0.063 0.075 0.1625", "0 0 -0.2075", "white"),                 # one shank block
                        g("rbox", "0.045 0.06 0.011", f"0 0 {-(SHANK - 0.047):.3f}", "navy"),  # ankle cuff, ends 36 mm
                        g("capsule", "0.008", None, "grey",       # above the joint: the foot's rim rises 33 mm at 50 deg
                          fromto=f"{GEOM.ax:.3f} {GEOM.ay} -0.39 {GEOM.ax:.3f} {GEOM.ay} -0.19"),
@@ -116,6 +111,29 @@ def shell(body, s):
     }
     out = "".join(new[body]) if body in new else B.shell(body, s)
     return out + envelopes(body, s)
+
+
+def chest(s):
+    """Rev.B chest without its abdomen and frame band, so the navy waist band shows between chest and pelvis; the
+    screen and flag sit 1-3 mm proud of the pearl panel (front at x 0.153) instead of 6-12 mm."""
+    swap = {("rbox", "0.105 0.14 0.045", "0 0 0.03", "navy"): None,
+            ("rbox", "0.115 0.138 0.07", "0 0 0.125", "white"): None,
+            ("rbox", "0.128 0.142 0.014", "0 0 0.205", "navy"): None,
+            ("rbox", "0.145 0.145 0.13", "0 0 0.315", "white"): ("rbox", "0.145 0.145 0.095", "0 0 0.35", "white"),
+            ("rbox", "0.005 0.045 0.024", "0.156 0 0.3", "grey"):
+                ("rbox", "0.0005 0.045 0.024", "0.1535 0 0.3", "grey"),
+            ("rbox", "0.004 0.038 0.017", "0.159 0 0.3", "visor"):
+                ("rbox", "0.001 0.038 0.017", "0.154 0 0.3", "visor"),
+            ("box", "0.002 0.026 0.003", "0.163 0 0.3", "cyan"): ("box", "0.0005 0.026 0.003", "0.1555 0 0.3", "cyan"),
+            ("rbox", "0.003 0.018 0.012", "0.156 -0.07 0.385", "red"):
+                ("rbox", "0.0005 0.018 0.012", "0.1535 -0.07 0.385", "red"),
+            ("sphere", "0.005", "0.158 -0.07 0.385", "yellow"):
+                ("ellipsoid", "0.0005 0.005 0.005", "0.1545 -0.07 0.385", "yellow")}
+    out = B.shell("torso_link", s)
+    for old, new in swap.items():
+        assert g(*old) in out, old
+        out = out.replace(g(*old), g(*new) if new else "")
+    return out
 
 
 def place_motor_mass(xml):
@@ -158,7 +176,8 @@ def ankle_tendons():
     return "\n".join(ten), "\n".join(act)
 
 
-OVERRIDES = {**B.OVERRIDES, "MODEL": "yuhou01c", "ACT": ACT, "LEG": LEG, "MASS": MASS, "HIP_Y": HIP_HALF}
+OVERRIDES = {**B.OVERRIDES, "MODEL": "yuhou01c", "ACT": ACT, "LEG": LEG, "MASS": MASS, "HIP_Y": HIP_HALF,
+             "RB_RES": 32}                          # finer shells: no facets on the long leg blocks
 
 # ratings per actuator name, for check_yuhou01.py (the ankle motors are tendon actuators)
 RATED = {f"{s}_ankle_{k}": RS03_RATED for s in "lr" for k in "ab"}

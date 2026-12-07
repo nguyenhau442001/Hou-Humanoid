@@ -26,65 +26,65 @@
     <texture name="grid" type="2d" builtin="checker" rgb1="0.78 0.8 0.83" rgb2="0.72 0.74 0.77" width="512"
              height="512"/>
     <material name="floor" texture="grid" texrepeat="8 8" reflectance="0.1"/>
-    <mesh name="rb_0003_0018_0012" builtin="supersphere" params="16 0.4 0.4" scale="0.003 0.018 0.012"/>
-    <mesh name="rb_0004_0038_0017" builtin="supersphere" params="16 0.4 0.4" scale="0.004 0.038 0.017"/>
-    <mesh name="rb_0004_003_0012" builtin="supersphere" params="16 0.4 0.4" scale="0.004 0.03 0.012"/>
-    <mesh name="rb_0004_004_0006" builtin="supersphere" params="16 0.4 0.4" scale="0.004 0.04 0.006"/>
-    <mesh name="rb_0005_0045_0024" builtin="supersphere" params="16 0.4 0.4" scale="0.005 0.045 0.024"/>
-    <mesh name="rb_0012_003_0014" builtin="supersphere" params="16 0.4 0.4" scale="0.012 0.03 0.014"/>
-    <mesh name="rb_0014_005_005" builtin="supersphere" params="16 0.4 0.4" scale="0.014 0.05 0.05"/>
-    <mesh name="rb_0016_005_013" builtin="supersphere" params="16 0.4 0.4" scale="0.016 0.05 0.13"/>
-    <mesh name="rb_0018_0115_0066" builtin="supersphere" params="16 0.4 0.4" scale="0.018 0.115 0.066"/>
-    <mesh name="rb_001_005_002" builtin="supersphere" params="16 0.4 0.4" scale="0.01 0.05 0.02"/>
-    <mesh name="rb_001_006_0022" builtin="supersphere" params="16 0.4 0.4" scale="0.01 0.06 0.022"/>
-    <mesh name="rb_0026_0045_0045" builtin="supersphere" params="16 0.4 0.4" scale="0.026 0.045 0.045"/>
-    <mesh name="rb_002_011_0075" builtin="supersphere" params="16 0.4 0.4" scale="0.02 0.11 0.075"/>
-    <mesh name="rb_0035_006_007" builtin="supersphere" params="16 0.4 0.4" scale="0.035 0.06 0.07"/>
-    <mesh name="rb_003_011_012" builtin="supersphere" params="16 0.4 0.4" scale="0.03 0.11 0.12"/>
-    <mesh name="rb_0042_0068_01225" builtin="supersphere" params="16 0.4 0.4" scale="0.042 0.068 0.1225"/>
-    <mesh name="rb_0045_006_0011" builtin="supersphere" params="16 0.4 0.4" scale="0.045 0.06 0.011"/>
-    <mesh name="rb_0055_0052_0115" builtin="supersphere" params="16 0.4 0.4" scale="0.055 0.052 0.115"/>
-    <mesh name="rb_005_0045_004" builtin="supersphere" params="16 0.4 0.4" scale="0.05 0.045 0.04"/>
-    <mesh name="rb_005_0048_0095" builtin="supersphere" params="16 0.4 0.4" scale="0.05 0.048 0.095"/>
-    <mesh name="rb_0065_002_009" builtin="supersphere" params="16 0.4 0.4" scale="0.065 0.02 0.09"/>
-    <mesh name="rb_0065_0088_0075" builtin="supersphere" params="16 0.4 0.4" scale="0.065 0.088 0.075"/>
-    <mesh name="rb_0066_0008_0066" builtin="supersphere" params="16 0.4 0.4" scale="0.066 0.008 0.066"/>
-    <mesh name="rb_0068_007_00635" builtin="supersphere" params="16 0.4 0.4" scale="0.068 0.07 0.0635"/>
-    <mesh name="rb_006_006_004" builtin="supersphere" params="16 0.4 0.4" scale="0.06 0.06 0.04"/>
-    <mesh name="rb_006_007_01" builtin="supersphere" params="16 0.4 0.4" scale="0.06 0.07 0.1"/>
-    <mesh name="rb_0072_0068_014" builtin="supersphere" params="16 0.4 0.4" scale="0.072 0.068 0.14"/>
-    <mesh name="rb_0075_004_007" builtin="supersphere" params="16 0.4 0.4" scale="0.075 0.04 0.07"/>
-    <mesh name="rb_0075_0065_007" builtin="supersphere" params="16 0.4 0.4" scale="0.075 0.065 0.07"/>
-    <mesh name="rb_0085_008_01" builtin="supersphere" params="16 0.4 0.4" scale="0.085 0.08 0.1"/>
-    <mesh name="rb_0085_008_0135" builtin="supersphere" params="16 0.4 0.4" scale="0.085 0.08 0.135"/>
-    <mesh name="rb_0105_014_0045" builtin="supersphere" params="16 0.4 0.4" scale="0.105 0.14 0.045"/>
-    <mesh name="rb_0115_0138_007" builtin="supersphere" params="16 0.4 0.4" scale="0.115 0.138 0.07"/>
-    <mesh name="rb_0125_0145_01175" builtin="supersphere" params="16 0.4 0.4" scale="0.125 0.145 0.1175"/>
-    <mesh name="rb_0128_0142_0014" builtin="supersphere" params="16 0.4 0.4" scale="0.128 0.142 0.014"/>
-    <mesh name="rb_0135_0072_0032" builtin="supersphere" params="16 0.4 0.4" scale="0.135 0.072 0.032"/>
-    <mesh name="rb_0145_0145_013" builtin="supersphere" params="16 0.4 0.4" scale="0.145 0.145 0.13"/>
-    <mesh name="rb_014_0077_0012" builtin="supersphere" params="16 0.4 0.4" scale="0.14 0.077 0.012"/>
-    <mesh name="rb_01_0135_0035" builtin="supersphere" params="16 0.4 0.4" scale="0.1 0.135 0.035"/>
-    <mesh name="rb_01_0165_0045" builtin="supersphere" params="16 0.4 0.4" scale="0.1 0.165 0.045"/>
-    <mesh name="rb_01_0175_0045" builtin="supersphere" params="16 0.4 0.4" scale="0.1 0.175 0.045"/>
+    <mesh name="rb_00005_0018_0012" builtin="supersphere" params="32 0.4 0.4" scale="0.0005 0.018 0.012"/>
+    <mesh name="rb_00005_0045_0024" builtin="supersphere" params="32 0.4 0.4" scale="0.0005 0.045 0.024"/>
+    <mesh name="rb_0001_0038_0017" builtin="supersphere" params="32 0.4 0.4" scale="0.001 0.038 0.017"/>
+    <mesh name="rb_0003_0018_0012" builtin="supersphere" params="32 0.4 0.4" scale="0.003 0.018 0.012"/>
+    <mesh name="rb_0004_0038_0017" builtin="supersphere" params="32 0.4 0.4" scale="0.004 0.038 0.017"/>
+    <mesh name="rb_0004_003_0012" builtin="supersphere" params="32 0.4 0.4" scale="0.004 0.03 0.012"/>
+    <mesh name="rb_0004_004_0006" builtin="supersphere" params="32 0.4 0.4" scale="0.004 0.04 0.006"/>
+    <mesh name="rb_0005_0045_0024" builtin="supersphere" params="32 0.4 0.4" scale="0.005 0.045 0.024"/>
+    <mesh name="rb_0012_003_0014" builtin="supersphere" params="32 0.4 0.4" scale="0.012 0.03 0.014"/>
+    <mesh name="rb_0014_005_005" builtin="supersphere" params="32 0.4 0.4" scale="0.014 0.05 0.05"/>
+    <mesh name="rb_0016_005_013" builtin="supersphere" params="32 0.4 0.4" scale="0.016 0.05 0.13"/>
+    <mesh name="rb_0018_0115_0066" builtin="supersphere" params="32 0.4 0.4" scale="0.018 0.115 0.066"/>
+    <mesh name="rb_001_006_0022" builtin="supersphere" params="32 0.4 0.4" scale="0.01 0.06 0.022"/>
+    <mesh name="rb_0026_0045_0045" builtin="supersphere" params="32 0.4 0.4" scale="0.026 0.045 0.045"/>
+    <mesh name="rb_002_011_0075" builtin="supersphere" params="32 0.4 0.4" scale="0.02 0.11 0.075"/>
+    <mesh name="rb_0035_006_007" builtin="supersphere" params="32 0.4 0.4" scale="0.035 0.06 0.07"/>
+    <mesh name="rb_003_011_012" builtin="supersphere" params="32 0.4 0.4" scale="0.03 0.11 0.12"/>
+    <mesh name="rb_0042_0068_01225" builtin="supersphere" params="32 0.4 0.4" scale="0.042 0.068 0.1225"/>
+    <mesh name="rb_0045_006_0011" builtin="supersphere" params="32 0.4 0.4" scale="0.045 0.06 0.011"/>
+    <mesh name="rb_0055_0052_0115" builtin="supersphere" params="32 0.4 0.4" scale="0.055 0.052 0.115"/>
+    <mesh name="rb_005_0045_004" builtin="supersphere" params="32 0.4 0.4" scale="0.05 0.045 0.04"/>
+    <mesh name="rb_005_0048_0095" builtin="supersphere" params="32 0.4 0.4" scale="0.05 0.048 0.095"/>
+    <mesh name="rb_0063_0075_01625" builtin="supersphere" params="32 0.4 0.4" scale="0.063 0.075 0.1625"/>
+    <mesh name="rb_0066_0008_0066" builtin="supersphere" params="32 0.4 0.4" scale="0.066 0.008 0.066"/>
+    <mesh name="rb_006_006_004" builtin="supersphere" params="32 0.4 0.4" scale="0.06 0.06 0.04"/>
+    <mesh name="rb_0072_0068_014" builtin="supersphere" params="32 0.4 0.4" scale="0.072 0.068 0.14"/>
+    <mesh name="rb_0075_004_007" builtin="supersphere" params="32 0.4 0.4" scale="0.075 0.04 0.07"/>
+    <mesh name="rb_0075_0065_007" builtin="supersphere" params="32 0.4 0.4" scale="0.075 0.065 0.07"/>
+    <mesh name="rb_0075_0075_01535" builtin="supersphere" params="32 0.4 0.4" scale="0.075 0.075 0.1535"/>
+    <mesh name="rb_0085_008_0135" builtin="supersphere" params="32 0.4 0.4" scale="0.085 0.08 0.135"/>
+    <mesh name="rb_0105_014_0045" builtin="supersphere" params="32 0.4 0.4" scale="0.105 0.14 0.045"/>
+    <mesh name="rb_0115_0138_007" builtin="supersphere" params="32 0.4 0.4" scale="0.115 0.138 0.07"/>
+    <mesh name="rb_0125_0145_01175" builtin="supersphere" params="32 0.4 0.4" scale="0.125 0.145 0.1175"/>
+    <mesh name="rb_0128_0142_0014" builtin="supersphere" params="32 0.4 0.4" scale="0.128 0.142 0.014"/>
+    <mesh name="rb_0135_0072_0032" builtin="supersphere" params="32 0.4 0.4" scale="0.135 0.072 0.032"/>
+    <mesh name="rb_0145_0145_0095" builtin="supersphere" params="32 0.4 0.4" scale="0.145 0.145 0.095"/>
+    <mesh name="rb_0145_0145_013" builtin="supersphere" params="32 0.4 0.4" scale="0.145 0.145 0.13"/>
+    <mesh name="rb_014_0077_0012" builtin="supersphere" params="32 0.4 0.4" scale="0.14 0.077 0.012"/>
+    <mesh name="rb_01_0135_0035" builtin="supersphere" params="32 0.4 0.4" scale="0.1 0.135 0.035"/>
+    <mesh name="rb_01_0165_0035" builtin="supersphere" params="32 0.4 0.4" scale="0.1 0.165 0.035"/>
+    <mesh name="rb_01_0175_0045" builtin="supersphere" params="32 0.4 0.4" scale="0.1 0.175 0.045"/>
   </asset>
   <visual><global offwidth="1920" offheight="1080"/><quality shadowsize="4096"/></visual>
   <worldbody>
     <light pos="1.5 -1.5 4" dir="-0.35 0.35 -1" diffuse="0.8 0.8 0.8" castshadow="true"/>
     <light pos="-2 2 3" dir="0.5 -0.5 -0.6" diffuse="0.35 0.35 0.4" castshadow="false"/>
     <geom name="floor" type="plane" size="10 10 0.1" contype="0" conaffinity="1" material="floor"/>
-    <body name="pelvis" pos="0 0 0.922"><geom class="vis" type="mesh" pos="0 0 0.275" material="white" mesh="rb_01_0165_0045"/><geom class="vis" type="mesh" pos="0 0 0.12" material="white" mesh="rb_0065_002_009"/><geom class="vis" type="mesh" pos="0.098 0 0.275" material="navy" mesh="rb_001_005_002"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0 0.1 0.26" mass="0.88"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0 -0.1 0.26" mass="0.88"/><geom class="env" type="box" size="0.06 0.015 0.08" pos="0 0 0.11"/>
+    <body name="pelvis" pos="0 0 0.922"><geom class="vis" type="mesh" pos="0 0 0.26" material="white" mesh="rb_01_0165_0035"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0 0.1 0.26" mass="0.88"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0 -0.1 0.26" mass="0.88"/><geom class="env" type="box" size="0.06 0.015 0.08" pos="0 0 0.11"/>
       <freejoint name="root"/>
       <site name="imu" pos="0 0 0.05"/>
       <geom type="box" size="0.1 0.16 0.07" pos="0 0 0.04" mass="4.24" class="col"/>
 
-    <body name="l_hip_yaw_link" pos="0 0.1 0"><joint name="l_hip_yaw_joint" axis="0 0 1" range="-45 45"/><geom class="vis" type="mesh" pos="-0.008 0 0.1125" material="navy" mesh="rb_0042_0068_01225"/><geom class="vis" type="mesh" pos="-0.08 0 0.08" material="navy" mesh="rb_0016_005_013"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 0.16" euler="0 90 0" mass="1.42"/><geom class="env" type="box" size="0.012 0.045 0.125" pos="-0.08 0 0.08"/>
+    <body name="l_hip_yaw_link" pos="0 0.1 0"><joint name="l_hip_yaw_joint" axis="0 0 1" range="-45 45"/><geom class="vis" type="mesh" pos="-0.008 0 0.1125" material="white" mesh="rb_0042_0068_01225"/><geom class="vis" type="mesh" pos="-0.08 0 0.08" material="white" mesh="rb_0016_005_013"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 0.16" euler="0 90 0" mass="1.42"/><geom class="env" type="box" size="0.012 0.045 0.125" pos="-0.08 0 0.08"/>
       <geom type="cylinder" size="0.055 0.03" pos="0 0 0.02" mass="0.88" class="col"/>
       <body name="l_hip_roll_link"><joint name="l_hip_roll_joint" axis="1 0 0" range="-30 45"/><geom class="vis" type="cylinder" size="0.066 0.032" pos="0 0.056 0" material="navy" euler="90 0 0"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0.056 0" euler="90 0 0" mass="1.42"/>
         <geom type="cylinder" size="0.06 0.03" euler="0 90 0" mass="0.68" class="col"/>
-        <body name="l_thigh_link"><joint name="l_hip_pitch_joint" axis="0 1 0" range="-120 40"/><geom class="vis" type="sphere" size="0.085" pos="0 0 0" material="navy"/><geom class="vis" type="mesh" pos="0 0 -0.1465" material="navy" mesh="rb_0068_007_00635"/><geom class="vis" type="mesh" pos="0 0 -0.29" material="white" mesh="rb_0085_008_01"/><geom class="vis" type="capsule" size="0.012" material="navy" fromto="-0.07 0 -0.17 -0.07 0 -0.4"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 -0.15" euler="90 0 0" mass="1.42"/>
+        <body name="l_thigh_link"><joint name="l_hip_pitch_joint" axis="0 1 0" range="-120 40"/><geom class="vis" type="sphere" size="0.085" pos="0 0 0" material="navy"/><geom class="vis" type="mesh" pos="0 0 -0.2365" material="white" mesh="rb_0075_0075_01535"/><geom class="vis" type="capsule" size="0.012" material="navy" fromto="-0.07 0 -0.17 -0.07 0 -0.4"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 -0.15" euler="90 0 0" mass="1.42"/>
           <geom type="capsule" fromto="0 0 -0.03 0 0 -0.376" size="0.075" mass="2.58" class="col"/>
-          <body name="l_shank_link" pos="0 0 -0.426"><joint name="l_knee_joint" axis="0 1 0" range="0 150"/><geom class="vis" type="cylinder" size="0.06 0.065" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="mesh" pos="0.063 0 0" material="white" mesh="rb_0014_005_005"/><geom class="vis" type="mesh" pos="0.077 0 0.005" material="orange" mesh="rb_0004_003_0012"/><geom class="vis" type="mesh" pos="0 0 -0.12" material="navy" mesh="rb_0065_0088_0075"/><geom class="vis" type="mesh" pos="0 0 -0.27" material="white" mesh="rb_006_007_01"/><geom class="vis" type="mesh" pos="0 0 -0.374" material="navy" mesh="rb_0045_006_0011"/><geom class="vis" type="capsule" size="0.008" material="grey" fromto="-0.060 0.06 -0.39 -0.060 0.06 -0.19"/><geom class="vis" type="capsule" size="0.008" material="grey" fromto="-0.060 -0.06 -0.39 -0.060 -0.06 -0.19"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0.000 0.06 -0.121" euler="90 0 0" mass="0.88"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0.000 -0.06 -0.121" euler="90 0 0" mass="0.88"/>
+          <body name="l_shank_link" pos="0 0 -0.426"><joint name="l_knee_joint" axis="0 1 0" range="0 150"/><geom class="vis" type="cylinder" size="0.06 0.065" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="mesh" pos="0.063 0 0" material="white" mesh="rb_0014_005_005"/><geom class="vis" type="mesh" pos="0.077 0 0.005" material="orange" mesh="rb_0004_003_0012"/><geom class="vis" type="mesh" pos="0 0 -0.2075" material="white" mesh="rb_0063_0075_01625"/><geom class="vis" type="mesh" pos="0 0 -0.374" material="navy" mesh="rb_0045_006_0011"/><geom class="vis" type="capsule" size="0.008" material="grey" fromto="-0.060 0.06 -0.39 -0.060 0.06 -0.19"/><geom class="vis" type="capsule" size="0.008" material="grey" fromto="-0.060 -0.06 -0.39 -0.060 -0.06 -0.19"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0.000 0.06 -0.121" euler="90 0 0" mass="0.88"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0.000 -0.06 -0.121" euler="90 0 0" mass="0.88"/>
             <geom type="capsule" fromto="0 0 -0.03 0 0 -0.361" size="0.06" mass="1.14" class="col"/>
             <body name="l_ankle_link" pos="0 0 -0.421"><joint name="l_ankle_pitch_joint" axis="0 1 0" range="-50 30"/><geom class="vis" type="cylinder" size="0.04 0.045" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="cylinder" size="0.02 0.052" pos="0 0 0" material="navy" euler="0 90 0"/>
               <geom type="sphere" size="0.03" mass="0.2" class="col"/>
@@ -99,13 +99,13 @@
       </body>
     </body>
 
-    <body name="r_hip_yaw_link" pos="0 -0.1 0"><joint name="r_hip_yaw_joint" axis="0 0 1" range="-45 45"/><geom class="vis" type="mesh" pos="-0.008 0 0.1125" material="navy" mesh="rb_0042_0068_01225"/><geom class="vis" type="mesh" pos="-0.08 0 0.08" material="navy" mesh="rb_0016_005_013"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 0.16" euler="0 90 0" mass="1.42"/><geom class="env" type="box" size="0.012 0.045 0.125" pos="-0.08 0 0.08"/>
+    <body name="r_hip_yaw_link" pos="0 -0.1 0"><joint name="r_hip_yaw_joint" axis="0 0 1" range="-45 45"/><geom class="vis" type="mesh" pos="-0.008 0 0.1125" material="white" mesh="rb_0042_0068_01225"/><geom class="vis" type="mesh" pos="-0.08 0 0.08" material="white" mesh="rb_0016_005_013"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 0.16" euler="0 90 0" mass="1.42"/><geom class="env" type="box" size="0.012 0.045 0.125" pos="-0.08 0 0.08"/>
       <geom type="cylinder" size="0.055 0.03" pos="0 0 0.02" mass="0.88" class="col"/>
       <body name="r_hip_roll_link"><joint name="r_hip_roll_joint" axis="1 0 0" range="-45 30"/><geom class="vis" type="cylinder" size="0.066 0.032" pos="0 -0.056 0" material="navy" euler="90 0 0"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 -0.056 0" euler="90 0 0" mass="1.42"/>
         <geom type="cylinder" size="0.06 0.03" euler="0 90 0" mass="0.68" class="col"/>
-        <body name="r_thigh_link"><joint name="r_hip_pitch_joint" axis="0 1 0" range="-120 40"/><geom class="vis" type="sphere" size="0.085" pos="0 0 0" material="navy"/><geom class="vis" type="mesh" pos="0 0 -0.1465" material="navy" mesh="rb_0068_007_00635"/><geom class="vis" type="mesh" pos="0 0 -0.29" material="white" mesh="rb_0085_008_01"/><geom class="vis" type="capsule" size="0.012" material="navy" fromto="-0.07 0 -0.17 -0.07 0 -0.4"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 -0.15" euler="90 0 0" mass="1.42"/>
+        <body name="r_thigh_link"><joint name="r_hip_pitch_joint" axis="0 1 0" range="-120 40"/><geom class="vis" type="sphere" size="0.085" pos="0 0 0" material="navy"/><geom class="vis" type="mesh" pos="0 0 -0.2365" material="white" mesh="rb_0075_0075_01535"/><geom class="vis" type="capsule" size="0.012" material="navy" fromto="-0.07 0 -0.17 -0.07 0 -0.4"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 -0.15" euler="90 0 0" mass="1.42"/>
           <geom type="capsule" fromto="0 0 -0.03 0 0 -0.376" size="0.075" mass="2.58" class="col"/>
-          <body name="r_shank_link" pos="0 0 -0.426"><joint name="r_knee_joint" axis="0 1 0" range="0 150"/><geom class="vis" type="cylinder" size="0.06 0.065" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="mesh" pos="0.063 0 0" material="white" mesh="rb_0014_005_005"/><geom class="vis" type="mesh" pos="0.077 0 0.005" material="orange" mesh="rb_0004_003_0012"/><geom class="vis" type="mesh" pos="0 0 -0.12" material="navy" mesh="rb_0065_0088_0075"/><geom class="vis" type="mesh" pos="0 0 -0.27" material="white" mesh="rb_006_007_01"/><geom class="vis" type="mesh" pos="0 0 -0.374" material="navy" mesh="rb_0045_006_0011"/><geom class="vis" type="capsule" size="0.008" material="grey" fromto="-0.060 0.06 -0.39 -0.060 0.06 -0.19"/><geom class="vis" type="capsule" size="0.008" material="grey" fromto="-0.060 -0.06 -0.39 -0.060 -0.06 -0.19"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0.000 0.06 -0.121" euler="90 0 0" mass="0.88"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0.000 -0.06 -0.121" euler="90 0 0" mass="0.88"/>
+          <body name="r_shank_link" pos="0 0 -0.426"><joint name="r_knee_joint" axis="0 1 0" range="0 150"/><geom class="vis" type="cylinder" size="0.06 0.065" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="mesh" pos="0.063 0 0" material="white" mesh="rb_0014_005_005"/><geom class="vis" type="mesh" pos="0.077 0 0.005" material="orange" mesh="rb_0004_003_0012"/><geom class="vis" type="mesh" pos="0 0 -0.2075" material="white" mesh="rb_0063_0075_01625"/><geom class="vis" type="mesh" pos="0 0 -0.374" material="navy" mesh="rb_0045_006_0011"/><geom class="vis" type="capsule" size="0.008" material="grey" fromto="-0.060 0.06 -0.39 -0.060 0.06 -0.19"/><geom class="vis" type="capsule" size="0.008" material="grey" fromto="-0.060 -0.06 -0.39 -0.060 -0.06 -0.19"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0.000 0.06 -0.121" euler="90 0 0" mass="0.88"/><geom class="env" type="cylinder" size="0.053 0.028" pos="0.000 -0.06 -0.121" euler="90 0 0" mass="0.88"/>
             <geom type="capsule" fromto="0 0 -0.03 0 0 -0.361" size="0.06" mass="1.14" class="col"/>
             <body name="r_ankle_link" pos="0 0 -0.421"><joint name="r_ankle_pitch_joint" axis="0 1 0" range="-50 30"/><geom class="vis" type="cylinder" size="0.04 0.045" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="cylinder" size="0.02 0.052" pos="0 0 0" material="navy" euler="0 90 0"/>
               <geom type="sphere" size="0.03" mass="0.2" class="col"/>
@@ -119,7 +119,7 @@
         </body>
       </body>
     </body>
-    <body name="torso_link" pos="0 0 0.1"><joint name="waist_yaw_joint" axis="0 0 1" range="-90 90"/><geom class="vis" type="mesh" pos="0 0 0.235" material="navy" mesh="rb_01_0135_0035"/><geom class="vis" type="mesh" pos="0 0 0.205" material="navy" mesh="rb_0128_0142_0014"/><geom class="vis" type="mesh" pos="0 0 0.315" material="white" mesh="rb_0145_0145_013"/><geom class="vis" type="mesh" pos="0.133 0 0.33" material="pearl" mesh="rb_002_011_0075"/><geom class="vis" type="mesh" pos="-0.142 0 0.3" material="navy" mesh="rb_003_011_012"/><geom class="vis" type="cylinder" size="0.065 0.01" pos="0 0 0.452" material="orange"/><geom class="vis" type="mesh" pos="0.156 0 0.3" material="grey" mesh="rb_0005_0045_0024"/><geom class="vis" type="mesh" pos="0.159 0 0.3" material="visor" mesh="rb_0004_0038_0017"/><geom class="vis" type="box" size="0.002 0.026 0.003" pos="0.163 0 0.3" material="cyan"/><geom class="vis" type="mesh" pos="0.156 -0.07 0.385" material="red" mesh="rb_0003_0018_0012"/><geom class="vis" type="sphere" size="0.005" pos="0.158 -0.07 0.385" material="yellow"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 0.23" mass="1.42"/>
+    <body name="torso_link" pos="0 0 0.1"><joint name="waist_yaw_joint" axis="0 0 1" range="-90 90"/><geom class="vis" type="mesh" pos="0 0 0.235" material="navy" mesh="rb_01_0135_0035"/><geom class="vis" type="mesh" pos="0 0 0.35" material="white" mesh="rb_0145_0145_0095"/><geom class="vis" type="mesh" pos="0.133 0 0.33" material="pearl" mesh="rb_002_011_0075"/><geom class="vis" type="mesh" pos="-0.142 0 0.3" material="navy" mesh="rb_003_011_012"/><geom class="vis" type="cylinder" size="0.065 0.01" pos="0 0 0.452" material="orange"/><geom class="vis" type="mesh" pos="0.1535 0 0.3" material="grey" mesh="rb_00005_0045_0024"/><geom class="vis" type="mesh" pos="0.154 0 0.3" material="visor" mesh="rb_0001_0038_0017"/><geom class="vis" type="box" size="0.0005 0.026 0.003" pos="0.1555 0 0.3" material="cyan"/><geom class="vis" type="mesh" pos="0.1535 -0.07 0.385" material="red" mesh="rb_00005_0018_0012"/><geom class="vis" type="ellipsoid" size="0.0005 0.005 0.005" pos="0.1545 -0.07 0.385" material="yellow"/><geom class="env" type="cylinder" size="0.06 0.028" pos="0 0 0.23" mass="1.42"/>
       <geom type="box" size="0.13 0.155 0.22" pos="0 0 0.24" mass="10.08" class="col"/>
 
       <body name="l_shoulder_pitch_link" pos="0 0.185 0.4"><joint name="l_shoulder_pitch_joint" axis="0 1 0" range="-180 60"/><geom class="vis" type="cylinder" size="0.066 0.035" pos="0 0 0" material="navy" euler="90 0 0"/><geom class="vis" type="mesh" pos="0 0.040 0" material="white" mesh="rb_0066_0008_0066"/><geom class="vis" type="cylinder" size="0.038 0.003" pos="0 0.051 0" material="orange" euler="90 0 0"/>

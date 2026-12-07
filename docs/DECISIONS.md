@@ -15,6 +15,25 @@ Template:
 
 ---
 
+## 2026-12-07 — YuHou-01 Rev.C shells: pelvis and waist, fewer leg segments, flat chest
+- **Chose:** Visual shells only. White pelvis (belt over the hip yaw RS03s, white hip yaw covers) so the leg reads from the hip ball top (1.0 m, 0.58 H; was 1.16 m, 0.66 H); a navy waist band under a chest
+  shell that now starts 70 mm higher; one white block per thigh and shank; chest screen and flag 1-3 mm proud
+  (were 6-12 mm). Dropped the white post between the thighs. Rev.C shells use supersphere resolution 32 (Rev.A/B stay
+  16): 16 showed facets on the long leg blocks; 4x the shell vertices, clearance still runs in about 1 s.
+- **Why:** The torso looked short and the legs long, but the joint heights already follow 1.74 m adult ratios
+  (hip axis 0.53 H): the navy hip yaw shells read as thigh. Hip pitch free −120° to +32° (targets −100° / +30°),
+  no new contacts, every load unchanged.
+- **Dropped:** Lengthening the torso link 15-20 % (breaks the anthropometric spec, reruns every load); a front plate
+  under the belt (owner disliked it, "apron"; it also stopped hip flexion at −111°), narrow or full width; a pelvis shell
+  around the hip yaw sweep (the belt housing swings 0.2 m out at 45° yaw: 0.42 m wide hips).
+- **Fingers:** every finger segment now shows a navy capsule (the old build showed only the tips, floating under
+  the hand: the generator hides massed geoms ending in rgba as collision, and only the tips ended in friction).
+  Masses and contacts unchanged. The finger shells now enter the clearance check: thumb opposition is shell-free
+  only to −37° (its pivot sits inside the palm shell), wrist pitch hanging to −53° (was reported −65°).
+- **Not z-fighting:** the grey patches on the thighs are shadow-map shadows; they vanish with shadows off.
+- **Files:** `software/ai/sim/mujoco/{yuhou01_mjcf,yuhou01c_mjcf,yuhou01c2_mjcf}.py`, `yuhou01c.xml`, `yuhou01c2.xml`,
+  `docs/engineering/yuhou01_revc_phase{1,2}.md`
+
 ## 2026-12-07 — YuHou webcam: the person drawn from landmarks, replay exported as video
 - **Chose:** A replay draws the person as a figure from the take's landmarks (filled torso, head, limbs, fingers);
   live, the same bones are drawn thin over the camera. `--replay T --out x.mp4` writes the view as H.264 at the

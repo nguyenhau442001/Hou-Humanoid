@@ -69,8 +69,8 @@ def finger(side, name, x):
                 <body name="{side}_{name}_middle" pos="0 0 -{PROX}">{jnt(f"{name}_pip", side, "1 0 0", *rng["pip"])}
                   <geom type="capsule" fromto="0 0 0 0 0 -{MID}" size="0.0085" mass="{m['middle']}" rgba="{A.NAVY}"/>
                   <body name="{side}_{name}_distal" pos="0 0 -{MID}">{jnt(f"{name}_dip", side, "1 0 0", *rng["dip"])}
-                    <geom type="capsule" fromto="0 0 0 0 0 -{DIST}" size="0.008" mass="{m['distal']}" rgba="{A.NAVY}"
-                          friction="1.0 0.02 0.01"/>
+                    <geom type="capsule" fromto="0 0 0 0 0 -{DIST}" size="0.008" mass="{m['distal']}"
+                          friction="1.0 0.02 0.01" rgba="{A.NAVY}"/>
                     <site name="{side}_{name}_tip" pos="0 0 -{DIST + 0.008:.3f}"/>
                   </body>
                 </body>
@@ -87,8 +87,8 @@ def thumb(side):
                 <body name="{side}_thumb_proximal" euler="0 -35 0">{jnt("thumb_mcp", side, "1 0 0", -80, 10)}
                   <geom type="capsule" fromto="0 0 0 0 0 -0.035" size="0.01" mass="{m['middle']}" rgba="{A.NAVY}"/>
                   <body name="{side}_thumb_distal" pos="0 0 -0.035">{jnt("thumb_ip", side, "1 0 0", -80, 10)}
-                    <geom type="capsule" fromto="0 0 0 0 0 -0.028" size="0.009" mass="{m['distal']}" rgba="{A.NAVY}"
-                          friction="1.0 0.02 0.01"/>
+                    <geom type="capsule" fromto="0 0 0 0 0 -0.028" size="0.009" mass="{m['distal']}"
+                          friction="1.0 0.02 0.01" rgba="{A.NAVY}"/>
                     <site name="{side}_thumb_tip" pos="0 0 -0.036"/>
                   </body>
                 </body>
@@ -150,6 +150,17 @@ def shell(body, s):
     return arm_shell(body, s) + arm_envelopes(body, s)
 
 
+def finger_shell(body):
+    """Navy capsules over each finger segment, the same as its collision capsule: every segment shows, not only the
+    tips (the collision capsules sit in the hidden group 3)."""
+    if body.endswith("thumb_base"):
+        return g("sphere", "0.012", "0 0 0", "navy")
+    length, r = {"thumb_proximal": (0.035, 0.01), "thumb_distal": (0.028, 0.009), "proximal": (PROX, 0.009),
+                 "middle": (MID, 0.0085), "distal": (DIST, 0.008)}[
+        next(k for k in ("thumb_proximal", "thumb_distal", "proximal", "middle", "distal") if body.endswith(k))]
+    return g("capsule", f"{r:g}", None, "navy", fromto=f"0 0 0 0 0 {-length:g}")
+
+
 def arm_shell(body, s):
     y = lambda v: f"{v * s:.3f}"                                        # noqa: E731
     new = {
@@ -163,8 +174,9 @@ def arm_shell(body, s):
     }
     if body in new:
         return "".join(new[body])
-    if any(k in body for k in ("proximal", "middle", "distal", "thumb_base")):
-        return ""                                       # fingers show their navy capsules
+    if "thumb" in body or any(k in body for k in ("proximal", "middle", "distal")):
+        return finger_shell(body)
+
     return PHASE1_SHELL(body, s)
 
 

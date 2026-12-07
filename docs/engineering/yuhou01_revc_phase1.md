@@ -29,7 +29,7 @@ python3 -m pytest software/ros2/src/humanoid_control/test/test_yuhou01_mujoco.py
 | Gate | Status | Key evidence | What closes it |
 |---|---|---|---|
 | P1.1 Hip roll actuator and transmission | **BLOCKED** | RMS 0.76 of the enclosed 35 Nm rating; thermal path B meets the derived ≤ 0.58 K/W requirement in an unvalidated model, with 0.02 K/W margin | thermal test on a pelvis mock-up; vendor winding limit |
-| P1.2 Hip workspace and collision | **PARTIAL** | hip yaw ±45°, roll −12° to +27°, pitch −120° to +31°; envelope gaps ≥ 5 mm | holds only under two operating conditions (below); shank crossing at yaw-in + flexion |
+| P1.2 Hip workspace and collision | **PARTIAL** | hip yaw ±45°, roll −12° to +27°, pitch −120° to +32°; envelope gaps ≥ 5 mm | holds only under two operating conditions (below); shank crossing at yaw-in + flexion |
 | P1.3 Ankle linkage kinematics | **PASS** | full workspace, no singularity, transmission angle 43° to 132°, det margin 0.66 | |
 | P1.4 Ankle torque mapping | **PARTIAL** | every load case ≤ 0.59 of peak with the new geometry; controller guard implemented | load cases are assumptions until a gait is simulated; margin is only 0.01 |
 | P1.5 One-foot static equilibrium | **PASS** | hip roll 51.3 Nm = 0.81 of 63 Nm; each ankle motor 4.6 Nm | |
@@ -47,10 +47,14 @@ Corrections from the previous version of this report:
   on this page was rerun: one-foot hip roll 50.5 → 51.3 Nm, walking RMS 0.73 → 0.76 of the enclosed rating, and the
   thermal requirement tightens from ≤ 0.73 to ≤ 0.58 K/W, which design B meets with 0.02 K/W margin. `thermal_yuhou01c.py`
   now takes the RMS load from the model instead of a copied 25.6 Nm.
-- Hip extension is now free to +31° (was reported as the full +40°): the 85 mm hip ball needs the thigh block to
-  start 83 mm below the hip axis, and that block meets the hip yaw link at +31°, 1° above the +30° target. The old
-  "full" was an artefact: the clearance check subtracted standing contact per body pair, so any touch at qpos0
-  hid later contacts between other shells of the same two links. It now matches per shell pair.
+- Hip extension is now free to +32° (was reported as the full +40°): the 85 mm hip ball needs the thigh block to
+  start 83 mm below the hip axis, where it meets the hip yaw link at +32° (target +30°). The old "full" was an artefact: the clearance check subtracted
+  standing contact per body pair, so any touch at qpos0 hid later contacts between other shells of the same two
+  links. It now matches per shell pair.
+- Shells restyled, visual only (masses, joints and every load on this page unchanged): a white pelvis (belt and white
+  hip yaw covers) so the leg starts at the hip ball, a navy waist band showing under a shorter chest
+  shell, one block each for thigh and shank, and the chest screen and flag 1-3 mm proud instead of 6-12 mm. Shell
+  meshes are finer (supersphere resolution 32), which moves some free ranges by 1° (hip pitch +32°).
 - The hip pitch RS04 moved in from 78 mm to 56 mm off the leg axis, so its cover sits 3 mm proud of the hip ball
   instead of 25 mm. No joint range changes; the cross-step forearm contact with the hip housing (3 mm) is gone.
 - P1.5 divided the hip roll load by 72 Nm (the 40 Nm rating). With the enclosed rating it is 51.3 / 63 = 0.81, which
@@ -218,11 +222,11 @@ Each joint swept alone. Leg joints start from: other leg in swing (hip −30°, 
 |---|---|---|---|
 | Hip yaw | ±45° | ±45° | ±25° |
 | Hip roll | −30° to +45° | −12° to +27° | −12° to +25° |
-| Hip pitch | −120° to +40° | −120° to +31° | −100° to +30° |
+| Hip pitch | −120° to +40° | −120° to +32° | −100° to +30° |
 | Knee | 0° to 150° | full | |
 | Ankle pitch / roll | −50° to +30° / ±20° | full | −40° to +25° / ±15° |
 | Waist yaw | ±90° | ±90° | |
-| Shoulder yaw (Phase 2) | ±90° | ±38° | |
+| Shoulder yaw (Phase 2) | ±90° | ±90° | |
 
 Envelopes (real RS04 / RS03 sizes), 7 × 7 × 7 grid over hip yaw, roll and pitch: every hip pair is at least 5 mm apart.
 The shank packs overlap at the crossing pose of operating condition 3. PARTIAL because the result depends on
