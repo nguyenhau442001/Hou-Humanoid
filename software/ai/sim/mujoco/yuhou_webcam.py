@@ -15,6 +15,7 @@ MediaPipe's hand labels assume a mirrored (selfie) image, which an unflipped web
 its label from the nearest wrist of the Pose landmarks instead (the swapped MediaPipe label if no wrist is seen).
 """
 import argparse
+import signal
 import sys
 import time
 import urllib.request
@@ -35,6 +36,12 @@ URL = "https://storage.googleapis.com/mediapipe-models/"
 POSE_URL = URL + "pose_landmarker/pose_landmarker_{0}/float16/latest/pose_landmarker_{0}.task"
 HAND_URL = URL + "hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task"
 STAGES = ("pose", "hands", "retarget", "render", "total")
+LAST = CACHE / "last_frame.jpg"           # the last view, saved on exit: what the camera gave and what the robot did
+CANVAS = (1600, 1000)                     # w, h: 16:10 like the MacBook screen; camera 800x600 over the angle panel
+ROBOT_RENDER = (800, 1000)                # full size: measured only ~2 ms slower than 480x600 scaled up
+FRAME_BODIES = ("world", "torso_link", "head_link", *(f"{s}_{b}" for s in "lr"
+                                                      for b in ("upper_arm_link", "forearm_link", "hand_link")))
+PANEL = (*yr.ARM, *hr.LEADS)              # per side; pip, dip and thumb ip follow their lead joint
 
 
 def ensure_model(url):
@@ -72,7 +79,8 @@ def hands_of(result, wrists):
 
 
 class Robot:
-    """The twin posed from joint targets, rendered from the front."""
+    """The twin posed from joint targets, rendered from the front, with optional body frames (x red, y green,
+    z blue) and joint axis arrows."""
 
     def __init__(self, w, h):
         self.model = mujoco.MjModel.from_xml_path(str(MJCF))
@@ -82,14 +90,78 @@ class Robot:
         self.cam = mujoco.MjvCamera()
         self.cam.azimuth, self.cam.elevation, self.cam.distance = 180.0, -5.0, 2.6
         self.cam.lookat[:] = (0.0, 0.0, 0.95)
+        self.opt = mujoco.MjvOption()
+        self.frames = [(self.model.body(b).id, 0.25 if b == "world" else 0.15) for b in FRAME_BODIES]
+        self.axes = False                 # solid shell; key a shows the body frames, see-through
+
+    def toggle_axes(self):
+        """Body frames on or off; with them on the shell turns see-through, the frames sit inside it."""
+        self.opt.flags[mujoco.mjtVisFlag.mjVIS_TRANSPARENT] ^= 1
+        self.axes = bool(self.opt.flags[mujoco.mjtVisFlag.mjVIS_TRANSPARENT])
+
+    def toggle_joints(self):
+        self.opt.flags[mujoco.mjtVisFlag.mjVIS_JOINT] ^= 1
 
     def show(self, q):
         for j, v in q.items():
             self.data.qpos[self.adr[j]] = v
         mujoco.mj_kinematics(self.model, self.data)
         mujoco.mj_camlight(self.model, self.data)
-        self.ren.update_scene(self.data, self.cam)
+        self.ren.update_scene(self.data, self.cam, self.opt)
+        scn = self.ren.scene
+        for b, length in self.frames if self.axes else ():
+            p, rot = self.data.xpos[b], self.data.xmat[b].reshape(3, 3)
+            for k in range(3):
+                if scn.ngeom >= scn.maxgeom:
+                    break
+                rgba = np.array([k == 0, k == 1, k == 2, 1], np.float32)
+                g = scn.geoms[scn.ngeom]
+                mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_ARROW, np.zeros(3), np.zeros(3), np.zeros(9), rgba)
+                mujoco.mjv_connector(g, mujoco.mjtGeom.mjGEOM_ARROW, 0.012, p, p + length * rot[:, k])
+                scn.ngeom += 1
         return self.ren.render()
+
+
+def panel(cv2, robot, w, h):
+    """The retargeted joint angles in degrees, each with a bar across its MJCF range; red within 5 % of a limit,
+    where the retarget is clamped and the robot cannot follow."""
+    img = np.full((h, w, 3), 28, np.uint8)
+    cols = [[f"{s}_{n}_joint" for n in PANEL] + extra for s, extra in (("l", ["waist_yaw_joint"]),
+                                                                       ("r", ["neck_yaw_joint", "neck_pitch_joint"]))]
+    rows = max(len(c) for c in cols) + 1
+    rh, cw = h // (rows + 1), w // 2
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    for c, (joints, head) in enumerate(zip(cols, ("robot LEFT  (l_)", "robot RIGHT  (r_)"))):
+        x0 = c * cw + 10
+        cv2.putText(img, head, (x0, rh - 8), font, 0.5, (220, 220, 220), 1)
+        for i, j in enumerate(joints, 1):
+            lo, hi = robot.model.jnt_range[robot.model.joint(j).id]
+            v = float(robot.data.qpos[robot.adr[j]])
+            u = (v - lo) / (hi - lo) if hi > lo else 0.5
+            color = (60, 60, 255) if min(u, 1 - u) < 0.05 else (90, 200, 90)
+            y = (i + 1) * rh - 8
+            name = j.removesuffix("_joint")[2 if j[1] == "_" else 0:]
+            cv2.putText(img, name, (x0, y), font, 0.42, color, 1)
+            cv2.putText(img, f"{np.degrees(v):6.1f}", (x0 + 125, y), font, 0.42, color, 1)
+            bx, bw = x0 + 200, cw - 225
+            cv2.rectangle(img, (bx, y - 9), (bx + bw, y), (70, 70, 70), 1)
+            cv2.rectangle(img, (bx, y - 9), (bx + int(bw * np.clip(u, 0, 1)), y), color, -1)
+            if lo < 0 < hi:
+                zx = bx + int(bw * -lo / (hi - lo))
+                cv2.line(img, (zx, y - 12), (zx, y + 3), (230, 230, 230), 2)
+    cv2.putText(img, "deg, bar = joint range (white tick 0) | keys: a axes  j joint arrows  f fullscreen  q quit",
+                (10, h - 10), font, 0.42, (160, 160, 160), 1)
+    return img
+
+
+def fit(cv2, img, w, h):
+    """img scaled to fit w x h, centred on black."""
+    s = min(w / img.shape[1], h / img.shape[0])
+    img = cv2.resize(img, (int(img.shape[1] * s), int(img.shape[0] * s)))
+    out = np.zeros((h, w, 3), np.uint8)
+    y, x = (h - img.shape[0]) // 2, (w - img.shape[1]) // 2
+    out[y:y + img.shape[0], x:x + img.shape[1]] = img
+    return out
 
 
 def draw(cv2, img, pts, color):
@@ -98,13 +170,42 @@ def draw(cv2, img, pts, color):
         cv2.circle(img, (int((1 - x) * w), int(y * h)), 3, color, -1)       # selfie view: x flipped
 
 
+def draw_torso(cv2, img, found, min_vis, length=80):
+    """The person's torso frame as the retarget sees it (pr.torso_frame: x forward red, y left green, z up blue),
+    at the shoulder centre, projected orthographically: MediaPipe world x, y run along image right, down, so an
+    axis pointing at the camera (x, facing it) draws short. Without both hips, z is the camera's up made square to
+    the shoulders (pr.torso_frame), drawn thin: a forward bend is then not seen."""
+    lm, vis, _, xy = found
+    R = pr.torso_frame(lm, vis, min_vis)
+    if R is None:
+        return
+    h, w = img.shape[:2]
+    c = (xy[pr.L_SHOULDER] + xy[pr.R_SHOULDER]) / 2
+    o = np.array([(1 - c[0]) * w, c[1] * h])                            # selfie view: x flipped
+    hips = vis[pr.L_HIP] >= min_vis and vis[pr.R_HIP] >= min_vis
+    for k, color in reversed(list(enumerate(((0, 0, 255), (0, 200, 0), (255, 80, 0))))):   # x on top
+        tip = o + length * np.array([-R[0, k], R[1, k]])
+        thick = 1 if k == 2 and not hips else 3
+        cv2.arrowedLine(img, tuple(int(v) for v in o), tuple(int(v) for v in tip), color, thick, tipLength=0.2)
+        cv2.putText(img, "xyz"[k], tuple(int(v) + 4 for v in tip), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+    if not hips:
+        cv2.putText(img, "hips hidden: z from camera up, bending forward not seen", (10, h - 12),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 80, 0), 2)
+
+
 def report(times, wall, seen):
     n = len(times["total"])
     if n < 2:
         print("no frames processed")
         return
     print(f"{n} frames in {wall:.1f} s: {n / wall:.1f} fps; person in {seen['person']} frames, "
-          f"{seen['hands'] / n:.1f} hands per frame")
+          f"{seen['hands'] / n:.1f} hands per frame; "
+          f"camera {seen['size']}, brightness {seen['light'] / n:.0f}/255")
+    if seen["light"] / n < 15:
+        print("  the camera frames are black: restart the terminal after allowing camera access, or pick another "
+              "camera with --source 1")
+    elif seen["person"] < n / 2:
+        print(f"  few frames with a person: is the whole upper body (shoulders, hips) in view? see {LAST}")
     for s in STAGES:
         ms = 1000 * np.array(times[s])
         print(f"  {s:9s} median {np.median(ms):6.1f} ms   p95 {np.percentile(ms, 95):6.1f} ms")
@@ -135,24 +236,35 @@ def main():
     src = int(args.source) if args.source.isdigit() else args.source
     cap = cv2.VideoCapture(src)
     if not cap.isOpened():
-        sys.exit(f"cannot open {args.source} (macOS: allow camera access for the terminal app in System Settings > "
-                 "Privacy & Security > Camera, then restart the terminal)")
+        sys.exit(f"cannot open {args.source} (macOS: allow camera access for the terminal app in System "
+                 "Settings > Privacy & Security > Camera, then restart the terminal)")
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 
-    robot = Robot(480, 480)
+    robot = Robot(*ROBOT_RENDER)
     mirror = not args.no_mirror
     body = yr.Retargeter(yr.load_limits(robot.model), mirror, args.min_vis)
     params = hr.load_params(robot.model)
     fingers = hr.HandRetargeter(yr.load_limits(robot.model, hr.JOINTS), params, mirror)
-    times, seen = {s: [] for s in STAGES}, {"person": 0, "hands": 0}
+    times, seen = {s: [] for s in STAGES}, {"person": 0, "hands": 0, "light": 0.0, "size": None}
+    stop = []
+    signal.signal(signal.SIGINT, lambda *_: stop.append(1))     # Ctrl-C ends the loop, then MediaPipe closes cleanly
+    view = None
     t0, last_ms = time.perf_counter(), -1
     title = "YuHou-01 imitation (q quits)"
+    full = True
+    if not args.headless:
+        cv2.namedWindow(title, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+        cv2.moveWindow(title, 0, 0)       # the main (built-in) display, so full screen lands there
+        cv2.setWindowProperty(title, cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
+    cw, ch = CANVAS
     try:
-        while not args.seconds or time.perf_counter() - t0 < args.seconds:
+        while not stop and (not args.seconds or time.perf_counter() - t0 < args.seconds):
             ok, frame = cap.read()
             if not ok:
                 break
+            seen["size"] = f"{frame.shape[1]}x{frame.shape[0]}"
+            seen["light"] += float(frame.mean())
             t_cap = time.perf_counter()
             t = t_cap - t0
             last_ms = max(int(t * 1000), last_ms + 1)          # VIDEO mode needs increasing timestamps
@@ -170,28 +282,44 @@ def main():
             t_ret = time.perf_counter()
             robot_img = robot.show(q)
             t_ren = time.perf_counter()
+            img = cv2.flip(frame, 1)
+            s = min(cw / 2 / img.shape[1], ch * 0.6 / img.shape[0])
+            img = cv2.resize(img, (int(img.shape[1] * s), int(img.shape[0] * s)))
+            if found:
+                draw(cv2, img, found[3][:25], (0, 200, 0))
+                if robot.axes:
+                    draw_torso(cv2, img, found, args.min_vis)
+            for pts in hand_xy:
+                draw(cv2, img, pts, (0, 180, 255))
+            fps = len(times["total"]) / max(t, 1e-6)
+            lat = 1000 * np.median(times["total"][-30:]) if times["total"] else 0.0
+            status = "person" if found else "NO PERSON"
+            cv2.putText(img, f"{status}  hands {len(hands)}  {fps:4.1f} fps  {lat:3.0f} ms  mirror {mirror}",
+                        (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 200, 0) if found else (0, 0, 255), 2)
+            left = np.vstack([fit(cv2, img, cw // 2, ch * 6 // 10), panel(cv2, robot, cw // 2, ch - ch * 6 // 10)])
+            view = np.hstack([left, fit(cv2, cv2.cvtColor(robot_img, cv2.COLOR_RGB2BGR), cw - cw // 2, ch)])
             if not args.headless:
-                img = cv2.flip(frame, 1)
-                img = cv2.resize(img, (img.shape[1] * 480 // img.shape[0], 480))
-                if found:
-                    draw(cv2, img, found[3][:25], (0, 200, 0))
-                for pts in hand_xy:
-                    draw(cv2, img, pts, (0, 180, 255))
-                fps = len(times["total"]) / max(t, 1e-6)
-                lat = 1000 * np.median(times["total"][-30:]) if times["total"] else 0.0
-                cv2.putText(img, f"{fps:4.1f} fps  {lat:3.0f} ms  hands {len(hands)}  mirror {mirror}", (10, 25),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 200, 0) if found else (0, 0, 255), 2)
-                cv2.imshow(title, np.hstack([img, cv2.cvtColor(robot_img, cv2.COLOR_RGB2BGR)]))
-                if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
+                cv2.imshow(title, view)
+                key = cv2.waitKey(1) & 0xFF
+                if key in (ord("q"), 27):
                     break
+                if key == ord("a"):
+                    robot.toggle_axes()
+                elif key == ord("j"):
+                    robot.toggle_joints()
+                elif key == ord("f"):
+                    full = not full
+                    cv2.setWindowProperty(title, cv2.WND_PROP_FULLSCREEN,
+                                          cv2.WINDOW_FULLSCREEN if full else cv2.WINDOW_NORMAL)
             t_end = time.perf_counter()
             for s, dt in zip(STAGES, (t_pose - t_cap, t_hand - t_pose, t_ret - t_hand, t_ren - t_ret,
                                       t_end - t_cap)):
                 times[s].append(dt)
-    except KeyboardInterrupt:
-        pass
     finally:
         wall = time.perf_counter() - t0
+        if view is not None:
+            cv2.imwrite(str(LAST), view)
+            print(f"last view saved to {LAST}")
         cap.release()
         pose.close()
         if hand:

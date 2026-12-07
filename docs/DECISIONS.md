@@ -36,6 +36,18 @@ Template:
 - **Files:** `software/ai/sim/mujoco/{yuhou01c_mjcf,yuhou01c2_mjcf,assembly_yuhou01c,thermal_yuhou01c,clearance_yuhou01,reach_yuhou01}.py`,
   `yuhou01c.xml`, `yuhou01c2.xml`, `docs/engineering/yuhou01_revc_phase{1,2}.md`, `.github/workflows/mechanical.yaml`
 
+## 2026-12-07 — YuHou webcam viewer: full screen, joint-angle panel, body frames
+- **Chose:** One 1600x1000 canvas (camera over a 27-joint angle panel, robot at 800x1000 beside it) shown full
+  screen on the built-in display; body frames (x red, y green, z blue) on torso, head, upper arm, forearm, hand,
+  with the shell see-through while they show; keys a / j / f toggle frames, joint arrows, full screen.
+- **Why:** The retarget output was invisible as numbers; a bar per joint across its MJCF range shows at a glance
+  which joint is clamped (red, within 5 % of a limit), i.e. where the robot cannot follow.
+- **Dropped:** `mjFRAME_BODY` for all 58 bodies (unreadable clutter); rendering 480x600 and scaling up (only ~2 ms
+  faster, visibly blurrier).
+- **Camera torso frame:** pr.torso_frame (the retarget's own) drawn orthographically at the shoulder centre;
+  dropped a perspective projection (no camera intrinsics, and the orthographic error at one point is small).
+- **Files:** `software/ai/sim/mujoco/yuhou_webcam.py`
+
 ## 2026-12-07 — Human-in-the-loop rules for AI agents
 - **Chose:** Agents plan first, work on one small branch per task, never commit or push; the owner stages with
   `git add -p` and writes the core (kinematics, control loops, TF) themselves.
