@@ -29,10 +29,11 @@ Two layers: **control** (the agent cannot do damage) and **understanding** (the 
    ```bash
    colcon build                      # ROS 2 packages touched
    python3 -m pytest software/ros2/src/humanoid_control/test/
-   python3 -m flake8 . --max-line-length=120 --exclude=build,install,log,__pycache__,.git,.mac --extend-ignore=W503
+   python3 -m flake8 . --max-line-length=120 --exclude=build,install,log,__pycache__,.git,.mac,.venv --extend-ignore=W503
    python3 docs/engineering/gen_docs.py --check
+   python3 scripts/check_readme.py
    ```
-   and, for anything that moves the robot, it runs in the MuJoCo twin (`software/ai/sim/mujoco/bazan.xml`).
+   and, for anything that moves the robot, it runs in the MuJoCo twin (`software/ai/sim/mujoco/yuhou00.xml`).
    Report the actual output; never claim a check passed without running it.
 
 ### 1.2 Understanding
@@ -41,9 +42,15 @@ Two layers: **control** (the agent cannot do damage) and **understanding** (the 
    answers with the reason and at least one rejected option.
 3. **Record every design decision** in `docs/DECISIONS.md`: 3–5 lines — what was chosen, why, which alternatives
    were dropped. Add the entry in the same change as the code.
-4. **Teach-back.** At the end of each task, the owner explains the change; the agent asks 3 probing questions
+4. **The README follows every change.** Before the review package, reread `README.md` against the change: anything a
+   reader runs or looks for that was added, renamed or removed (scripts, launch files, robot models, docs, commands)
+   is updated there or in the sub-README of its folder, in the same change. The top README stays short (under 100
+   lines: what it is, quick start, repository map); detail goes to the sub-READMEs (`hardware/`, `software/`,
+   `software/ai/`, `docs/architecture.md`, ...). `python3 scripts/check_readme.py` fails on a dead link or a long
+   README.
+5. **Teach-back.** At the end of each task, the owner explains the change; the agent asks 3 probing questions
    and points out any gap in the answers.
-5. **The core is written by the owner; agents only review it.**
+6. **The core is written by the owner; agents only review it.**
    - *Core (owner writes, agent reviews and suggests, does not write the code):* kinematics (FK/IK, retargeting
      math), control loops (`software/core/`, firmware control tasks, `humanoid_control` controllers), TF / frame
      handling.

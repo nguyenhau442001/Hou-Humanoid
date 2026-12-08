@@ -65,3 +65,18 @@ jobs:
 
       - name: Check the generated tables in docs/engineering and README
         run: python docs/engineering/gen_docs.py --check
+
+      - name: README links resolve and the top README stays short
+        run: python scripts/check_readme.py
+
+  uv-lock:
+    name: uv.lock matches pyproject.toml
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Lockfile is current
+        run: uv lock --check

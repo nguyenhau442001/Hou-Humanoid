@@ -15,6 +15,19 @@ Template:
 
 ---
 
+## 2026-12-08 — One project name: Bazan and Mico become YuHou-00; a short README that follows every change
+- **Chose:** The 570 mm 20-DoF robot (Bazan BZN-01, earlier Mico) is now YuHou-00: files `bazan_*`/`mico_*` →
+  `yuhou00_*`, classes `Bazan*` → `YuHou00*`, drawing numbers `BZN-*` → `YH0-*` (drawings, URDF, MJCF regenerated).
+  The stale `mico_*` copies left by the Mico → Bazan migration are deleted; callers now import the maintained
+  modules. The README is cut to ~60 lines; architecture, RL and roadmap move to sub-docs; `AGENTS.md` §1.2.4 makes
+  every change reread the README, and `scripts/check_readme.py` (CI) fails on dead links or a README over 100 lines.
+- **Why:** Three names for one robot confused readers; the 658-line README was stale (407 mm, retired policies).
+- **Dropped:** plain `yuhou` (collides with YuHou-01 in names like `yuhou.xml` vs `yuhou01.xml`); keeping Bazan as
+  history (the owner chose one name); a README length rule without a check (drifts).
+- **Files:** every former `bazan_*`/`mico_*` path, `README.md`, `docs/{architecture,roadmap}.md`,
+  `software/ai/README.md`, `hardware/README.md`, `software/README.md`, `scripts/check_readme.py`, `AGENTS.md`,
+  `CLAUDE.md`, `.github/workflows/lint.yaml`, `Makefile`
+
 ## 2026-12-08 — Agents commit after the owner reviews; the owner pushes
 - **Chose:** The agent commits once the owner approves a review package: what changes, the solution and an
   alternative dropped, the full diff with check results, and the proposed message. Approval covers that diff only.
@@ -113,3 +126,68 @@ Template:
 - **Why:** Every line in the repo is one the owner can explain, and every commit is the owner's own.
 - **Dropped:** Agents auto-committing to `main` (the earlier rule) — fast, but it produced diffs no one reviewed.
 - **Files:** `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`
+
+## 2026-12-07 — YuHou-01 self-collision guard between the retarget and the robot
+- **Chose:** `collision_guard_yuhou01.Guard`: each target pose is checked for new shell contact (> 2 mm, as in
+  `clearance_yuhou01.py`); if it collides, each limb group (left arm, right arm, legs, waist/neck) moves from the last
+  clear pose toward its target by bisection, so a blocked arm stops at the contact and the rest still follows.
+  Written by Claude under the full-body retarget delegation; the webcam runs it by default (`--no-guard` turns it off).
+- **Why:** Joint limits cannot keep the shells apart: over 753 arm boundary poses (shoulder roll down to its limit,
+  yaw ±90°, elbow 0 to −145°) 360 (Rev.C) / 364 (Rev.C2) collide, e.g. an arm let down below the 12° rest presses
+  6-8 mm into the pelvis, a folded forearm at yaw −90° enters the torso. Guarded: 0 collide, 0 clear poses changed;
+  also over 2000 whole-body random poses (every joint uniform in its limits: 1692 / 2356 collide unguarded, 0 guarded).
+- **Dropped:** Narrowing the joint limits (would forbid hugs and arms-in-front poses that are clear; the collision
+  depends on several joints together); null-space IK avoidance (needs distance gradients, more code, later if the
+  guard's stop-at-contact feels sticky). Cost: 0.36 ms per clear pose, up to ~20 ms when bisecting (webcam 32 fps).
+- **Files:** `software/ai/sim/mujoco/{collision_guard_yuhou01,yuhou_webcam}.py`,
+  `software/ros2/src/humanoid_control/test/test_yuhou01_self_collision.py`, `.github/workflows/mechanical.yaml`
+
+## 2026-12-08 — Reproducible environment: uv lockfile + Docker image
+- **Chose:** `pyproject.toml` + `uv.lock` (Python 3.12, 120 packages, groups dev/cad/rl/vision/hw) and a `Makefile`
+  (`make setup`, `make test`, `make demo`); a `Dockerfile` on `ros:jazzy-ros-base` that runs `uv sync --locked`,
+  `colcon build`, then `colcon test` + `make test`. CI checks `uv lock --check`.
+- **Why:** A clone reproduces the exact environment in one command (verified: fresh `.venv` 98 passed; container
+  colcon 6/6 + 98 passed). Before, `setup_*.sh` installed unpinned latest versions.
+- **Dropped:** conda env file (no lockfile across platforms, slower); pip `requirements.txt` with hashes (one file
+  per platform). Linux takes torch from the CPU index (CUDA wheel made the image 28 GB, now 12 GB); MediaPipe is
+  skipped on Linux ARM (no wheel; webcam is Mac-only).
+- **Files:** `pyproject.toml`, `uv.lock`, `Makefile`, `Dockerfile`, `.dockerignore`, `.gitignore`,
+  `.github/workflows/lint.yaml`
+
+## 2026-12-08 — Non-ideal servos, latency, sensor noise and per-link randomization in the YuHou-00 RL env
+- **Chose:** `sim_realism.py`, on by default when `domain_rand` is: torque-speed window (stall at rest to zero at
+  the URDF no-load speed), Coulomb 6 % of stall + viscous friction, 1° backlash/deadband play on the target, 10-30 ms
+  command latency (queue on sim time), gyro noise + bias + random walk, gravity noise, pot noise + 12-bit + offset with
+  velocity from pot differences; per episode mass/inertia ±20 % per link, CoM ±3 mm, kp ±20 %, friction and damping
+  ×0.5-1.5, backlash ×0.5-1.5. Existing DR (floor friction, payload, torque sag, pushes, slopes) unchanged.
+- **Why:** A policy trained on ideal joints and clean sensors overfits the twin; these are the gaps a hobby servo
+  and the MPU6050 open on the robot. All MEASURE values get replaced by the P0 bench system identification.
+- **Dropped:** a learned actuator net (needs bench data first); backlash as a two-body gear contact (stiff, slow).
+  Cost: 1640 → 1050 policy steps/s. Written by Claude as simulation (not a controller); owner reviews.
+- **Files:** `software/ros2/src/humanoid_control/scripts/{sim_realism,yuhou00_rl_env}.py`,
+  `software/ros2/src/humanoid_control/test/test_sim_realism.py`
+
+## 2026-12-08 — Sim-to-sim: the YuHou-00 gait in MuJoCo and Drake
+- **Chose:** `software/ai/sim/sim2sim_yuhou00.py` drives the same CAD URDF with the same controller (yuhou00_gait through
+  the bridge's servo law: kp, kv, stall clip, armature) in MuJoCo and in Drake (MultibodyPlant, SAP, hydroelastic:
+  compliant 5 MPa soles on a rigid floor). Result: both walk; 5 mm / 365 mm apart, heading 2.6°, leg RMSE 0.1°,
+  base RMSE 3.4 mm. Drake with friction 0.4-0.6 and mass ×0.85-1.25 still walks (≤ 6 mm from MuJoCo).
+- **Why:** An engine-independent result is evidence the twin is not tuned to one solver's quirks; the same harness
+  takes a trained policy (ONNX) in place of the gait: `--policy`, same 47-dim observation and ActionMap as
+  yuhou00_rl_env (checked: a policy falls at 2.7 s through the harness and at ~150 steps = 3 s in its own env).
+- **Dropped:** PyBullet (its sdist no longer builds against the current macOS SDK); Isaac Lab / Gazebo (no NVIDIA GPU
+  on the Mac; Gazebo needs the ROS stack). Drake point contact: one box corner per foot (left 4.6 N / right 24.7 N
+  standing), the robot spun and fell at 8.5 s; a compliant floor half space is refused and silently falls back to
+  point contact, so the floor is rigid hydroelastic.
+- **Files:** `software/ai/sim/sim2sim_yuhou00.py`, `pyproject.toml` (group sim2sim), `uv.lock`, `Makefile`,
+  `.github/workflows/mechanical.yaml`
+
+## 2026-12-08 — Quantitative benchmark of the YuHou-00 baseline controller
+- **Chose:** `software/ai/sim/benchmark_yuhou00.py` → `docs/engineering/benchmark/yuhou00_baseline.{json,png}`: joint
+  tracking RMSE over the walk (legs ≤ 0.57°, hip roll and knee worst), cost of transport 1.27 (positive servo work /
+  m g d over 365 mm), largest 50 ms push survived standing per direction (0.36 N s fore/aft, 0.52-0.55 N s sideways
+  and diagonal). Baseline = yuhou00_gait through the position servos; a trained policy gets the same metrics.
+- **Why:** "Walks better" needs numbers; these are the ones a policy has to beat. Control jitter stays a board
+  number (`m0-accept`), so the benchmark says "pending" instead of reporting host timing.
+- **Dropped:** the old `rl_benchmark.md` composite scores (twin retired, weights arbitrary); host loop jitter.
+- **Files:** `software/ai/sim/benchmark_yuhou00.py`, `docs/engineering/benchmark/`, `Makefile`

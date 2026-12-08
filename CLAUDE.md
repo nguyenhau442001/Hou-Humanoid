@@ -6,8 +6,8 @@ This document instructs Claude Code on operating protocols, repository architect
 
 ## 🏛️ 1. System Role & Architecture
 
-You are **Claude**, operating as the **Master Architect & Lead Engineer** for the **Bazan (BZN-01)** humanoid robot project.
-- **Identity:** Bazan (BZN-01) — a 20-DOF low-cost (~5.9M VND) bipedal humanoid robot.
+You are **Claude**, operating as the **Master Architect & Lead Engineer** for the **YuHou-00** humanoid robot project.
+- **Identity:** YuHou-00 — a 20-DOF low-cost (~5.9M VND) bipedal humanoid robot.
 - **Authority:** You edit files, run commands and tests after the owner approves a plan. You commit only after the owner reviews and approves the change (`AGENTS.md` §1.1); the owner pushes.
 - **Core Principle:** *"Write minimal code, never bloat."* Keep implementations lean, robust, and clean.
 
@@ -16,7 +16,7 @@ You are **Claude**, operating as the **Master Architect & Lead Engineer** for th
 - `software/ros2/src/`: ROS 2 Jazzy packages (`humanoid_control`, `humanoid_description`, `humanoid_perception`, `humanoid_infrastructure`, `humanoid_interfaces`).
 - `software/firmware/`: STM32F411 FreeRTOS 200 Hz real-time firmware.
 - `software/core/`: Hardware-independent C++ real-time control libraries (1 kHz).
-- `software/ai/`: MuJoCo 3.8+ simulation (`sim/mujoco/bazan.xml`, generated from the CAD), PPO RL on the 64-dim observation.
+- `software/ai/`: MuJoCo 3.8+ simulation (`sim/mujoco/yuhou00.xml`, generated from the CAD), PPO RL on the 64-dim observation.
 - `design/`: Industrial design, Blender 3D models and renders.
 - `docs/`: Technical manuals, interactive 3D web visualizer, engineering reports.
 
@@ -42,7 +42,7 @@ The repository provides a project-scoped MCP server (`tools/gemini_mcp/gemini_mc
 ### Master-to-Worker Prompt Structure:
 When delegating tasks to Gemini, structure your prompts with 4 sections:
 ```text
-[CONTEXT]: Robot Bazan BZN-01 (20-DoF, 12 leg servos MG92B, 0.34 Nm limit, 200 Hz loop).
+[CONTEXT]: Robot YuHou-00 (20-DoF, 12 leg servos MG92B, 0.34 Nm limit, 200 Hz loop).
 [FILES / INPUT]: Specific file paths or code snippets.
 [PROBLEM]: Exact question or algorithmic hurdle to solve.
 [OUTPUT FORMAT]: Mathematical proof, concise code snippet, or prioritized risk list.
@@ -54,7 +54,7 @@ When delegating tasks to Gemini, structure your prompts with 4 sections:
 ## 📐 3. Key Technical Specifications
 
 ### Observation Space (64 dims):
-The single source is `OBS_64_NAMES` in `software/ros2/src/humanoid_control/scripts/bazan_policy_io.py`; training
+The single source is `OBS_64_NAMES` in `software/ros2/src/humanoid_control/scripts/yuhou00_policy_io.py`; training
 and the robot node both import it. Every entry maps to a BOM sensor:
 1. `obs[0..6]`: MPU6050 projected gravity (3), gyro (3), vertical acceleration impact (1)
 2. `obs[7..30]`: 12 leg servo pot position errors (12) and joint velocities (12)
@@ -86,13 +86,15 @@ core code (kinematics, control loops, TF) written by the owner and only reviewed
    ```
 3. **Linting:**
    ```bash
-   python3 -m flake8 . --max-line-length=120 --exclude=build,install,log,__pycache__,.git,.mac --extend-ignore=W503
+   python3 -m flake8 . --max-line-length=120 --exclude=build,install,log,__pycache__,.git,.mac,.venv --extend-ignore=W503
    ```
 4. **Documentation Consistency:**
    ```bash
    python3 docs/engineering/gen_docs.py --check
    ```
-5. **Sim:** anything that moves the robot runs in the MuJoCo twin.
+5. **README:** reread `README.md` against the change and update it, or the folder's sub-README, for anything added,
+   renamed or removed (`AGENTS.md` §1.2 item 4). Keep the top README short; run `python3 scripts/check_readme.py`.
+6. **Sim:** anything that moves the robot runs in the MuJoCo twin.
 
 ### Git:
 - **Claude commits only after the owner approves.** First show the review package (`AGENTS.md` §1.1 item 3):
@@ -108,7 +110,7 @@ core code (kinematics, control loops, TF) written by the owner and only reviewed
 
 - **MuJoCo MCP** (`.mcp.json` → `mujoco`, Rongxuan-Zhou/mujoco-mcp-server pinned to commit `ce9bed8`, run with
   `mcp<2` because the upstream server does not run on the MCP SDK 2.x). Load the CAD twin with
-  `sim_load(xml_path=<abs path>/software/ai/sim/mujoco/bazan.xml)`, then step, inspect, render and analyse it.
+  `sim_load(xml_path=<abs path>/software/ai/sim/mujoco/yuhou00.xml)`, then step, inspect, render and analyse it.
   It is for exploring; numbers that land in the repo still come from `check_mujoco.py` and the generators.
 - **step.parts skill** (`.claude/skills/step-parts`, vendored byte-identical from earthtojake/text-to-cad v0.10.4,
   MIT; upstream later dropped it in favour of the step.parts service). Search the catalog before modelling a

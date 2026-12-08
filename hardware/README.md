@@ -1,12 +1,11 @@
-# Synapse Humanoid — Hardware Domain
+# YuHou Humanoid: hardware
 
-This directory contains the physical embodiment, mechanical CAD, electrical schematics, and manufacturing files for the Synapse Humanoid platform.
+The physical YuHou-00 (570 mm, 20 DoF). The CAD is Python: every printed part, hole and screw is generated, and the
+URDF, MuJoCo model, drawings and BOM are derived from it.
 
-## Directory Structure
-
-- **`mechanical/`**: Parametric Python/CadQuery models, joint geometry, link generation, and printable STL/STEP files.
-  - `check.py`: Automatic geometric validation for clearances and tool access.
-  - `gen_docs.py`: Print file generator and assembly manual synchronization.
-  - `gen_manual.py`: Whole-robot assembly manual and visual guide generation.
-- **`electrical/`**: Schematics, pinouts, power distribution, and BOM.
-- **`assembly/`**: Physical fabrication instructions, screw torque specifications, and wiring routing.
+- **[`mechanical/`](mechanical/README.md)**: parametric CAD, printable STL/STEP, drawings and the generated URDF.
+  - `check.py`: clearances and tool access over the gait.
+  - `gen_urdf.py`: writes `yuhou00_cad.urdf` (masses, inertias, joint limits) from the CAD.
+  - `gen_docs.py`, `gen_manual.py`: print files and the assembly manual.
+  - `drawings.py`, `drawings_parts.py`: part and assembly drawings (`YH0-*`) in `docs/mechanical/drawings/`.
+- **[`electrical/`](electrical/README.md)**: mainboard, power tray, wiring and pinouts.
