@@ -1,7 +1,7 @@
-"""Draw the BZN-MB rev A diagram set as SVG: sheet 1 board block diagram, sheet 2 power tree.
+"""Draw the YH0-MB rev A diagram set as SVG: sheet 1 board block diagram, sheet 2 power tree.
 
 Every block, connector and wire is placed by hand on a 10 px grid, wires are orthogonal, crossings carry no dot
-(a dot marks a junction). Run: python3 gen_diagrams.py  (writes BZN-MB-BD-001_s1.svg and _s2.svg here).
+(a dot marks a junction). Run: python3 gen_diagrams.py  (writes YH0-MB-BD-001_s1.svg and _s2.svg here).
 """
 from datetime import date
 from pathlib import Path
@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
 W, H = 1700, 1100
-DOC, REV, STATUS = "BZN-MB-BD-001", "A0", "DRAFT, FOR REVIEW"
+DOC, REV, STATUS = "YH0-MB-BD-001", "A0", "DRAFT, FOR REVIEW"
 INK, PWR, SIG, ANA, BUS, OFF = "#1d2333", "#c4622f", "#2f3d63", "#2c7a5a", "#6a3d9a", "#8d8778"
 FILL = {"pwr": "#fde8dc", "logic": "#e6eaf4", "ana": "#e1f1ea", "off": "#ffffff", "prot": "#fbd3d3", "mcu": "#d6def0"}
 STROKE = {"pwr": PWR, "logic": SIG, "ana": ANA, "off": OFF, "prot": "#b03030", "mcu": SIG}
@@ -64,7 +64,7 @@ class Sheet:
 
     def title_block(self):
         x, y, w = W - 560, H - 150, 550
-        rows = [("Project", "BZN-01 Bazan humanoid: mainboard BZN-MB rev A"), ("Title", self.title),
+        rows = [("Project", "YH-00 YuHou-00 humanoid: mainboard YH0-MB rev A"), ("Title", self.title),
                 ("Doc no.", f"{DOC}   Rev {REV}   Sheet {self.no} / {self.n}"),
                 ("Date / drawn", f"{date.today().isoformat()}   H. Nguyen Ngoc"),
                 ("Status", STATUS), ("Source", "hardware/electrical/mainboard/gen_diagrams.py")]
@@ -111,14 +111,14 @@ class Sheet:
 
 def sheet1():
     s = Sheet("Board block diagram", 1, 2)
-    s.text(30, 45, "BZN-MB rev A: board block diagram", 22, weight="bold")
+    s.text(30, 45, "YH0-MB rev A: board block diagram", 22, weight="bold")
     s.text(30, 68, "Servo power flows along the top band, logic and sensing along the bottom band. Pins, addresses "
                    "and channels match software/firmware/stm32f411 (main.h, joint_table.h).", 12, color="#555")
     # board boundary
     bx0, by0, bx1, by1 = 250, 90, 1390, 900
     s.el.append(f'<rect x="{bx0}" y="{by0}" width="{bx1 - bx0}" height="{by1 - by0}" fill="none" stroke="{INK}" '
                 f'stroke-width="2.5" stroke-dasharray="14 6"/>')
-    s.text(bx0 + 10, by0 + 20, "BZN-MB rev A  (80 × 60 mm, 4 layers)", 13, weight="bold")
+    s.text(bx0 + 10, by0 + 20, "YH0-MB rev A  (80 × 60 mm, 4 layers)", 13, weight="bold")
 
     # ---------------- off-board, left
     s.block(30, 110, 180, 50, "BT1", "2S LiPo 1100 mAh 30C\n6.0–8.4 V", "off")
@@ -266,7 +266,7 @@ def sheet1():
 
 def sheet2():
     s = Sheet("Power tree", 2, 2)
-    s.text(30, 45, "BZN-MB rev A: power tree", 22, weight="bold")
+    s.text(30, 45, "YH0-MB rev A: power tree", 22, weight="bold")
     s.text(30, 68, "Current figures: worst case per the requirements. Fuse and part ratings marked TBD are sized "
                    "in step 5 against these numbers.", 12, color="#555")
 

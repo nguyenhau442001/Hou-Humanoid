@@ -8,7 +8,7 @@ Proportions (concept targets of the Rev.B brief, rescaled from 1.60 m to 1.74 m)
 Mass: a new budget, not Rev.A's 47.5 kg: fuller thighs and shanks, a deeper chest with a larger battery bay.
 Knee: one RS04 through a 2:1 linkage (rod on the back of the thigh), 80 / 240 Nm at half the speed. Rev.A's knee
 needed 1.09 x the RS04 rating to hold a 60 deg squat.
-Shell: athletic, not muscular: structured panels over a navy frame and visible actuator housings; the Mico face
+Shell: athletic, not muscular: structured panels over a navy frame and visible actuator housings; the YuHou face
 (navy visor, oval LED eyes, smile, orange ear pods) is kept at 88 % scale. Visual geoms only, as in Rev.A.
 
     python3 sim/mujoco/yuhou01b_mjcf.py           # writes yuhou01b.xml

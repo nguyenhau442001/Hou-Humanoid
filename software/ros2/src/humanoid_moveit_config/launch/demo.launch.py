@@ -1,4 +1,4 @@
-"""Complete interactive MoveIt 2 demo for Bazan Humanoid manipulation in RViz2."""
+"""Complete interactive MoveIt 2 demo for YuHou-00 Humanoid manipulation in RViz2."""
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition
@@ -21,7 +21,7 @@ def generate_launch_description():
     # Robot Description
     robot_description_content = Command([
         PathJoinSubstitution([FindExecutable(name="xacro")]), " ",
-        PathJoinSubstitution([desc_share, "urdf", "bazan_cad.urdf"]),
+        PathJoinSubstitution([desc_share, "urdf", "yuhou00_cad.urdf"]),
     ])
     robot_description = {"robot_description": ParameterValue(robot_description_content, value_type=str)}
 
@@ -49,7 +49,7 @@ def generate_launch_description():
     )
 
     # SRDF for RViz MotionPlanning plugin
-    srdf_path = PathJoinSubstitution([moveit_share, "config", "bazan.srdf"])
+    srdf_path = PathJoinSubstitution([moveit_share, "config", "yuhou00.srdf"])
     robot_description_semantic = {"robot_description_semantic": ParameterValue(
         Command(["cat ", srdf_path]), value_type=str
     )}

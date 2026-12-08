@@ -1,0 +1,118 @@
+"""Non-ideal servos, latency and sensors for the YuHou-00 MuJoCo twin, and per-episode domain randomization of the
+physics. yuhou00_mujoco gives each joint an ideal position servo (kp, kv, a flat stall-torque clip); this adds what a
+hobby servo and the MPU6050 / servo pots do on the robot. Numbers marked MEASURE are catalogue values or
+assumptions until the P0 bench system identification replaces them.
+
+Servos, every 1 ms physics step:
+  * torque-speed curve: the torque that drives the motion falls linearly from stall at rest to zero at the no-load
+    speed (URDF effort and velocity = catalogue stall and 60 deg time); braking torque stays at stall
+  * gearbox friction: Coulomb (frictionloss) and viscous (damping)
+  * backlash and deadband: a play operator on the target, the output does not answer a reversal smaller than the play
+Latency: a command reaches the servos LATENCY after the policy sent it (queue on sim time, 10-30 ms).
+Sensors: gyro white noise + bias (random start, random walk), gravity-vector noise, pot noise, 12-bit quantisation
+and calibration offset; joint velocity is the difference of the measured pot angles, as on the robot.
+Randomization per episode: link mass and inertia, CoM offset, servo gain, friction, damping, backlash, latency.
+"""
+import re
+from collections import deque
+
+import numpy as np
+
+FRICTION = 0.06              # Coulomb friction, share of stall torque                                  MEASURE
+BACKLASH = np.radians(1.0)   # play of a hobby gear train + deadband, rad                                MEASURE
+LATENCY = (0.010, 0.030)     # policy -> servo, s (UART frame + 50 Hz servo PWM)                         MEASURE
+GYRO_NOISE = 0.01            # rad/s per sample, MPU6050 with walking vibration                          MEASURE
+GYRO_BIAS = 0.01             # rad/s, residual bias after the start-up calibration                       MEASURE
+GYRO_WALK = 0.002            # rad/s per sqrt(s), bias random walk                                       MEASURE
+GRAVITY_NOISE = 0.02         # unit gravity vector, per component                                        MEASURE
+POT_NOISE = np.radians(0.3)  # rad                                                                       MEASURE
+POT_LSB = np.radians(270.0) / 4096   # 12-bit ADC over the pot's 270 deg track
+POT_OFFSET = np.radians(1.0)  # calibration error per joint, rad                                         MEASURE
+
+# randomization ranges (uniform): scale factors, except CoM offset (m) and latency (s)
+RAND = {"mass": (0.8, 1.2), "com": 0.003, "kp": (0.8, 1.2), "friction": (0.5, 1.5), "damping": (0.5, 1.5),
+        "backlash": (0.5, 1.5)}
+
+
+def urdf_velocity(urdf_path, joints):
+    """No-load speed (rad/s) per joint from the URDF limit velocity."""
+    text = open(urdf_path).read()
+    v = {m[0]: float(m[1]) for m in re.findall(r'<joint name="([^"]+)"[^>]*>.*?velocity="([^"]+)"', text, re.S)}
+    return np.array([v[j] for j in joints])
+
+
+def force_limits(stall, w0, v):
+    """Torque window (lo, hi) of a servo turning at v: the motoring side shrinks with speed, braking stays."""
+    return -stall * np.clip(1 + v / w0, 0, 1), stall * np.clip(1 - v / w0, 0, 1)
+
+
+def play(prev, cmd, width):
+    """Backlash play operator: the output target moves only when the command pushes it past half the play."""
+    return np.clip(prev, cmd - width / 2, cmd + width / 2)
+
+
+class Realism:
+    """Servo, latency and sensor models of one environment. joints: names in actuator order (act_ids)."""
+
+    def __init__(self, model, joints, act_ids, w0, rng=np.random):
+        self.act, self.rng, self.w0 = np.asarray(act_ids), rng, np.asarray(w0, dtype=float)
+        self.dof = np.array([model.jnt_dofadr[model.joint(j).id] for j in joints])
+        self.stall = model.actuator_forcerange[self.act, 1].copy()
+        model.dof_frictionloss[self.dof] = FRICTION * self.stall
+        fields = ("body_mass", "body_inertia", "body_ipos", "dof_frictionloss", "dof_damping")
+        self.nominal = {k: getattr(model, k).copy() for k in fields}
+        self.kp = model.actuator_gainprm[self.act, 0].copy()
+        self.backlash, self.latency = BACKLASH, float(np.mean(LATENCY))
+
+    def randomize(self, model, on=True):
+        """New physics for an episode (on=False: the nominal model). Call before the environment's own changes."""
+        r, n = self.rng, len(self.dof)
+        for k, v in self.nominal.items():
+            getattr(model, k)[:] = v
+        kp = self.kp.copy()
+        self.backlash, self.latency = BACKLASH, float(np.mean(LATENCY))
+        if on:
+            s = r.uniform(*RAND["mass"], model.nbody)
+            model.body_mass[:] *= s
+            model.body_inertia[:] *= s[:, None]
+            model.body_ipos[:] += r.uniform(-RAND["com"], RAND["com"], (model.nbody, 3))
+            kp *= r.uniform(*RAND["kp"], n)
+            model.dof_frictionloss[self.dof] *= r.uniform(*RAND["friction"], n)
+            model.dof_damping[self.dof] *= r.uniform(*RAND["damping"], n)
+            self.backlash = BACKLASH * r.uniform(*RAND["backlash"])
+            self.latency = r.uniform(*LATENCY)
+        model.actuator_gainprm[self.act, 0] = kp
+        model.actuator_biasprm[self.act, 1] = -kp
+
+    def reset(self, model, q_target, n_pots):
+        """Episode start, after the environment set its torque limits (sag) and the standing pose."""
+        self.stall = model.actuator_forcerange[self.act, 1].copy()
+        self.target = np.asarray(q_target, dtype=float).copy()
+        self.queue = deque()
+        self.bias = self.rng.uniform(-GYRO_BIAS, GYRO_BIAS, 3)
+        self.offset = self.rng.uniform(-POT_OFFSET, POT_OFFSET, n_pots)
+        self.q_prev = None
+
+    def command(self, t, ctrl):
+        """The policy sends joint targets at sim time t; they arrive after the latency."""
+        self.queue.append((t + self.latency, np.asarray(ctrl, dtype=float).copy()))
+
+    def substep(self, model, data):
+        """Before each mj_step: deliver due commands through the play, set the speed-dependent torque window."""
+        while self.queue and self.queue[0][0] <= data.time + 1e-9:
+            cmd = self.queue.popleft()[1]
+            self.target = play(self.target, cmd, self.backlash)
+        data.ctrl[self.act] = self.target
+        lo, hi = force_limits(self.stall, self.w0, data.qvel[self.dof])
+        model.actuator_forcerange[self.act, 0], model.actuator_forcerange[self.act, 1] = lo, hi
+
+    def sense(self, gravity, gyro, q, dt):
+        """Measured gravity vector, gyro and pot angles and velocities from the true ones."""
+        r = self.rng
+        self.bias += r.normal(0, GYRO_WALK * np.sqrt(dt), 3)
+        g = gravity + r.normal(0, GRAVITY_NOISE, 3)
+        w = gyro + self.bias + r.normal(0, GYRO_NOISE, 3)
+        qm = np.round((q + self.offset + r.normal(0, POT_NOISE, len(q))) / POT_LSB) * POT_LSB
+        dq = np.zeros_like(qm) if self.q_prev is None else (qm - self.q_prev) / dt
+        self.q_prev = qm
+        return g / np.linalg.norm(g), w, qm, dq

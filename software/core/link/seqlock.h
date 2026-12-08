@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <string.h>
 
-namespace mico {
+namespace yuhou00 {
 
 template <typename T>
 class Seqlock {
@@ -46,4 +46,4 @@ class Seqlock {
   std::atomic<uint32_t> seq_{0};
 };
 
-}  // namespace mico
+}  // namespace yuhou00

@@ -35,30 +35,22 @@ install(TARGETS joint_trajectory_bridge_node
 )
 
 install(PROGRAMS
-  scripts/bazan_gait.py
-  scripts/bazan_playback.py
-  scripts/bazan_mujoco_bridge.py
-  scripts/bazan_rl_node.py
-  scripts/train_bazan_ppo.py
-  scripts/benchmark_bazan_sim.py
+  scripts/yuhou00_gait.py
+  scripts/yuhou00_playback.py
+  scripts/yuhou00_mujoco_bridge.py
+  scripts/yuhou00_rl_node.py
+  scripts/train_yuhou00_ppo.py
+  scripts/benchmark_yuhou00_sim.py
   scripts/model_registry.py
-  scripts/eval_bazan_benchmark.py
-  scripts/bazan_visualizer.py
-  scripts/auto_train_bazan_evolution.py
-  scripts/mico_gait.py
-  scripts/mico_playback.py
-  scripts/mico_mujoco_bridge.py
-  scripts/mico_rl_node.py
-  scripts/train_mico_ppo.py
-  scripts/mico_visualizer.py
+  scripts/eval_yuhou00_benchmark.py
+  scripts/yuhou00_visualizer.py
+  scripts/auto_train_yuhou00_evolution.py
   DESTINATION lib/${PROJECT_NAME}
 )
-# imported by bazan_mujoco_bridge.py and bazan_rl_node.py from the same folder
+# imported by yuhou00_mujoco_bridge.py and yuhou00_rl_node.py from the same folder
 install(FILES
-  scripts/bazan_mujoco.py
-  scripts/bazan_rl_env.py
-  scripts/mico_mujoco.py
-  scripts/mico_rl_env.py
+  scripts/yuhou00_mujoco.py
+  scripts/yuhou00_rl_env.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -72,9 +64,9 @@ install(DIRECTORY config launch models
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
-  ament_add_pytest_test(test_bazan_playback test/test_bazan_playback.py TIMEOUT 120)
-  ament_add_pytest_test(test_bazan_mujoco test/test_bazan_mujoco.py TIMEOUT 300)
-  ament_add_pytest_test(test_bazan_rl test/test_bazan_rl.py TIMEOUT 120)
+  ament_add_pytest_test(test_yuhou00_playback test/test_yuhou00_playback.py TIMEOUT 120)
+  ament_add_pytest_test(test_yuhou00_mujoco test/test_yuhou00_mujoco.py TIMEOUT 300)
+  ament_add_pytest_test(test_yuhou00_rl test/test_yuhou00_rl.py TIMEOUT 120)
 endif()
 
 ament_export_include_directories(include)

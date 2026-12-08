@@ -1,6 +1,6 @@
 #include "control_cycle.h"
 
-namespace mico {
+namespace yuhou00 {
 
 void ControlCycle::run(Inputs& in, const uint8_t* rx, size_t n, Outputs& out) {
   in.supervisor_healthy = sup_.healthy();
@@ -23,4 +23,4 @@ void ControlCycle::run(Inputs& in, const uint8_t* rx, size_t n, Outputs& out) {
   sup_.set_oe_request(out.oe_legs, out.oe_arms);
 }
 
-}  // namespace mico
+}  // namespace yuhou00

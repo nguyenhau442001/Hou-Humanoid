@@ -15,7 +15,7 @@
 #pragma once
 #include <stdint.h>
 
-namespace mico {
+namespace yuhou00 {
 
 struct BatteryConfig {
   float capacity_mah = 1000.0f;   // rated capacity of the pack in the CAD cradle (2S LiPo ~1000 mAh)
@@ -59,4 +59,4 @@ class BatteryEstimator {
   bool provisional_ = false;      // first SoC taken under load: not yet confirmed at rest
 };
 
-}  // namespace mico
+}  // namespace yuhou00

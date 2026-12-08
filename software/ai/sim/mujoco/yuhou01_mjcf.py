@@ -4,7 +4,7 @@ file is the single source of the dimensions, the mass budget and the assumed act
 from it.
 
 Dimensions: segment heights of a 1.74 m adult (Drillis and Contini ratios), shoulders widened for the A3 look.
-Shell: the A+ look, a plump Mico Design C (rounded boxes, navy joint drums, orange accents, oval LED eyes), as
+Shell: the A+ look, a plump YuHou-00 Design C (rounded boxes, navy joint drums, orange accents, oval LED eyes), as
 visual-only geoms; mass and contact stay on the simple geoms, hidden in group 3.
 Actuators: never bought, taken from the RobStride datasheets (rated / peak torque, mass):
     RS04  40 / 120 Nm, 1.42 kg    hip roll, hip pitch, knee, waist yaw
@@ -79,7 +79,7 @@ def g(kind, size, pos, mat, shape="0.4 0.4", **kw):
 
 
 def shell(body, s):
-    """The A+ shell (the plump Mico Design C look): rounded-box shell, navy drums at the joints, orange collar,
+    """The A+ shell (the plump YuHou-00 Design C look): rounded-box shell, navy drums at the joints, orange collar,
     ear pods, shoulder caps, knee pads and heel tabs, oval LED eyes on a navy visor. Visual geoms only (no mass, no
     contact), per link; s = +1 left, -1 right."""
     ys = lambda v: f"{v * s:.3f}"                                       # noqa: E731

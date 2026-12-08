@@ -2,12 +2,12 @@
 #include "app.h"
 #include "main.h"
 
-#ifndef MICO_TEST_HOOKS
-#define MICO_TEST_HOOKS 0
+#ifndef YUHOU00_TEST_HOOKS
+#define YUHOU00_TEST_HOOKS 0
 #endif
 
 extern "C" void app_start(void) {
-  mico::app::create_tasks(MICO_TEST_HOOKS != 0);
+  yuhou00::app::create_tasks(YUHOU00_TEST_HOOKS != 0);
   vTaskStartScheduler();   // never returns: all task memory is static, so it cannot fail for lack of heap
   Error_Handler();
 }

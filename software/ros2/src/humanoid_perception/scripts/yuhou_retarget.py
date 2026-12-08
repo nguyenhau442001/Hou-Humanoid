@@ -11,7 +11,7 @@ arm hanging down, palm facing the body, fingers along -z:
     wrist      hand       = forearm Rx(wrist_pitch) Ry(wrist_yaw) (palm faces the body, so Rx flexes the wrist)
     neck       head       = torso Rz(neck_yaw) Ry(neck_pitch)     (neck_pitch > 0 tilts the face down)
     waist      torso      = pelvis Rz(waist_yaw)
-Each vector is solved exactly down the chain, so the shoulder yaw recovers the plane the elbow bends in (the Bazan
+Each vector is solved exactly down the chain, so the shoulder yaw recovers the plane the elbow bends in (the YuHou-00
 retarget, pose_retarget.py, had no upper-arm twist and lost it). Where a bend is almost straight its plane is
 undefined and the joint keeps its previous value.
 

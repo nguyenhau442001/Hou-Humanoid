@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-namespace mico {
+namespace yuhou00 {
 
 template <size_t N>
 class ByteRing {
@@ -42,4 +42,4 @@ class ByteRing {
   std::atomic<uint32_t> tail_{0};   // free-running; only the reader stores it
 };
 
-}  // namespace mico
+}  // namespace yuhou00

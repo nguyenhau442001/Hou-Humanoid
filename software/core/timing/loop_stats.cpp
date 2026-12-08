@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-namespace mico {
+namespace yuhou00 {
 
 bool LoopStats::record(uint32_t release_us, uint32_t start_us, uint32_t end_us) {
   int32_t late = static_cast<int32_t>(start_us - release_us);
@@ -37,4 +37,4 @@ uint32_t LoopStats::percentile(const uint32_t* hist, float p) const {
   return BINS * BIN_US;
 }
 
-}  // namespace mico
+}  // namespace yuhou00

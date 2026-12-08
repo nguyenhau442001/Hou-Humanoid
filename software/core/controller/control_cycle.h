@@ -8,7 +8,7 @@
 #include "controller.h"
 #include "supervisor.h"
 
-namespace mico {
+namespace yuhou00 {
 
 class ControlCycle {
  public:
@@ -23,4 +23,4 @@ class ControlCycle {
   uint32_t seen_latches_ = 0;
 };
 
-}  // namespace mico
+}  // namespace yuhou00

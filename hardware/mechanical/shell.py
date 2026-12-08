@@ -1,4 +1,4 @@
-"""Bazan (BZN-01) shell v1: the printed skin over the body v4 frame, fastened only at the 16 shell inserts.
+"""YuHou-00 shell v1: the printed skin over the body v4 frame, fastened only at the 16 shell inserts.
 
     python shell.py              # build, check against the frame over the arm/neck/head sweeps, write out/shell_*
     python shell.py --quick      # fewer sweep poses
@@ -115,7 +115,7 @@ def seam_tongue(skin, split, keep):
     return tongue.fuse(bridge).intersect(keep)
 
 
-class BazanShell:
+class YuHou00Shell:
     def __init__(self, body=None, leg=None):
         self.body = body or B.Body()
         self.leg = leg or LEG.Leg()
@@ -268,9 +268,9 @@ class BazanShell:
 
 
 def main():
-    sh = BazanShell()
+    sh = YuHou00Shell()
     bad = 0
-    print("Bazan shell v1")
+    print("YuHou-00 shell v1")
     for n, s in sh.parts.items():
         bb = s.BoundingBox()
         ok = s.isValid()

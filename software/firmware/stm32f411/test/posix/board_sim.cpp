@@ -11,11 +11,11 @@ std::atomic<int> oe_legs{0}, oe_arms{0}, oe_ever_on{0};
 std::atomic<uint32_t> refreshes{0};
 std::atomic<int> watchdog_started{0};
 bool watchdog_reset = false;
-mico::ByteRing<4096> host_to_mcu;
-mico::ByteRing<65536> mcu_to_host;
+yuhou00::ByteRing<4096> host_to_mcu;
+yuhou00::ByteRing<65536> mcu_to_host;
 }  // namespace sim
 
-namespace mico {
+namespace yuhou00 {
 namespace board {
 
 uint32_t micros() { return xTaskGetTickCount() * 1000u; }
@@ -63,4 +63,4 @@ bool uart_write(const uint8_t* buf, size_t n) { return sim::mcu_to_host.write(bu
 uint32_t uart_rx_overruns() { return 0; }
 
 }  // namespace board
-}  // namespace mico
+}  // namespace yuhou00

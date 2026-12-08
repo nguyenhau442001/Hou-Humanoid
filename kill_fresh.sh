@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nuclear cleanup script for Mico ROS 2 and MuJoCo simulation.
+# Nuclear cleanup script for YuHou-00 ROS 2 and MuJoCo simulation.
 # Forcefully kills all ROS 2 nodes, launch parents, bridge, rviz, and resets daemons.
 #
 # Usage:
@@ -13,10 +13,10 @@ echo "================================================================="
 
 # Target process patterns to purge completely
 PATTERNS=(
-  "mico_mujoco_bridge"
-  "mico_rl_node"
-  "mico_gait"
-  "mico_playback"
+  "yuhou00_mujoco_bridge"
+  "yuhou00_rl_node"
+  "yuhou00_gait"
+  "yuhou00_playback"
   "robot_state_publisher"
   "rviz2"
   "mjpython"
@@ -45,7 +45,7 @@ rm -f /tmp/boost_interprocess* /tmp/fastdds* /tmp/shm* 2>/dev/null || true
 
 # Verification
 sleep 0.3
-REMAINING=$(pgrep -f "mico_|rviz2|robot_state_publisher|ros2 launch" 2>/dev/null || true)
+REMAINING=$(pgrep -f "yuhou00_|rviz2|robot_state_publisher|ros2 launch" 2>/dev/null || true)
 if [ -n "$REMAINING" ]; then
   echo "[!] Warning: Stubborn PIDs still alive: $REMAINING. Killing with extreme prejudice..."
   kill -9 $REMAINING 2>/dev/null || true
@@ -59,7 +59,7 @@ echo "Next run in 2 clean terminals:"
 echo ""
 echo "  [Terminal 1]:"
 echo "    conda activate ros2_jazzy && source .mac/install/setup.zsh"
-echo "    ros2 launch humanoid_description mico_mujoco.launch.py rl:=true viewer:=true"
+echo "    ros2 launch humanoid_description yuhou00_mujoco.launch.py rl:=true viewer:=true"
 echo ""
 echo "  [Terminal 2]:"
 echo "    conda activate ros2_jazzy && source .mac/install/setup.zsh"

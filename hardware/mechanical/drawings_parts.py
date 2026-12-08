@@ -137,7 +137,7 @@ def head_parts():
     import leg as LEG
     import shell as SH
     body = B.Body()
-    sh = SH.BazanShell(body, LEG.Leg())
+    sh = SH.YuHou00Shell(body, LEG.Leg())
     org = np.array(body.joints["head_pitch"].origin, float)
     mv = cq.Location(cq.Vector(*(-org)))
     out = {}
@@ -251,8 +251,8 @@ def draw_part(code, P, rev="P1"):
     # rooms: front (Y wide, Z tall), top (Y wide, X tall), left (X wide, Z tall)
     K = choose_scale((size[1], size[2], size[0]), (125.0, 90.0, 80.0))
     ser = P.get("series", "H")
-    tb = dict(owner=OWNER, project=f"Bazan Humanoid — {SERIES[ser]} ({ser})", title=P["title"],
-              number=f"BZN-{ser}-{code}",
+    tb = dict(owner=OWNER, project=f"YuHou-00 Humanoid — {SERIES[ser]} ({ser})", title=P["title"],
+              number=f"YH0-{ser}-{code}",
               material=P["material"], mass=f"{part_mass(P):.1f} g (ước tính)", scale=ratio(K), designed=OWNER,
               checked="TBD", approved="TBD", date=date.today().isoformat(), rev=rev, status=STATUS,
               standards=STANDARDS)
@@ -404,7 +404,7 @@ def other_parts():
     import leg as LEG
     import shell as SH
     body, leg = B.Body(), LEG.Leg()
-    sh = SH.BazanShell(body, leg)
+    sh = SH.YuHou00Shell(body, leg)
     out = {}
 
     def rows(holes, part, org):
@@ -558,7 +558,7 @@ def draw_h0(parts, org):
     import robot as R
     import shell as SH
     body = B.Body()
-    sh = SH.BazanShell(body, LEG.Leg())
+    sh = SH.YuHou00Shell(body, LEG.Leg())
     mv = cq.Location(cq.Vector(*(-org)))
     comps = R.assemble(body, LEG.Leg(), {}, include_legs=False)
     bought = {"servo_head_pitch": ("SG90", "Servo SG90 (head pitch)", "mua"),
@@ -566,13 +566,13 @@ def draw_h0(parts, org):
               "spacer_head_pitch": ("TUBE4", "Ống đồng Ø4 × 0.45, dài 1.3", "mua, cắt"),
               "board_DISP": ("DISP", "Module màn hình (mặt)", "mua")}
     items = [  # (item, key, code, name, qty, spec)
-        ("neck_link", "N2", parts["N2"]["title"], "PLA, bản vẽ BZN-H-N2"),
-        ("head_frame", "N3", "N3 Head Frame", "PLA, bản vẽ BZN-H-N3"),
-        ("head_idler", "N3i", "N3i Head Idler Bracket", "PLA, bản vẽ BZN-H-N3"),
-        ("cam_mount", "N4", parts["N4"]["title"], "PLA, bản vẽ BZN-H-N4"),
-        ("head_front", "C3", parts["C3"]["title"], "PLA, bản vẽ BZN-H-C3"),
-        ("head_back", "C4", parts["C4"]["title"], "PLA, bản vẽ BZN-H-C4"),
-        ("visor", "C5", parts["C5"]["title"], "PETG trong, bản vẽ BZN-H-C5"),
+        ("neck_link", "N2", parts["N2"]["title"], "PLA, bản vẽ YH0-H-N2"),
+        ("head_frame", "N3", "N3 Head Frame", "PLA, bản vẽ YH0-H-N3"),
+        ("head_idler", "N3i", "N3i Head Idler Bracket", "PLA, bản vẽ YH0-H-N3"),
+        ("cam_mount", "N4", parts["N4"]["title"], "PLA, bản vẽ YH0-H-N4"),
+        ("head_front", "C3", parts["C3"]["title"], "PLA, bản vẽ YH0-H-C3"),
+        ("head_back", "C4", parts["C4"]["title"], "PLA, bản vẽ YH0-H-C4"),
+        ("visor", "C5", parts["C5"]["title"], "PETG trong, bản vẽ YH0-H-C5"),
     ] + [(k, v[0], v[1], v[2]) for k, v in bought.items()]
     solids = {}
     for key, *_ in items:
@@ -694,8 +694,8 @@ def draw_assembly(A):
     room_z = 95.0 if len(items) <= 14 else max(40.0, 160.0 - 5.0 * len(items))
     K = choose_scale((size[1], size[2], size[0]), (110.0, room_z, 95.0))
     ser = A["ser"]
-    tb = dict(owner=OWNER, project=f"Bazan Humanoid — {SERIES[ser]} ({ser})", title=A["title"],
-              number=f"BZN-{ser}-{A['code']}", material="xem danh mục", mass="xem danh mục", scale=ratio(K),
+    tb = dict(owner=OWNER, project=f"YuHou-00 Humanoid — {SERIES[ser]} ({ser})", title=A["title"],
+              number=f"YH0-{ser}-{A['code']}", material="xem danh mục", mass="xem danh mục", scale=ratio(K),
               designed=OWNER, checked="TBD", approved="TBD", date=date.today().isoformat(), rev="P1", status=STATUS,
               standards=STANDARDS)
     s1 = Sheet(1, "assembly")
@@ -870,7 +870,7 @@ def spec_l0():
     import pose as P
     leg = LEG.Leg()
     comps = P.posed(leg, {}, include=("parts", "servos", "horns", "caps"))
-    printed = {n: (c, f"{c} {t}", "TPU 95A" if n == "sole" else "PLA, bản vẽ BZN-L-" + c)
+    printed = {n: (c, f"{c} {t}", "TPU 95A" if n == "sole" else "PLA, bản vẽ YH0-L-" + c)
                for n, (c, t) in GM.LEG_PARTS.items()}
     order = ["hip_mount", "thrust_ring", "yaw_bracket", "hip_block", "thigh", "shin", "ankle_block", "foot", "sole"]
     keys = order + sorted(k for k in comps if k not in order)
@@ -903,7 +903,7 @@ def spec_a0():
     mv = cq.Location(cq.Vector(*(-org)))
     names = ["shoulder_mount", "shoulder_link", "upper_arm", "forearm"]
     printed = {n: (GM.BODY_PARTS[n][0], f"{GM.BODY_PARTS[n][0]} {GM.BODY_PARTS[n][1]}",
-                   "PLA, bản vẽ BZN-A-" + GM.BODY_PARTS[n][0]) for n in names}
+                   "PLA, bản vẽ YH0-A-" + GM.BODY_PARTS[n][0]) for n in names}
     keys = [f"L.{n}" for n in names] + sorted(k for k in comps if k.startswith("L.") and ("servo" in k or "horn" in k))
     items = _group(comps, keys, printed)
     solids = {k: comps[k].moved(mv) for it in items for k in it[0]}
@@ -928,7 +928,7 @@ def spec_b0():
     names = ["pelvis_plate", "deck_1", "deck_2", "sled_pca", "sled_perf", "sled_radxa", "sled_ubec", "sled_buck",
              "sled_ina"]
     printed = {n: (GM.BODY_PARTS[n][0], f"{GM.BODY_PARTS[n][0]} {GM.BODY_PARTS[n][1]}",
-                   "PLA, bản vẽ BZN-B-" + GM.BODY_PARTS[n][0]) for n in names}
+                   "PLA, bản vẽ YH0-B-" + GM.BODY_PARTS[n][0]) for n in names}
     keys = ["pelvis_plate", "L.sled_pca", "R.sled_pca", "deck_1", "sled_perf", "sled_ubec", "sled_buck", "L.sled_ina",
             "R.sled_ina", "deck_2", "sled_radxa"]
     keys += sorted(k for k in comps if k.startswith(("so4", "so3", "board_", "battery")) and k != "board_DISP")
@@ -960,25 +960,25 @@ def spec_r0():
     import robot as R
     import shell as SH
     body, leg = B.Body(), LEG.Leg()
-    sh = SH.BazanShell(body, leg)
+    sh = SH.YuHou00Shell(body, leg)
     comps = R.assemble(body, leg, {})
     for n, s_ in sh.parts.items():
         comps[n] = s_
     head = {"neck_link", "head_frame", "head_idler", "cam_mount", "servo_head_pitch", "horn_head_pitch",
             "spacer_head_pitch", "board_DISP", "head_front", "head_back", "visor"}
     neck = {"neck_mount", "servo_neck_yaw", "horn_neck_yaw"}
-    groups = [("L0", "Chân trái", lambda k: k.startswith("L.leg."), "BZN-L-L0", 1),
-              ("L0", "Chân phải (ảnh gương)", lambda k: k.startswith("R.leg."), "BZN-L-L0", 1),
+    groups = [("L0", "Chân trái", lambda k: k.startswith("L.leg."), "YH0-L-L0", 1),
+              ("L0", "Chân phải (ảnh gương)", lambda k: k.startswith("R.leg."), "YH0-L-L0", 1),
               ("B0", "Thân", lambda k: (not k.startswith(("L.", "R.")) and k not in head | neck
-                                        and k not in ("chest_shell", "back_shell")) or "sled" in k, "BZN-B-B0", 1),
+                                        and k not in ("chest_shell", "back_shell")) or "sled" in k, "YH0-B-B0", 1),
               ("A0", "Tay trái", lambda k: k.startswith("L.") and not k.startswith("L.leg.") and "sled" not in k,
-               "BZN-A-A0", 1),
+               "YH0-A-A0", 1),
               ("A0", "Tay phải (ảnh gương)", lambda k: k.startswith("R.") and not k.startswith("R.leg.")
-               and "sled" not in k, "BZN-A-A0", 1),
-              ("N1", "Cổ: N1 + servo xoay cổ", lambda k: k in neck, "BZN-H-N1", 1),
-              ("H0", "Cụm đầu", lambda k: k in head, "BZN-H-H0", 1),
-              ("C1", "Vỏ ngực", lambda k: k == "chest_shell", "BZN-C-C1", 1),
-              ("C2", "Vỏ lưng", lambda k: k == "back_shell", "BZN-C-C2", 1)]
+               and "sled" not in k, "YH0-A-A0", 1),
+              ("N1", "Cổ: N1 + servo xoay cổ", lambda k: k in neck, "YH0-H-N1", 1),
+              ("H0", "Cụm đầu", lambda k: k in head, "YH0-H-H0", 1),
+              ("C1", "Vỏ ngực", lambda k: k == "chest_shell", "YH0-C-C1", 1),
+              ("C2", "Vỏ lưng", lambda k: k == "back_shell", "YH0-C-C2", 1)]
     items, solids = [], {}
     for code, name, f, ref, q in groups:
         ks = [k for k in comps if f(k)]
@@ -997,14 +997,14 @@ def spec_r0():
            "Tay phải (ảnh gương)": (0, -45, 0), "Cổ: N1 + servo xoay cổ": (0, 0, 35), "Cụm đầu": (0, 0, 75),
            "Vỏ ngực": (70, 0, 0), "Vỏ lưng": (-70, 0, 0)}
     explode = {k: off.get(it[2], (0, 0, 0)) for it in items for k in it[0]}
-    steps = ["1. Thân B0 (BZN-B-B0), chưa vỏ.",
+    steps = ["1. Thân B0 (YH0-B-B0), chưa vỏ.",
              "2. Hai chân L0 lên tấm hông: 4 × M2×6 mỗi chân từ trên qua lỗ bậc vào tán hip_mount.",
              "3. Cổ N1 lên P2 (4 × M2×6), rồi cụm đầu H0 lên trục gật đầu.",
              "4. Hai tay A0 lên P2 (4 × M2×6 mỗi tay).",
              "5. Đi dây: chân → PCA #1, tay + đầu → PCA #2, cáp camera theo cabling.py tới đầu CSI của Radxa.",
              "6. Vỏ ngực C1, lưng C2: 12 × M2×6 vào tán vỏ của P0 và P2.",
              "Số liệu ốc: toàn robot (cả hai chân, hai tay, vỏ)."]
-    return dict(code="R0", ser="R", title="R0 Robot Bazan (bản vẽ lắp tổng)", items=items, solids=solids,
+    return dict(code="R0", ser="R", title="R0 Robot YuHou-00 (bản vẽ lắp tổng)", items=items, solids=solids,
                 explode=explode, fast=fast, steps=steps, checks=[], front="Robot lắp xong (nhìn từ +X)",
                 left="Nhìn từ −Y; dấu tâm = gốc robot O")
 

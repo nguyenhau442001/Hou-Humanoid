@@ -1,6 +1,6 @@
-"""Manufacturing drawings of Bazan's parts, generated from the CAD (drawing engine v2).
+"""Manufacturing drawings of YuHou-00's parts, generated from the CAD (drawing engine v2).
 
-    python drawings.py N3          # docs/mechanical/drawings/N3/: BZN-H-N3.pdf, sheet PNGs, validation report
+    python drawings.py N3          # docs/mechanical/drawings/N3/: YH0-H-N3.pdf, sheet PNGs, validation report
     python drawings.py N3 --check  # exit 1 if the validation finds a defect
 
 Rules this engine follows (references, not a compliance claim):
@@ -542,8 +542,8 @@ def draw_n3(out):
     mass = A.printed_g(s, "arm")
     pa = print_analysis(s, f)
     crit = critical_overhang(s, f)
-    tb = dict(owner="Hau Nguyen Ngoc", project="Bazan Humanoid — cụm đầu (H)", title="N3 Head Frame + N3i Idler",
-              number="BZN-H-N3", material="PLA (xem ghi chú M1)", mass=f"{mass:.1f} g (ước tính)",
+    tb = dict(owner="Hau Nguyen Ngoc", project="YuHou-00 Humanoid — cụm đầu (H)", title="N3 Head Frame + N3i Idler",
+              number="YH0-H-N3", material="PLA (xem ghi chú M1)", mass=f"{mass:.1f} g (ước tính)",
               scale="2:1 (C, D 5:1)",
               designed="Hau Nguyen Ngoc", checked="TBD", approved="TBD", date=date.today().isoformat(), rev="P3",
               status="SƠ BỘ — chưa phát hành chế tạo",
@@ -919,11 +919,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     res = draw_n3(out)
     rep, bad = validate(res)
-    with PdfPages(out / "BZN-H-N3.pdf") as pdf:
+    with PdfPages(out / "YH0-H-N3.pdf") as pdf:
         for sh in res["sheets"]:
             pdf.savefig(sh.fig)
-            sh.fig.savefig(out / f"BZN-H-N3_sheet{sh.number}.png", dpi=110)
-    lines = ["# BZN-H-N3 · kiểm tra bản vẽ tự động", "", f"Sinh bởi `hardware/mechanical/drawings.py N3`, "
+            sh.fig.savefig(out / f"YH0-H-N3_sheet{sh.number}.png", dpi=110)
+    lines = ["# YH0-H-N3 · kiểm tra bản vẽ tự động", "", f"Sinh bởi `hardware/mechanical/drawings.py N3`, "
              f"{date.today().isoformat()}. Lỗi: **{bad}**.", "",
              "| Kiểm tra | Kết quả | Chi tiết |", "| --- | --- | --- |"]
     lines += [f"| {r['check']} | {'đạt' if r['ok'] else '**LỖI**'} | {r['detail']} |" for r in rep]
@@ -931,8 +931,8 @@ def main():
               "| Hướng | Tiếp xúc bàn mm² | Mặt treo >45° mm² | Cao mm |",
               "| --- | ---: | ---: | ---: |"]
     lines += [f"| {k} | {v['bed']:.0f} | {v['over']:.0f} | {v['h']:.1f} |" for k, v in res["print"].items()]
-    (out / "BZN-H-N3_validation.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    json.dump(rep, open(out / "BZN-H-N3_validation.json", "w"), ensure_ascii=False, indent=1)
+    (out / "YH0-H-N3_validation.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    json.dump(rep, open(out / "YH0-H-N3_validation.json", "w"), ensure_ascii=False, indent=1)
     print(f"N3: {len(res['sheets'])} sheets, {sum(len(s.dims) for s in res['sheets'])} dimensions, "
           f"{len(res['feats'])} features, validation defects {bad}")
     for r in rep:
