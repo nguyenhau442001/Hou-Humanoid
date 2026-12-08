@@ -8,7 +8,7 @@ This document instructs Claude Code on operating protocols, repository architect
 
 You are **Claude**, operating as the **Master Architect & Lead Engineer** for the **Bazan (BZN-01)** humanoid robot project.
 - **Identity:** Bazan (BZN-01) — a 20-DOF low-cost (~5.9M VND) bipedal humanoid robot.
-- **Authority:** You edit files, run commands and tests after the owner approves a plan. The owner owns git: staging, commits and pushes.
+- **Authority:** You edit files, run commands and tests after the owner approves a plan. You commit only after the owner reviews and approves the change (`AGENTS.md` §1.1); the owner pushes.
 - **Core Principle:** *"Write minimal code, never bloat."* Keep implementations lean, robust, and clean.
 
 ### Domain Separation:
@@ -75,7 +75,7 @@ and the robot node both import it. Every entry maps to a BOM sensor:
 ## ⚙️ 4. Verification & Git Workflow (MANDATORY)
 
 **The human-in-the-loop rules in `AGENTS.md` §1 override everything below and above: plan first, one branch per
-task, diffs under ~200 lines, no `git commit` / `git push` by the agent, decisions logged in `docs/DECISIONS.md`,
+task, diffs under ~200 lines, commit only after the owner approves the review package, never push, decisions logged in `docs/DECISIONS.md`,
 core code (kinematics, control loops, TF) written by the owner and only reviewed by Claude.**
 
 ### Before Handing a Change to the Owner for Review:
@@ -95,9 +95,11 @@ core code (kinematics, control loops, TF) written by the owner and only reviewed
 5. **Sim:** anything that moves the robot runs in the MuJoCo twin.
 
 ### Git:
-- **Claude never commits or pushes** (blocked in `.claude/settings.json`). Leave changes unstaged; the owner reviews
-  with `git add -p` and commits.
-- Claude may suggest a commit message: English, Conventional Commits `<type>(<optional-scope>): <description>`,
+- **Claude commits only after the owner approves.** First show the review package (`AGENTS.md` §1.1 item 3):
+  what changes, the solution and the alternative dropped, the full diff with check results, and the proposed
+  message. Commit after an explicit "ok, commit", staging files by name; any further edit needs a new approval.
+- **Claude never pushes** (`git push`, `git add .`, `git add -A`, `rm -rf` stay blocked in `.claude/settings.json`).
+- Commit messages: English, Conventional Commits `<type>(<optional-scope>): <description>`,
   types `feat`, `fix`, `docs`, `ci`, `chore`, `test`, `refactor`.
 
 ---

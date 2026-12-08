@@ -13,9 +13,18 @@ Two layers: **control** (the agent cannot do damage) and **understanding** (the 
    (Claude Code: plan mode, `Shift+Tab`). A wrong direction is stopped at the plan, not at the diff.
 2. **One task, one branch, small diffs.** Never work on `main`. Keep each diff under ~200 changed lines;
    if a task needs more, split it and say so in the plan.
-3. **Agents never commit or push.** No `git commit`, `git push`, `git add .`, or `rm -rf`. The owner stages and
-   commits, so every commit is authored and understood by them. This is enforced in `.claude/settings.json`
-   (`permissions.deny`); run Codex with `codex --sandbox workspace-write --ask-for-approval on-request`.
+3. **Agents commit only after the owner approves the change; they never push.** Before a commit the agent
+   shows the owner a review package:
+   - **What changes:** the files and behaviour touched, in a few lines.
+   - **Solution:** how it works, why this way, and at least one alternative dropped.
+   - **Diff:** the full `git diff` of exactly what will be committed, plus the check results (item 4).
+   - **Message:** the proposed commit message (§1.3).
+
+   The agent commits only after the owner explicitly approves that package ("ok, commit"). Approval covers that
+   diff only: any further edit needs a new package and a new approval. The agent stages files by name (never
+   `git add .` / `git add -A`). `git push`, `git add .`, `git add -A` and `rm -rf` stay denied in
+   `.claude/settings.json` (`permissions.deny`); run Codex with
+   `codex --sandbox workspace-write --ask-for-approval on-request`.
 4. **Build, test and sim are the referee.** A change is not ready for review until it passes:
    ```bash
    colcon build                      # ROS 2 packages touched
@@ -27,7 +36,7 @@ Two layers: **control** (the agent cannot do damage) and **understanding** (the 
    Report the actual output; never claim a check passed without running it.
 
 ### 1.2 Understanding
-1. **The owner stages hunk by hunk** with `git add -p`. Agents leave changes unstaged.
+1. **The owner reviews every diff before it is committed** (§1.1 item 3). The owner pushes.
 2. **No line merges unless it explains itself.** When asked "why this, what are the alternatives?", the agent
    answers with the reason and at least one rejected option.
 3. **Record every design decision** in `docs/DECISIONS.md`: 3–5 lines — what was chosen, why, which alternatives
@@ -41,10 +50,10 @@ Two layers: **control** (the agent cannot do damage) and **understanding** (the 
    - *Glue (agent may write):* launch files, config/YAML, tests, build files, boilerplate, docs.
    - If a task touches the core, the agent stops and says so in the plan instead of writing it.
 
-### 1.3 Commit message convention (for the owner's commits)
+### 1.3 Commit message convention
 - English, Conventional Commits: `<type>(<optional-scope>): <description>`.
 - Types: `feat`, `fix`, `refactor`, `docs`, `ci`, `chore`, `test`.
-- Agents may *suggest* a message; they do not run the commit.
+- The agent proposes the message in the review package; the owner may change it before approving.
 
 ---
 

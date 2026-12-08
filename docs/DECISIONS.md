@@ -15,6 +15,14 @@ Template:
 
 ---
 
+## 2026-12-08 — Agents commit after the owner reviews; the owner pushes
+- **Chose:** The agent commits once the owner approves a review package: what changes, the solution and an
+  alternative dropped, the full diff with check results, and the proposed message. Approval covers that diff only.
+  Push, `git add .` / `-A` and `rm -rf` stay denied.
+- **Why:** The owner reviews rather than stages by hand; the package keeps the understanding the old rule protected.
+- **Dropped:** Owner stages with `git add -p` and commits (slower, same review); agent commits freely (no review).
+- **Files:** `AGENTS.md`, `CLAUDE.md`, `docs/DECISIONS.md`
+
 ## 2026-12-07 — YuHou-01 Rev.C shells: pelvis and waist, fewer leg segments, flat chest
 - **Chose:** Visual shells only. White pelvis (belt over the hip yaw RS03s, white hip yaw covers) so the leg reads from the hip ball top (1.0 m, 0.58 H; was 1.16 m, 0.66 H); a navy waist band under a chest
   shell that now starts 70 mm higher; one white block per thigh and shank; chest screen and flag 1-3 mm proud
