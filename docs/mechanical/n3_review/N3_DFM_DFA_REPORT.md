@@ -76,7 +76,7 @@ nghiệm.
 
 ## 4. Phiếu quy trình in (template, M-6)
 
-Spec này phải đi kèm mã bản vẽ: `BZN-H-N3-PS` liên kết với `BZN-H-N3`. Mọi giá trị máy là **TBD** cho đến khi bạn
+Spec này phải đi kèm mã bản vẽ: `YH0-H-N3-PS` liên kết với `YH0-H-N3`. Mọi giá trị máy là **TBD** cho đến khi bạn
 cung cấp.
 
 | Thông số | Giá trị | Nguồn |

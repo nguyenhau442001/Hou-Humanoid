@@ -1,6 +1,6 @@
 # YuHou-01 Rev.B: athletic, human-scale redesign
 
-Rev.B takes YuHou-01 from the plump A+ look (Rev.A) to an adult, athletic build at the same 1.74 m, and keeps the Mico face.
+Rev.B takes YuHou-01 from the plump A+ look (Rev.A) to an adult, athletic build at the same 1.74 m, and keeps the YuHou face.
 It is a simulation model only: no part has been drawn in CAD, no actuator bought. Rev.A stays in the repo as the reference.
 
 | File | What it is |
@@ -39,7 +39,7 @@ It is a simulation model only: no part has been drawn in CAD, no actuator bought
 
 ## 3. Look
 
-- Head: the Mico face kept at 88 % size: rounded-rectangle shell, navy visor, cyan oval eyes with pupil, glow and
+- Head: the YuHou face kept at 88 % size: rounded-rectangle shell, navy visor, cyan oval eyes with pupil, glow and
   highlight, small smile, forehead camera window, orange ear modules with navy centres.
 - Shoulders: two layers. A navy joint core, a white cap and an orange round joint cover. No ball shoulders.
 - Torso: five separate modules, no one-piece shell: upper torso shell, navy chest frame band, abdominal shell, navy
@@ -116,7 +116,7 @@ Rev.B passes only with three joint limits the shell imposes:
 
 | | Rev.A (A+) | Rev.B |
 |---|---|---|
-| Character | plump mascot | adult, athletic, Mico face |
+| Character | plump mascot | adult, athletic, YuHou face |
 | Head | 260 mm, 6.7 heads | 235 mm, 7.4 heads |
 | Shoulders | round drums, 470 mm joint spacing | layered caps, 370 mm joint spacing, 478 mm wide |
 | Torso | one rounded block | five modules |

@@ -23,7 +23,7 @@ Done in its own commit (`refactor: rename HAU-01 to HOU-01 (now YuHou-01)`), no 
 - MuJoCo model names are now `yuhou01` and `yuhou01b`; CI steps, README and docs follow. No `HAU` reference is left.
 - External references: GitHub redirects the old repository URL to Hou-Humanoid, so old clones and links keep working.
   The old file names were never used outside this repository.
-- Not renamed: the 570 mm Bazan/Mico files (`bazan_*`, drawings `BZN-*`). They are the scale model, kept as history.
+- Renamed on 2026-12-08: the 570 mm scale model, once Bazan/Mico, is now YuHou-00 (`yuhou00_*`, drawings `YH0-*`).
 
 ## 2. Rev.B weaknesses
 
@@ -67,7 +67,7 @@ Done in its own commit (`refactor: rename HAU-01 to HOU-01 (now YuHou-01)`), no 
 | | Rev.B | Rev.C proposal |
 |---|---|---|
 | Height | 1740 mm | 1740 mm |
-| Head | 235 mm | 235 mm (Mico face unchanged) |
+| Head | 235 mm | 235 mm (YuHou face unchanged) |
 | Shoulder width, over the caps | 478 mm | 470 mm |
 | Hip joint spacing | 220 mm | 200 mm (hip-roll lever −20 mm) |
 | Hip width, over the shell | 350 mm | 340 mm |
@@ -89,7 +89,7 @@ Done in its own commit (`refactor: rename HAU-01 to HOU-01 (now YuHou-01)`), no 
 - Arms taper toward elbow and wrist, with a recess at the elbow for flexion.
 - Legs: thighs taper to the knee; a fairing over the hip housings; the knee guard is part of the shank shell.
 - Feet: shoe shape with toe spring and a heel radius; navy sole, orange heel tab.
-- Kept: Mico face, white / navy / orange, the chest display and the small flag.
+- Kept: YuHou face, white / navy / orange, the chest display and the small flag.
 - Rule: no shell change is accepted unless the joint sweeps in section 10 still pass.
 
 ## 5. Hip roll: actuator and transmission options
@@ -178,7 +178,7 @@ Acceptance criteria for Rev.C:
 
 | Item | Criterion |
 |---|---|
-| Height, face, colours | 1740 mm; Mico face; white / navy / orange |
+| Height, face, colours | 1740 mm; YuHou face; white / navy / orange |
 | Continuous torque | RMS over a walking cycle at most 0.7 × rated, every joint |
 | Peak torque | at most 0.6 × peak under a 3 m/s² sideways load or a 100 N, 0.2 s push |
 | Joint speed | demand at most 80 % of what the transmission gives |

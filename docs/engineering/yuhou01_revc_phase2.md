@@ -7,7 +7,7 @@ fixed-palm grasp rig.
 
 Untouched: Rev.A (`yuhou01.xml`), Rev.B (`yuhou01b.xml`), the A+ reference, the Phase 1 model `yuhou01c.xml`, the hip
 geometry, the ankle linkage and every lower-body actuator position (all generators pass `--check`). Height stays
-1,740 mm. The Mico face and the white / navy / orange palette are unchanged. No cosmetic shell work was done: the arm
+1,740 mm. The YuHou face and the white / navy / orange palette are unchanged. No cosmetic shell work was done: the arm
 shells are working volumes for clearance checks.
 
 ## Phase 1 status (unchanged)

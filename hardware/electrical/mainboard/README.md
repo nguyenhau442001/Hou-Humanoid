@@ -1,4 +1,4 @@
-# BZN-MB custom mainboard: ON HOLD
+# YH0-MB custom mainboard: ON HOLD
 
 Decision 2026-11-20 (H. Nguyen Ngoc): no custom PCB for now. Every board in the robot stays an off-the-shelf
 module, mounted on a printed module tray (one or two tiers) in the torso. Reason: the owner cannot review a power
@@ -8,7 +8,7 @@ What here is still used by the module tray:
 
 - `requirements.md`: the functions, pins, addresses and channels (firmware unchanged) and the safety requirement
   P-8 (no single fault may overheat, burn or vent anything).
-- `architecture.md` and the BZN-MB-BD-001 sheets: the power split (servo rail vs logic), the battery
+- `architecture.md` and the YH0-MB-BD-001 sheets: the power split (servo rail vs logic), the battery
   under-voltage gap, the protection layers.
 - `design_calc.py` / `design_calc.md`: branch currents, fuse coordination, rail droop and copper numbers,
   recalculated for wires and inline fuses in the tray work.

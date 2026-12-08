@@ -1,4 +1,4 @@
-# Bazan v4 · Whole-Robot Assembly Manual
+# YuHou-00 v4 · Whole-Robot Assembly Manual
 
 Sinh tự động bởi `mechanical/gen_manual.py` từ `leg.py` + `body.py` — không sửa tay. Đơn vị mm. Hệ trục robot: gốc ở giữa hai điểm hông H, x ra trước, y sang TRÁI robot, z lên trên, robot đứng thẳng. Bên phải là ảnh gương của bên trái (file `R_*`).
 
@@ -144,7 +144,7 @@ Cài đặt in đề xuất: lớp 0.2, 4 viền cho chi tiết khớp (A2–A4,
 1. **Đo** 1 servo mỗi loại và 1 horn bằng thước kẹp: dài, rộng, cao vỏ; dày và độ cao tai; khoảng cách 2 lỗ tai; khoảng cách trục đến đầu vỏ; Ø và dày đĩa horn; độ cao đĩa horn trên mặt vỏ. Đo từng module mục 4.3. Sửa `hardware.py` / `electronics.py`, chạy `python mechanical/robot.py` (phải báo 0 va chạm, mọi ốc vặn được) rồi `python mechanical/gen_manual.py`.
 2. **In thử** `hip_block` (2 ổ servo) và đế S1: servo trượt vào bằng tay; PCA9685 khớp 4 trụ.
 3. **Phiếu thử lỗ**: in tấm 30 × 15 × 3 có lỗ Ø2.3, Ø3.2, Ø3.3, Ø4.0, Ø6.05. Ø2.3 phải cho M2 lọt; Ø6.05 phải ép được MR63ZZ. Lệch > 0.1 mm → chỉnh XY hole compensation trong slicer, KHÔNG sửa file.
-4. **Căn giữa servo**: cấp nguồn từng servo, đưa về 1500 µs (`mico_link.py … calibrate` hoặc bộ test servo). Chỉ ép horn khi servo đang ở 1500 µs và khâu ở tư thế 0 (thẳng) như mô tả ở từng bước. Dán nhãn tên khớp lên dây từng servo (bảng mục 9).
+4. **Căn giữa servo**: cấp nguồn từng servo, đưa về 1500 µs (`yuhou00_link.py … calibrate` hoặc bộ test servo). Chỉ ép horn khi servo đang ở 1500 µs và khâu ở tư thế 0 (thẳng) như mô tả ở từng bước. Dán nhãn tên khớp lên dây từng servo (bảng mục 9).
 5. **Dụng cụ**: lục giác 1.5 / 2.0 / 2.5 mm, tua vít PH0 (dài ≥ 40 mm), mỏ hàn đầu cấy tán 220 °C, kìm, thước kẹp, mũi khoan tay 2.2 / 3.0 / 6.0 mm để làm sạch lỗ.
 
 ## 6. Assembly
@@ -625,7 +625,7 @@ Mỗi servo: rút dây ở đầu nối gần PCA, thay servo đã căn 1500 µs
 
 - `robot.py`: toàn robot ở tư thế 0 không có 2 chi tiết nào chồng nhau (dung sai 0.05 mm³); quét shoulder pitch −180…60°, shoulder roll 0…160°, elbow −130…0°, neck yaw ±90°, head pitch −30…32° và các tư thế kết hợp: 0 va chạm; mọi ốc của tay/cổ/đầu vặn được bằng dụng cụ thẳng (elbow: ở tư thế roll 90°); mọi servo tay/cổ/đầu rút ra được theo trục khi tháo khâu phía sau nó.
 - `check.py`: chân như leg_v3 (va chạm, rút servo, dụng cụ, 2 chân cạnh nhau).
-- Roll vai bị giới hạn ≥ 0° (bản cũ −10°): dưới 0° cẳng tay chạm thân và đế gắn chân. URDF (`bazan_cad.urdf`) và bảng khớp firmware lấy giới hạn này từ CAD.
+- Roll vai bị giới hạn ≥ 0° (bản cũ −10°): dưới 0° cẳng tay chạm thân và đế gắn chân. URDF (`yuhou00_cad.urdf`) và bảng khớp firmware lấy giới hạn này từ CAD.
 
 ## 11. Open Items
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1100" viewBox="0 0 1700 1100" font-family="DejaVu Sans, Arial, sans-serif"><defs><marker id="a_pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c4622f"/></marker><marker id="a_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f3d63"/></marker><marker id="a_ana" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c7a5a"/></marker><marker id="a_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a3d9a"/></marker><marker id="a_off" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8d8778"/></marker></defs><rect x="10" y="10" width="1680" height="1080" fill="white" stroke="#1d2333" stroke-width="2"/>
-<text x="30" y="45" font-size="22" text-anchor="start" font-weight="bold" fill="#1d2333">BZN-MB rev A: power tree</text>
+<text x="30" y="45" font-size="22" text-anchor="start" font-weight="bold" fill="#1d2333">YH0-MB rev A: power tree</text>
 <text x="30" y="68" font-size="12" text-anchor="start" font-weight="normal" fill="#555">Current figures: worst case per the requirements. Fuse and part ratings marked TBD are sized in step 5 against these numbers.</text>
 <rect x="40" y="480" width="200" height="76" rx="3" fill="#ffffff" stroke="#8d8778" stroke-width="1.4"/>
 <text x="46" y="495" font-size="12" text-anchor="start" font-weight="bold" fill="#8d8778">BT1</text>
@@ -117,13 +117,13 @@
 <text x="115" y="714" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2333">junction</text>
 <rect x="1140" y="950" width="550" height="140" fill="white" stroke="#1d2333" stroke-width="2"/>
 <text x="1148" y="966" font-size="11" text-anchor="start" font-weight="normal" fill="#555">Project</text>
-<text x="1250" y="966" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2333">BZN-01 Bazan humanoid: mainboard BZN-MB rev A</text>
+<text x="1250" y="966" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2333">YH-00 YuHou-00 humanoid: mainboard YH0-MB rev A</text>
 <line x1="1140" y1="973" x2="1690" y2="973" stroke="#1d2333"/>
 <text x="1148" y="989" font-size="11" text-anchor="start" font-weight="normal" fill="#555">Title</text>
 <text x="1250" y="989" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2333">Power tree</text>
 <line x1="1140" y1="996" x2="1690" y2="996" stroke="#1d2333"/>
 <text x="1148" y="1012" font-size="11" text-anchor="start" font-weight="normal" fill="#555">Doc no.</text>
-<text x="1250" y="1012" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2333">BZN-MB-BD-001   Rev A0   Sheet 2 / 2</text>
+<text x="1250" y="1012" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2333">YH0-MB-BD-001   Rev A0   Sheet 2 / 2</text>
 <line x1="1140" y1="1019" x2="1690" y2="1019" stroke="#1d2333"/>
 <text x="1148" y="1035" font-size="11" text-anchor="start" font-weight="normal" fill="#555">Date / drawn</text>
 <text x="1250" y="1035" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2333">2026-11-20   H. Nguyen Ngoc</text>

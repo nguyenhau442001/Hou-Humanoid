@@ -1,4 +1,4 @@
-# Bazan mainboard (BZN-MB) rev A: requirements
+# YuHou-00 mainboard (YH0-MB) rev A: requirements
 
 Step 3 of the mainboard work. Every later step (block diagram, part choice, schematic, layout, review, bring-up)
 is checked against this page. A requirement that changes is changed here first.

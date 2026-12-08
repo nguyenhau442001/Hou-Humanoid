@@ -12,7 +12,7 @@ joints, actuators, masses and the frame stay in `hardware/mechanical/` and are n
 
 ## Design decisions (Rev.D5 → D6)
 
-- Bazan DNA kept: white matte shell, navy face/joints/soles, orange accents, head about 1/6 of the height.
+- YuHou-00 DNA kept: white matte shell, navy face/joints/soles, orange accents, head about 1/6 of the height.
 - Head: one smooth loft from the flat face to a rounded nape (no envelope creases), tilted 3° forward.
 - Ears: white pods with a thin recessed orange mic stripe; no top or rear vents.
 - Orange only on the ear stripes, a thin ring around the knee caps and the VN flag (outer-front of the left upper arm).

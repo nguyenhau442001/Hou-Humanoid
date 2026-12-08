@@ -1,43 +1,43 @@
-# Bazan in MuJoCo — physics on the robot generated from the CAD
+# YuHou-00 in MuJoCo — physics on the robot generated from the CAD
 
-One robot description: `software/ros2/src/humanoid_description/urdf/bazan_cad.urdf`, written by
+One robot description: `software/ros2/src/humanoid_description/urdf/yuhou00_cad.urdf`, written by
 `hardware/mechanical/gen_urdf.py` from the printable CAD (joint axes where the parts put them, joint limits the
 parts are checked for, every link's mass, CoM and inertia from its solids, servo ratings from `hardware.py`).
 MuJoCo, the gait, RViz2, MoveIt, the RL environment and the firmware joint table are all built from it.
 
 ```text
-hardware/mechanical (CAD) ──gen_urdf.py──▶ bazan_cad.urdf ──bazan_mujoco.cad_mjcf()──▶ bazan.xml / bridge / RL env
+hardware/mechanical (CAD) ──gen_urdf.py──▶ yuhou00_cad.urdf ──yuhou00_mujoco.cad_mjcf()──▶ yuhou00.xml / bridge / RL env
                                                   │
-                                                  └──▶ bazan_gait.py (leg geometry, masses) ──JointTrajectory──▶ MuJoCo
+                                                  └──▶ yuhou00_gait.py (leg geometry, masses) ──JointTrajectory──▶ MuJoCo
 ```
 
 | Component | Model |
 | --- | --- |
-| Kinematics, limits, inertials | `bazan_cad.urdf` (1083 g, hip pitch axes 137 mm above the floor) |
+| Kinematics, limits, inertials | `yuhou00_cad.urdf` (1083 g, hip pitch axes 137 mm above the floor) |
 | Collision | Each link's bounding box (group 0); legs collide with the floor and with each other |
-| Servo | `τ = kp (q* − q) − kv q̇`, clipped at the URDF effort (catalogue stall torque); `kp` = `bazan_gait.SERVO_KP` = 6 N·m/rad, `kv` = 0.03, armature 2e-5 kg·m² |
+| Servo | `τ = kp (q* − q) − kv q̇`, clipped at the URDF effort (catalogue stall torque); `kp` = `yuhou00_gait.SERVO_KP` = 6 N·m/rad, `kv` = 0.03, armature 2e-5 kg·m² |
 | IMU | Site on `imu_link` (MPU6050 on deck 1): accelerometer, gyro, orientation |
 | Camera | `head_camera` on `camera_link` (camera mount on the head, 15° down) |
 | Trajectories | Linear interpolation like `joint_trajectory_controller`; stamp 0 executes immediately |
 
-The gait (`bazan_gait.py`) plans on the same URDF: the pelvis is placed by whole-body IK so the CoM of the CAD masses
+The gait (`yuhou00_gait.py`) plans on the same URDF: the pelvis is placed by whole-body IK so the CoM of the CAD masses
 sits over the stance foot, the pelvis rolls toward the loaded foot (`LEAN`) to unload the stance hip roll, and each
 command carries the static servo sag (hold torque / `SERVO_KP`, ×`SAG_FF`).
 
 ## Running
 
 ```zsh
-python3 sim/mujoco/bazan_mjcf.py            # regenerate bazan.xml after gen_urdf.py changed the URDF (--check in CI)
+python3 sim/mujoco/yuhou00_mjcf.py            # regenerate yuhou00.xml after gen_urdf.py changed the URDF (--check in CI)
 python3 sim/mujoco/check_mujoco.py          # headless demo: fell or not, distance, heading, servo loads -> servo_loads.csv
-mjpython sim/mujoco/bazan_viewer.py --physics
-python3 sim/mujoco/bazan_viewer.py --png bazan.png
+mjpython sim/mujoco/yuhou00_viewer.py --physics
+python3 sim/mujoco/yuhou00_viewer.py --png yuhou00.png
 
 conda activate ros2_jazzy && source .mac/install/setup.zsh
-ros2 launch humanoid_description bazan_mujoco.launch.py gait:=true      # physics + RViz2 + demo gait
-ros2 launch humanoid_description bazan_view.launch.py                   # kinematic playback, no physics
+ros2 launch humanoid_description yuhou00_mujoco.launch.py gait:=true      # physics + RViz2 + demo gait
+ros2 launch humanoid_description yuhou00_view.launch.py                   # kinematic playback, no physics
 ```
 
-`bazan.xml` runs with `pip install mujoco` alone (no ROS, no xacro).
+`yuhou00.xml` runs with `pip install mujoco` alone (no ROS, no xacro).
 
 ## Results on the CAD robot (MuJoCo 4.0, 1 ms step)
 

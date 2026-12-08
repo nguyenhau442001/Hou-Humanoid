@@ -2,7 +2,7 @@
 
 > **Đây là audit của rev P1 (lịch sử).** Trạng thái hiện tại sau rev P2 (tách N3i, số liệu datasheet): [N3_P2_STATUS.md](N3_P2_STATUS.md). Số liệu P1 gốc: `n3_review_P1.json`.
 
-Bản vẽ: BZN-H-N3 rev P1 (SƠ BỘ). Chi tiết CAD: `head_frame` trong `body.py`, khớp `head_pitch` trong `joint.py`.
+Bản vẽ: YH0-H-N3 rev P1 (SƠ BỘ). Chi tiết CAD: `head_frame` trong `body.py`, khớp `head_pitch` trong `joint.py`.
 Ngày audit: 2026-11-18. **Audit này không sửa CAD.** Mọi con số dưới đây do `hardware/mechanical/n3_review.py`
 tính ra từ source CAD và ghi vào `n3_review.json`; chạy lại script sau mỗi lần đo hay sửa thiết kế.
 
@@ -277,7 +277,7 @@ Theo quy tắc của task, CAD chỉ được sửa sau khi các mục sau có c
 
 ## Nguồn
 
-- Source CAD: `hardware/mechanical/joint.py`, `body.py`, `hardware.py`; URDF `bazan_cad.urdf` (khối lượng, CoM).
+- Source CAD: `hardware/mechanical/joint.py`, `body.py`, `hardware.py`; URDF `yuhou00_cad.urdf` (khối lượng, CoM).
 - MR63ZZ: OD và bore dung sai 0/−0.008, bề rộng 0/−0.12 — [TFL MR63zz](https://www.sdtflbearing.com/?p=11464),
   [SKD SMR63zz](https://www.skdin.com/products/productid-SMR63zz).
 - Tán cấy M2: [TFC threaded inserts brochure](https://www.controlsdrivesautomation.com/orgfiles/ZORGF000011/CDA/EnhancedEntries/TFC/TFC%20Threaded%20Inserts%20Brochure%20UK.PDF),

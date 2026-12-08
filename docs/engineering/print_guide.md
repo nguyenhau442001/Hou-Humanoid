@@ -1,4 +1,4 @@
-# Print guide: Bazan BZN-01
+# Print guide: YuHou-00
 
 How to print the 31 shapes of the frame and shell. Orientation figures come from
 `python hardware/mechanical/audit.py print`, which tries the six axis orientations of each part and reports bed

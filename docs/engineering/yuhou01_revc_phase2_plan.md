@@ -8,7 +8,7 @@ Written before any model change, as the Phase 2 authorization asks. Hand calcula
 simulation in `yuhou01_revc_phase2.md` once the model exists.
 
 Phase 1 statuses do not change in Phase 2: P1.3, P1.5, P1.8 PASS; P1.2, P1.4, P1.7 PARTIAL; P1.1 (hip thermal) and
-P1.6 (pelvis bearings) BLOCKED. The hip, ankle, lower-body actuators, 1,740 mm height, Mico face and colours stay as
+P1.6 (pelvis bearings) BLOCKED. The hip, ankle, lower-body actuators, 1,740 mm height, YuHou face and colours stay as
 they are. Rev.A, Rev.B and the Phase 1 model (`yuhou01c.xml`) are not edited; Phase 2 is a new file, `yuhou01c2.xml`.
 
 ## 1. Upper-body dimensions

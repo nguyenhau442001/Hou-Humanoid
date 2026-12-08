@@ -1,19 +1,19 @@
 # Mini humanoid sketches (v0.5)
 
-**Main shell: A2 · Mico v2.0 — cute outside, capable inside.** A1's face in Pico's suit, every part a soft
+**Main shell: A2 · YuHou v2.0 — cute outside, capable inside.** A1's face in Pico's suit, every part a soft
 capsule or dome. Perception and expression are separate: the IMX219 camera and a VL53L0X ToF sit behind
 their own forehead window, while one 2.42″ OLED behind the visor draws the eyes and mouth. Ears are I2S MEMS
 mic grilles, each foot has heel and toe FSRs, the neck sits in an orange collar ring, Vietnam flag on the chest.
 
-![Mico, main shell](images/a2_mico.png)
+![YuHou, main shell](images/a2_yuhou.png)
 
-![Mico side, rear and feet](images/mico_views.png)
+![YuHou side, rear and feet](images/yuhou_views.png)
 
-![Mico expressions](images/mico_faces.png)
+![YuHou expressions](images/yuhou_faces.png)
 
 ## Mechanical skeleton v2.1
 
-Drawn from the retired 303 mm robot model (`gen_robot.py`, since removed), J01–J20 with every axis, with the Mico shell overlaid to check the fit.
+Drawn from the retired 303 mm robot model (`gen_robot.py`, since removed), J01–J20 with every axis, with the YuHou shell overlaid to check the fit.
 Open items from the fit check: arms sit inside the torso shell (shoulder-roll offset 5 → 13 mm proposed),
 elbow and hip/ankle-roll housings need room, and the 2.42″ OLED plus the camera board do not fit the head.
 
@@ -56,9 +56,9 @@ Pauldrons widen it to about 132 mm (A: 119) and must ride on the upper arm so sh
 
 | File | Artboard |
 | --- | --- |
-| `A2_Mico.dc.html` | **Main shell** · Mico v2.0 |
-| `Mico_Views.dc.html` | Mico side, rear and foot underside (FSR pads) |
-| `Mico_Faces.dc.html` | Mico expression set on the OLED |
+| `A2_YuHou.dc.html` | **Main shell** · YuHou v2.0 |
+| `YuHou_Views.dc.html` | YuHou side, rear and foot underside (FSR pads) |
+| `YuHou_Faces.dc.html` | YuHou expression set on the OLED |
 | `Skeleton.dc.html` | v2.1 mechanical skeleton J01–J20, front / side / rear, fit check |
 | `Skeleton_Details.dc.html` | J01–J20 table, head packaging and sensor view, foot, pelvis, arm |
 | `Frames.dc.html` | TF frames (REP-103 / REP-120), sensor frames, TF tree of the retired `humanoid.urdf` |

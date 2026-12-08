@@ -1,6 +1,6 @@
-# BZN-MB rev A: architecture (step 4)
+# YH0-MB rev A: architecture (step 4)
 
-Diagram set BZN-MB-BD-001: [sheet 1, board block diagram](BZN-MB-BD-001_s1.svg) and [sheet 2, power tree](BZN-MB-BD-001_s2.svg), drawn by `gen_diagrams.py`. Requirement IDs refer to
+Diagram set YH0-MB-BD-001: [sheet 1, board block diagram](YH0-MB-BD-001_s1.svg) and [sheet 2, power tree](YH0-MB-BD-001_s2.svg), drawn by `gen_diagrams.py`. Requirement IDs refer to
 [`requirements.md`](requirements.md). Part numbers and values are fixed in step 5; this page fixes the structure.
 
 ## 1. Two power domains
