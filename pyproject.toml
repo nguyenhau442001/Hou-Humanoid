@@ -1,0 +1,41 @@
+# Python environment for the simulation, CAD, tests and RL (everything outside ROS 2): `uv sync` reproduces it
+# exactly from uv.lock. ROS 2 Jazzy itself comes from apt (see Dockerfile). Not an installable package.
+[project]
+name = "yuhou-humanoid"
+version = "0.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy",
+    "scipy",
+    "mujoco>=3.8",
+    "shapely",
+    "matplotlib",
+    "markdown",
+    "pyyaml",
+    "imageio",
+    "pillow",
+]
+
+[dependency-groups]
+dev = ["pytest", "flake8"]
+cad = ["cadquery", "pin"]                                   # hardware/mechanical generators, URDF checks
+rl = ["torch", "onnx", "onnxruntime"]                       # PPO training, ONNX export and inference
+# YuHou webcam imitation; MediaPipe ships no Linux ARM wheel (the Docker image on Apple silicon goes without)
+vision = ["mediapipe==0.10.*; sys_platform != 'linux' or platform_machine != 'aarch64'", "opencv-python"]
+hw = ["pyserial"]                                           # yuhou00_link, m0-accept on the board
+sim2sim = [
+    "drake>=1.58.0",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "cad", "rl", "vision", "hw"]
+
+# Linux (Docker, CI) takes the CPU build of torch: the default wheel drags in ~5 GB of CUDA libraries.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

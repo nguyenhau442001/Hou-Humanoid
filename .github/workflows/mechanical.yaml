@@ -4,10 +4,10 @@ on:
   push:
     branches: [jazzy, main]
     paths: ["hardware/mechanical/**", "mechanical/**", "docs/mechanical/**",
-            "software/ros2/src/humanoid_control/scripts/bazan_gait.py",
-            "software/ros2/src/humanoid_control/scripts/bazan_mujoco.py",
+            "software/ros2/src/humanoid_control/scripts/yuhou00_gait.py",
+            "software/ros2/src/humanoid_control/scripts/yuhou00_mujoco.py",
             "software/ai/sim/mujoco/**",
-            "software/ros2/src/humanoid_description/urdf/bazan_cad.urdf",
+            "software/ros2/src/humanoid_description/urdf/yuhou00_cad.urdf",
             ".github/workflows/mechanical.yaml"]
   pull_request:
     branches: [jazzy, main]
@@ -47,8 +47,8 @@ jobs:
         working-directory: hardware/mechanical
         run: python gen_urdf.py --check --validate
 
-      - name: MuJoCo model (bazan.xml) matches the CAD URDF
-        run: python software/ai/sim/mujoco/bazan_mjcf.py --check
+      - name: MuJoCo model (yuhou00.xml) matches the CAD URDF
+        run: python software/ai/sim/mujoco/yuhou00_mjcf.py --check
 
       - name: The demo walks, turns and waves on the CAD robot in MuJoCo
         run: python software/ai/sim/mujoco/check_mujoco.py --no-write
@@ -70,6 +70,14 @@ jobs:
           python software/ai/sim/mujoco/reach_yuhou01.py
           python software/ai/sim/mujoco/hand_rig.py
           python software/ai/sim/mujoco/phase2_yuhou01c.py
+          python software/ai/sim/mujoco/collision_guard_yuhou01.py --rev c
+          python software/ai/sim/mujoco/collision_guard_yuhou01.py --rev c2
+
+      - name: Sim-to-sim, the same gait in MuJoCo and Drake (also friction 0.5, mass x1.2 in Drake)
+        run: |
+          pip install drake
+          python software/ai/sim/sim2sim_yuhou00.py
+          python software/ai/sim/sim2sim_yuhou00.py --friction 0.5 --mass 1.2
 
       - name: N3 drawing matches the CAD (dimensions, features, layout)
         working-directory: hardware/mechanical
@@ -85,5 +93,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mico-print-files
+          name: yuhou00-print-files
           path: hardware/mechanical/out/

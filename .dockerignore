@@ -1,0 +1,9 @@
+.git
+.venv
+build
+install
+log
+**/__pycache__
+.mac
+*.mp4
+Dockerfile

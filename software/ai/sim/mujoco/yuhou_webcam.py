@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """YuHou-01 copies you from the Mac webcam in MuJoCo, no ROS: MediaPipe Pose + Hands -> yuhou_retarget (arms 6-DoF,
-waist, neck), yuhou_arm_ik (wrists placed where yours are) and yuhou_hand_retarget (five fingers) -> the
-yuhou01c2.xml twin, posed kinematically (no physics; the legs hold zero). One window: you (selfie view, landmarks
-drawn) beside the robot seen from the front, so with mirror on it moves like your reflection. On exit it prints
-the frame rate and the processing latency per stage, from the frame leaving the camera to the robot on screen (the
-camera's own exposure and transfer, ~1-2 frames, comes on top).
+waist, neck), yuhou_arm_ik (wrists placed where yours are) and yuhou_hand_retarget (five fingers) ->
+collision_guard_yuhou01 (stops a limb at shell contact) -> the yuhou01c2.xml twin, posed kinematically (no
+physics; the legs hold zero). One window: you (selfie view, landmarks drawn) beside the robot seen from the front,
+so with mirror on it moves like your reflection. On exit it prints the frame rate and the processing latency per
+stage, from the frame leaving the camera to the robot on screen (the camera's own exposure and transfer, ~1-2
+frames, comes on top).
 
 Needs: python3 -m pip install "mediapipe==0.10.*" mujoco opencv-python. The two MediaPipe models (~10 MB) are
 downloaded once to ~/.cache/yuhou. macOS asks for camera access for the terminal app on the first run.
@@ -36,6 +37,8 @@ import pose_retarget as pr  # noqa: E402
 import yuhou_arm_ik as ik  # noqa: E402
 import yuhou_hand_retarget as hr  # noqa: E402
 import yuhou_retarget as yr  # noqa: E402
+import collision_guard_yuhou01 as cg  # noqa: E402
+from check_yuhou01 import SPECS  # noqa: E402
 
 MJCF = HERE / "yuhou01c2.xml"
 TAKES = HERE / "takes"                    # recorded landmark takes (landmark_log), kept in the repo
@@ -264,6 +267,7 @@ def main():
     ap.add_argument("--pose-model", default="full", choices=("lite", "full", "heavy"))
     ap.add_argument("--no-hands", action="store_true", help="arms, waist and neck only")
     ap.add_argument("--no-ik", action="store_true", help="arms from joint angles only, no wrist-position IK")
+    ap.add_argument("--no-guard", action="store_true", help="no self-collision guard (shells may intersect)")
     ap.add_argument("--no-mirror", action="store_true", help="your right drives the robot's right")
     ap.add_argument("--seconds", type=float, default=0.0, help="stop after this long (0: until q)")
     ap.add_argument("--headless", action="store_true", help="no window (benchmark)")
@@ -309,6 +313,7 @@ def main():
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 
     robot = Robot(*ROBOT_RENDER)
+    guard = None if args.no_guard else cg.Guard(SPECS["c2"])
     mirror = not args.no_mirror
     body = yr.Retargeter(yr.load_limits(robot.model), mirror, args.min_vis) if args.no_ik else \
         ik.IKRetargeter(robot.model, yr.load_limits(robot.model), mirror, args.min_vis)
@@ -356,6 +361,8 @@ def main():
             q = body.update(found[0], found[1], t) if found else dict(body.q)
             if hand:
                 q.update(hr.couple(fingers.update(hands, None, t), params))
+            if guard:
+                q = guard(q)
             seen["person"] += found is not None
             seen["hands"] += len(hands)
             t_ret = time.perf_counter()
