@@ -15,8 +15,8 @@ Ho Chi Minh City. *Cute outside, capable inside. Made in Vietnam 🇻🇳.*
 
 | Robot | What it is | Status | Start here |
 | --- | --- | --- | --- |
-| **YuHou-00** | 570 mm, 20-DoF servo humanoid: printable CAD, STM32 firmware, ROS 2, RL | CAD and sim done, P0 bench next | [architecture](docs/architecture.md) |
-| **YuHou-01** | 1.74 m human-scale twin, webcam imitation, self-collision guard | Simulation only, Rev.C2 is the baseline | [Rev.C proposal](docs/engineering/yuhou01_revc_proposal.md) |
+| **YuHou-00** (main) | 570 mm servo humanoid, the robot that gets built: printable CAD, STM32 firmware, ROS 2, RL. Growing to 23 DoF with YuHou-01's waist yaw, 4-DoF arms and look | CAD and sim done; hybrid upgrade in progress | [architecture](docs/architecture.md) |
+| **YuHou-01** (archived) | 1.74 m human-scale twin; YuHou-00 is its 1/3 scale. Kept as the reference design and for the [lessons](docs/learn/README.md) | Frozen at Rev.C2 | [Rev.C proposal](docs/engineering/yuhou01_revc_proposal.md) |
 
 YuHou-00 at a glance (generated from the CAD by `docs/engineering/gen_docs.py`):
 

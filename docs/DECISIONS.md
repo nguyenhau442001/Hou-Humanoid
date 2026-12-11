@@ -15,6 +15,22 @@ Template:
 
 ---
 
+## 2026-12-11 — One robot to build: YuHou-00 at 1/3 scale, with YuHou-01's waist, arms and look
+- **Chose:** YuHou-00 (570 mm, hobby servos) is the main robot; the 1.74 m YuHou-01 is archived as the reference
+  design. YuHou-00 takes from YuHou-01: waist yaw (+1 servo), 4-DoF arms (+1 shoulder yaw each) and the Mico shell
+  look: 23 DoF, about +110 g. Hip roll moves from DS3218 to DS3225. Plan, one step per commit: decision -> servo
+  sizing script with `--check` -> hip roll DS3225 -> waist yaw -> shoulder yaw -> shell -> lessons on the new robot.
+- **Why:** The twin must model the motors that get built; a 1.74 m robot on RobStride actuators was never going to
+  be built, so its sim-to-real gap was total. YuHou-00 is already YuHou-01 at 1/3 (hips +-33 mm, 1.72 kg vs 2.03 kg
+  ideal) and has CAD, firmware, BOM, a servo model and the ROS 2 bridge. Single-support statics on the YuHou-00
+  twin (CoM over the stance ankle, x2.5 dynamic factor): hip roll 18.4 kg.cm, knee 13.1-18.9, ankle pitch 12.8 and
+  ankle roll 8.8 with the ZMP at the foot edge (x1.5); at +6.5 % mass the hip roll needs 19.6 kg.cm, past DS3218 (20)
+  margin, within DS3225 (25). Axis offsets along the leg (hip 28.4 mm, ankle 30.7 mm) keep the analytic IK exact.
+- **Dropped:** scaling YuHou-01 to 1/3 as-is (27 servos, a parallel ankle on hobby servos, new CAD from scratch);
+  YuHou-00 unchanged (no waist, 3-DoF arms too few for the imitation work); a MuJoCo ball joint at the hip (no real
+  actuator matches it); a parallel ankle on YuHou-00 (linkages for hobby servos, little gain at this size).
+- **Files:** `README.md`, `docs/DECISIONS.md`
+
 ## 2026-12-11 — Expand Claude's write authority; allow push after owner approval
 - **Chose:** Claude may write all code — firmware, control loops, kinematics — in small pieces (≤ ~200 lines per
   diff). Owner reviews every line before commit. Claude commits **and pushes** after explicit "ok, commit". Removed
