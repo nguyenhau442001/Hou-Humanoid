@@ -191,3 +191,17 @@ Template:
   number (`m0-accept`), so the benchmark says "pending" instead of reporting host timing.
 - **Dropped:** the old `rl_benchmark.md` composite scores (twin retired, weights arbitrary); host loop jitter.
 - **Files:** `software/ai/sim/benchmark_yuhou00.py`, `docs/engineering/benchmark/`, `Makefile`
+
+## 2026-12-11 — RL-ready YuHou-01 twin: sensors, home keyframe, locomotion variant
+- **Chose:** `yuhou01c2_mjcf.py` now adds a pelvis IMU (framequat, gyro, accelerometer, velocimeter on the `imu` site),
+  a touch sensor under each sole (a thin box site over the foot collision box) and a `home` keyframe (hip -0.25,
+  knee 0.50, ankle -0.25 rad, pelvis lowered to put the soles at z = 0, actuator targets = their lengths in that pose).
+  `yuhou01c2_loco_mjcf.py` derives `yuhou01c2_loco.xml` (MjSpec: finger joints, actuators and couplings removed).
+- **Why:** A policy may only observe what the robot can measure; resets need a pose a step can start from (a
+  straight knee sits on its limit); the hands are not used for walking and cost speed (22.8k -> 38.4k steps/s on one
+  core). Checked: standing soles read 536.5 N = m g; home stands through a 200 N x 0.1 s push; loco loads in MJX.
+- **Dropped:** sensors in yuhou01_mjcf.py (would change the frozen Rev.A/B/Phase 1 files); the existing point
+  `{l,r}_sole` site as the touch volume (misses the four corner contacts); a motor torque-speed limit in the MJCF
+  (belongs in the RL environment, owner-written, where it can be randomised).
+- **Files:** `software/ai/sim/mujoco/{yuhou01c2_mjcf,yuhou01c2_loco_mjcf}.py`, `yuhou01c2.xml`, `yuhou01c2_loco.xml`,
+  `software/ai/sim/mujoco/README.md`, `Makefile`, `.github/workflows/mechanical.yaml`
