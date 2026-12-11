@@ -95,7 +95,7 @@
               <body name="l_foot_link"><joint name="l_ankle_roll_joint" axis="1 0 0" range="-20 20"/><geom class="vis" type="cylinder" size="0.045 0.012" pos="0 0 -0.015" material="white"/><geom class="vis" type="mesh" pos="0.03 0 -0.044" material="white" mesh="rb_0135_0072_0032"/><geom class="vis" type="mesh" pos="0.03 0 -0.063" material="navy" mesh="rb_014_0077_0012"/><geom class="vis" type="mesh" pos="-0.108 0 -0.045" material="orange" mesh="rb_0012_003_0014"/>
                 <geom name="l_foot" type="box" size="0.14 0.055 0.02" pos="0.03 0 -0.055"
                       mass="0.8" friction="1.0 0.02 0.01" class="col"/>
-                <site name="l_sole" pos="0.03 0 -0.075"/>
+                <site name="l_sole" pos="0.03 0 -0.075"/><site name="l_foot_touch" type="box" size="0.14 0.055 0.004" pos="0.03 0 -0.075" rgba="0 0 0 0"/>
               </body>
             </body>
           </body>
@@ -116,7 +116,7 @@
               <body name="r_foot_link"><joint name="r_ankle_roll_joint" axis="1 0 0" range="-20 20"/><geom class="vis" type="cylinder" size="0.045 0.012" pos="0 0 -0.015" material="white"/><geom class="vis" type="mesh" pos="0.03 0 -0.044" material="white" mesh="rb_0135_0072_0032"/><geom class="vis" type="mesh" pos="0.03 0 -0.063" material="navy" mesh="rb_014_0077_0012"/><geom class="vis" type="mesh" pos="-0.108 0 -0.045" material="orange" mesh="rb_0012_003_0014"/>
                 <geom name="r_foot" type="box" size="0.14 0.055 0.02" pos="0.03 0 -0.055"
                       mass="0.8" friction="1.0 0.02 0.01" class="col"/>
-                <site name="r_sole" pos="0.03 0 -0.075"/>
+                <site name="r_sole" pos="0.03 0 -0.075"/><site name="r_foot_touch" type="box" size="0.14 0.055 0.004" pos="0.03 0 -0.075" rgba="0 0 0 0"/>
               </body>
             </body>
           </body>
@@ -358,4 +358,16 @@
     <joint joint1="r_little_dip_joint" joint2="r_little_pip_joint" polycoef="0 0.8 0 0 0"/>
     <joint joint1="r_thumb_ip_joint" joint2="r_thumb_mcp_joint" polycoef="0 0.9 0 0 0"/>
   </equality>
+  <sensor>
+    <framequat name="imu_quat" objtype="site" objname="imu"/>
+    <gyro name="imu_gyro" site="imu"/>
+    <accelerometer name="imu_acc" site="imu"/>
+    <velocimeter name="imu_linvel" site="imu"/>
+    <touch name="l_foot_touch" site="l_foot_touch"/>
+    <touch name="r_foot_touch" site="r_foot_touch"/>
+  </sensor>
+  <keyframe>
+    <key name="home" qpos="0.0000 0.0000 0.8957 1.0000 0.0000 0.0000 0.0000 0.0000 0.0000 -0.2500 0.5000 -0.2500 0.0000 0.0000 0.0000 -0.2500 0.5000 -0.2500 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000"
+         ctrl="0.0000 0.0000 -0.2500 0.5000 0.0000 0.0000 -0.2500 0.5000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 -0.2500 -0.2500 -0.2500 -0.2500 0.0000 0.0000 0.0000 0.0000"/>
+  </keyframe>
 </mujoco>
