@@ -4,6 +4,8 @@ Mỗi bài là một việc nhỏ đã làm thật trên YuHou-01, theo cùng m�
 Script chạy được ngay từ gốc repo, không cần ROS. Bản HTML (hình nhúng sẵn, đọc trên điện thoại): mở file `.html`
 cùng tên sau khi chạy `python3 docs/engineering/md_html.py`.
 
+**[Sổ công thức](00_cong_thuc.md):** mọi công thức động học, cân bằng, điều khiển ở một chỗ, kèm quy ước trục và dấu góc khớp.
+
 | Bài | Học gì | Script |
 | --- | --- | --- |
 | [01 — Đọc một model MuJoCo](01_doc_model.md) | nq, nv, nu, cảm biến, keyframe; model "train được" cần gì | [`l01_read_model.py`](code/l01_read_model.py) |
