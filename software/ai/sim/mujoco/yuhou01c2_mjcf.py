@@ -201,13 +201,15 @@ def couplings():
     return "  <equality>\n" + "\n".join(eq) + "\n  </equality>\n"
 
 
-SOLE_PAD = "0.14 0.055 0.004"                        # touch volume = the foot collision box's sole, half-size, m
+# Touch volume, half-size, m: the sole box (0.14 x 0.055) + 10 mm, so corner contacts never sit on the site edge
+# (with an exact-size pad a 0.02 deg tilt at "home" dropped half of the weight).
+SOLE_PAD = "0.15 0.065 0.012"
 
 
 def sensors(xml):
     """What the real robot can measure, for RL observations: an IMU on the pelvis (the existing "imu" site) and a
-    touch pad under each sole. The pad is a thin box site over the foot collision box's sole: a touch sensor only
-    counts contacts inside its site, so the existing point site at the sole centre would miss the corner contacts."""
+    touch pad under each sole. The pad is a box site around the foot collision box's sole, 10 mm larger: a touch
+    sensor only counts contacts inside its site, so the point site at the sole centre would miss the corners."""
     for s in "lr":
         sole = f'<site name="{s}_sole" pos="0.03 0 -0.075"/>'
         xml = xml.replace(sole, sole + f'<site name="{s}_foot_touch" type="box" size="{SOLE_PAD}" '
