@@ -9,6 +9,8 @@ The same pipeline as yuhou00_mujoco_bridge.py + yuhou00_rl_node.py, in one proce
 Below 20 % of the reference speed the reference gait freezes in its current pose (it is quasi-static); a policy
 goes back to the standing pose and restarts its clock, as the node does.
 
+    mjpython sim/mujoco/yuhou00_drive.py                 # viewer; gamepad (hold LB / L1) or arrow keys, X = stop
+    mjpython sim/mujoco/yuhou00_drive.py --model p.onnx  # the same with a trained policy (macOS: mjpython)
     python3 sim/mujoco/yuhou00_drive.py --check          # headless: walk 6 s at V_REF, print distance and tilt
 """
 import argparse
@@ -119,16 +121,87 @@ def check(model_path=None, seconds=6.0, vx=io.V_REF):
     return dx, tilt, d.fallen()
 
 
+class Keyboard:
+    """The MuJoCo viewer reports key presses only, no releases, so the keys move a virtual stick in quarter steps
+    and X centres it. Its output has joy_node's layout, dead man held, so Teleop treats it like a gamepad."""
+    UP, DOWN, LEFT, RIGHT = 265, 264, 263, 262            # GLFW key codes
+    STEP = 0.25
+
+    def __init__(self, cfg):
+        self.cfg, self.vx, self.wz = cfg, 0.0, 0.0
+
+    def press(self, key):
+        if key in (ord('x'), ord('X')):
+            self.vx = self.wz = 0.0
+            return True
+        d = {self.UP: (1, 0), self.DOWN: (-1, 0), self.LEFT: (0, 1), self.RIGHT: (0, -1)}.get(key)
+        if d is None:
+            return False
+        self.vx = max(-1.0, min(1.0, self.vx + d[0] * self.STEP))
+        self.wz = max(-1.0, min(1.0, self.wz + d[1] * self.STEP))
+        return True
+
+    def read(self):
+        c = self.cfg
+        axes = [0.0] * 6
+        axes[c["axis_vx"]], axes[c["axis_wz"]] = self.vx, self.wz
+        buttons = [0] * 21
+        buttons[c["deadman"]] = 1
+        return axes, buttons
+
+
+def view(model_path=None, gamepad=True):
+    """Viewer + teleop: a gamepad when one is connected (hold LB / L1), else the arrow keys (X = stop)."""
+    import time
+
+    import mujoco.viewer
+    import yuhou00_teleop as tp
+    import yuhou00_viewer as yv
+
+    d, cfg = Drive(model_path), dict(tp.DEFAULTS)
+    teleop, keys = tp.Teleop(cfg), Keyboard(cfg)
+    pad = None
+    if gamepad:
+        try:
+            pad = tp.SdlGamepad()
+        except (ImportError, RuntimeError) as e:          # no pysdl2: keyboard only
+            print(f"gamepad off ({e}); pip install pysdl2 pysdl2-dll")
+    print(f"{d.ctrl.name}. Arrow keys: up/down speed, left/right turn, X stop. Gamepad: hold LB / L1.")
+
+    with mujoco.viewer.launch_passive(d.sim.model, d.sim.data, key_callback=keys.press) as v:
+        v.opt.geomgroup[0] = 0                            # hide the collision boxes
+        yv.configure_camera(v, d.sim.model, False)
+        wall0, sim0, last_print = time.monotonic(), d.sim.time, 0.0
+        while v.is_running():
+            now = time.monotonic() - wall0
+            joy = pad.read() if pad else None
+            teleop.on_joy(*(joy or keys.read()), now)
+            cmd = teleop.tick(now, d.ctrl.dt)
+            with v.lock():
+                d.tick(cmd)
+            v.cam.lookat[:] = d.sim.base_pose()[0] + [0, 0, 0.03]
+            v.sync()
+            if now - last_print > 0.25:
+                src = pad.name() if joy else "keyboard"
+                print(f"\r{src[:16]:16s} vx {cmd[0] * 1e3:+5.1f} mm/s  vy {cmd[1] * 1e3:+5.1f} mm/s  "
+                      f"wz {math.degrees(cmd[2]):+5.2f} deg/s  tilt {math.degrees(d.sim.tilt()):4.1f} deg ",
+                      end="", flush=True)
+                last_print = now
+            time.sleep(max(0.0, (d.sim.time - sim0) - (time.monotonic() - wall0)))
+    print()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", help="ONNX policy trained on yuhou00_cad (default: reference gait)")
     ap.add_argument("--check", action="store_true", help="headless walk test")
     ap.add_argument("--seconds", type=float, default=6.0)
+    ap.add_argument("--no-gamepad", action="store_true", help="keyboard only")
     a = ap.parse_args()
     if a.check:
         check(a.model, a.seconds)
     else:
-        ap.print_help()
+        view(a.model, not a.no_gamepad)
 
 
 if __name__ == "__main__":
