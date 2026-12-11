@@ -47,13 +47,17 @@ footer{margin-top:40px;font-size:12px;color:#6b778a}
 """
 
 
-def embed(match, base):
-    alt, src = match.group(1), match.group(2)
+def data_uri(src, base):
+    """A local image as a data: URI, so the page opens on its own; anything else unchanged."""
     path = (base / src).resolve()
-    if src.startswith("http") or not path.exists():
-        return match.group(0)
+    if src.startswith(("http", "data:")) or not path.exists():
+        return src
     data = base64.b64encode(path.read_bytes()).decode()
-    return f"![{alt}](data:image/{MIME.get(path.suffix[1:], path.suffix[1:])};base64,{data})"
+    return f"data:image/{MIME.get(path.suffix[1:], path.suffix[1:])};base64,{data}"
+
+
+def embed(match, base):
+    return f"![{match.group(1)}]({data_uri(match.group(2), base)})"
 
 
 def badges(body):
@@ -68,6 +72,7 @@ def badges(body):
 def render(md_path):
     text = md_path.read_text()
     text = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", lambda m: embed(m, md_path.parent), text)
+    text = re.sub(r'<img src="([^"]+)"', lambda m: f'<img src="{data_uri(m.group(1), md_path.parent)}"', text)
     text = re.sub(r"\((yuhou01_[a-z0-9_]+)\.md\)", r"(\1.html)", text)                  # links between reports
     text = re.sub(r"`(yuhou01_[a-z0-9_]+)\.md`", r"[`\1.md`](\1.html)", text)
     text = re.sub(r"\]\(([0-9][a-z0-9_]+)\.md\)", r"](\1.html)", text)                 # links between lessons
