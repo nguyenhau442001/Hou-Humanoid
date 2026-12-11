@@ -49,6 +49,7 @@ ROS 2, RViz2 and the macOS / Ubuntu setup: [Getting started](docs/getting_starte
 | [`software/ai/`](software/ai/README.md) | RL policies, observation space, benchmarks; MuJoCo twins in [`sim/mujoco/`](software/ai/sim/mujoco/README.md) |
 | [`design/`](design/README.md) | Industrial design, Blender models, shell concepts |
 | [`docs/`](docs/) | [Architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [decisions](docs/DECISIONS.md), engineering reports |
+| [`docs/learn/`](docs/learn/README.md) | Học lại từ gốc: short lessons (Vietnamese) on YuHou-01, each a script to run, the result and why |
 
 ## Contributing
 

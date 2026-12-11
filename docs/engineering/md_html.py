@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Render the YuHou-01 engineering reports (docs/engineering/yuhou01_*.md) as standalone HTML pages.
+"""Render the YuHou-01 engineering reports (docs/engineering/yuhou01_*.md) and the lessons (docs/learn/[0-9]*.md)
+as standalone HTML pages.
 
 The Markdown stays the source (gen_docs.py and reviews edit it); each .html next to it is generated, with images
 embedded so a page opens on its own, on a phone or offline. Links between reports point at the .html pages.
@@ -17,6 +18,8 @@ import markdown
 
 HERE = Path(__file__).resolve().parent
 SOURCES = sorted(HERE.glob("yuhou01_*.md"))
+LESSONS = sorted((HERE.parent / "learn").glob("[0-9]*.md"))
+MIME = {"svg": "svg+xml"}
 STATUS = {"PASS": "pass", "PARTIAL": "partial", "OPEN": "open", "BLOCKED": "blocked", "FAIL": "blocked"}
 CSS = """
 :root{--navy:#1C2B44;--orange:#F08C2E;--line:#d6dce6;--soft:#F3F5F8}
@@ -50,7 +53,7 @@ def embed(match, base):
     if src.startswith("http") or not path.exists():
         return match.group(0)
     data = base64.b64encode(path.read_bytes()).decode()
-    return f"![{alt}](data:image/{path.suffix[1:]};base64,{data})"
+    return f"![{alt}](data:image/{MIME.get(path.suffix[1:], path.suffix[1:])};base64,{data})"
 
 
 def badges(body):
@@ -67,14 +70,16 @@ def render(md_path):
     text = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", lambda m: embed(m, md_path.parent), text)
     text = re.sub(r"\((yuhou01_[a-z0-9_]+)\.md\)", r"(\1.html)", text)                  # links between reports
     text = re.sub(r"`(yuhou01_[a-z0-9_]+)\.md`", r"[`\1.md`](\1.html)", text)
+    text = re.sub(r"\]\(([0-9][a-z0-9_]+)\.md\)", r"](\1.html)", text)                 # links between lessons
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
     body = badges(body).replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
     title = re.search(r"^#\s+(.+)$", text, re.M)
     title = html.escape(title.group(1) if title else md_path.stem)
-    others = " · ".join(f'<a href="{p.stem}.html">{p.stem.replace("yuhou01_", "")}</a>' for p in SOURCES)
-    return (f"<!DOCTYPE html>\n<html lang='en'><head><meta charset='utf-8'>"
+    group, label, lang = (LESSONS, "Lessons", "vi") if md_path in LESSONS else (SOURCES, "YuHou-01 reports", "en")
+    others = " · ".join(f'<a href="{p.stem}.html">{p.stem.replace("yuhou01_", "")}</a>' for p in group)
+    return (f"<!DOCTYPE html>\n<html lang='{lang}'><head><meta charset='utf-8'>"
             f"<meta name='viewport' content='width=device-width, initial-scale=1'><title>{title}</title>"
-            f"<style>{CSS}</style></head><body>\n<nav>YuHou-01 reports: {others}</nav>\n{body}\n"
+            f"<style>{CSS}</style></head><body>\n<nav>{label}: {others}</nav>\n{body}\n"
             f"<footer>Generated from {md_path.name} by md_html.py: edit the Markdown, not this page.</footer>"
             f"\n</body></html>\n")
 
@@ -82,7 +87,7 @@ def render(md_path):
 def main():
     check = "--check" in sys.argv
     stale = []
-    for md in SOURCES:
+    for md in SOURCES + LESSONS:
         out, page = md.with_suffix(".html"), render(md)
         if check:
             if not out.exists() or out.read_text() != page:
@@ -92,7 +97,7 @@ def main():
     if stale:
         print("out of date:", ", ".join(stale), "(run python docs/engineering/md_html.py)")
         sys.exit(1)
-    print("up to date" if check else f"wrote {len(SOURCES)} pages")
+    print("up to date" if check else f"wrote {len(SOURCES) + len(LESSONS)} pages")
 
 
 if __name__ == "__main__":

@@ -213,3 +213,15 @@ Template:
 - **Why:** The owner wants the control work to move faster while still understanding every line of it.
 - **Dropped:** owner-only core code (too slow for the YuHou-01 roadmap); large controller drops (cannot be reviewed).
 - **Files:** `AGENTS.md`, `CLAUDE.md`
+
+## 2026-12-11 — Sole touch pads 10 mm larger than the foot; lessons in docs/learn
+- **Chose:** the `{l,r}_foot_touch` sites are now 0.15 x 0.065 x 0.012 m half-size (the foot box sole + 10 mm).
+  New `docs/learn/`: five short lessons (Vietnamese) built from the YuHou-01 work, each with an SVG figure and a
+  script under `docs/learn/code/`; `md_html.py` renders them to HTML too and now embeds SVG as `image/svg+xml`.
+- **Why:** With pads exactly the size of the sole the corner contacts sat on the site edge: standing at `home`
+  (0.02 deg tilt) the pads read 268 N for 536.5 N of weight. Now both models read m g at `qpos0` and at `home`.
+  The lessons keep the reasoning next to the code, so the owner relearns the fundamentals from his own robot.
+- **Dropped:** a pad exactly the sole size (edge contacts drop out); SVG inline in the Markdown (GitHub strips it,
+  so the figures are files referenced as images, still embedded by md_html.py).
+- **Files:** `software/ai/sim/mujoco/{yuhou01c2_mjcf.py,yuhou01c2.xml,yuhou01c2_loco.xml}`, `docs/learn/`,
+  `docs/engineering/md_html.py`, `README.md`
