@@ -95,6 +95,11 @@ actuators. `reach_yuhou01.py` (inverse-kinematics reachability and workspace), `
 fixed palm) and `phase2_yuhou01c.py` (arm actuator sizing, lower-body effect). Results:
 `docs/engineering/yuhou01_revc_phase2.md`.
 
+RL-ready twin: `yuhou01c2.xml` carries a pelvis IMU (`imu_quat`, `imu_gyro`, `imu_acc`, `imu_linvel`), sole touch
+sensors (`l_foot_touch`, `r_foot_touch`) and a `home` keyframe (knees bent 0.5 rad, soles on the floor).
+`yuhou01c2_loco_mjcf.py` derives `yuhou01c2_loco.xml` from it with the finger joints removed (hands rigid, same mass),
+for locomotion RL: about 1.7x faster to step, and it loads in MJX.
+
 
 Webcam imitation on Rev.C2 (no ROS, run from a terminal on the Mac): `yuhou_webcam.py` feeds MediaPipe Pose and Hands
 through `yuhou_retarget.py` (6-DoF arms, waist, neck) and `yuhou_hand_retarget.py` (five fingers, six actuators per hand)
