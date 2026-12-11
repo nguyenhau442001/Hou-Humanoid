@@ -13,16 +13,16 @@ Two layers: **control** (the agent cannot do damage) and **understanding** (the 
    (Claude Code: plan mode, `Shift+Tab`). A wrong direction is stopped at the plan, not at the diff.
 2. **One task, one branch, small diffs.** Never work on `main`. Keep each diff under ~200 changed lines;
    if a task needs more, split it and say so in the plan.
-3. **Agents commit only after the owner approves the change; they never push.** Before a commit the agent
-   shows the owner a review package:
+3. **Agents commit and push only after the owner approves the change.** Before a commit the agent shows
+   the owner a review package:
    - **What changes:** the files and behaviour touched, in a few lines.
    - **Solution:** how it works, why this way, and at least one alternative dropped.
    - **Diff:** the full `git diff` of exactly what will be committed, plus the check results (item 4).
    - **Message:** the proposed commit message (§1.3).
 
-   The agent commits only after the owner explicitly approves that package ("ok, commit"). Approval covers that
-   diff only: any further edit needs a new package and a new approval. The agent stages files by name (never
-   `git add .` / `git add -A`). `git push`, `git add .`, `git add -A` and `rm -rf` stay denied in
+   The agent commits and pushes only after the owner explicitly approves that package ("ok, commit"). Approval
+   covers that diff only: any further edit needs a new package and a new approval. The agent stages files by
+   name (never `git add .` / `git add -A`). `git add .`, `git add -A` and `rm -rf` stay denied in
    `.claude/settings.json` (`permissions.deny`); run Codex with
    `codex --sandbox workspace-write --ask-for-approval on-request`.
 4. **Build, test and sim are the referee.** A change is not ready for review until it passes:
@@ -37,7 +37,7 @@ Two layers: **control** (the agent cannot do damage) and **understanding** (the 
    Report the actual output; never claim a check passed without running it.
 
 ### 1.2 Understanding
-1. **The owner reviews every diff before it is committed** (§1.1 item 3). The owner pushes.
+1. **The owner reviews every diff before it is committed and pushed** (§1.1 item 3).
 2. **No line merges unless it explains itself.** When asked "why this, what are the alternatives?", the agent
    answers with the reason and at least one rejected option.
 3. **Record every design decision** in `docs/DECISIONS.md`: 3–5 lines — what was chosen, why, which alternatives
@@ -50,12 +50,9 @@ Two layers: **control** (the agent cannot do damage) and **understanding** (the 
    README.
 5. **Teach-back.** At the end of each task, the owner explains the change; the agent asks 3 probing questions
    and points out any gap in the answers.
-6. **The core is written by the owner; agents only review it.**
-   - *Core (owner writes, agent reviews and suggests, does not write the code):* kinematics (FK/IK, retargeting
-     math), control loops (`software/core/`, firmware control tasks, `humanoid_control` controllers), TF / frame
-     handling.
-   - *Glue (agent may write):* launch files, config/YAML, tests, build files, boilerplate, docs.
-   - If a task touches the core, the agent stops and says so in the plan instead of writing it.
+6. **Claude may write all code — including firmware, control loops and kinematics — in small pieces.**
+   The owner reviews every line before the commit is created. No code is merged without an explicit "ok, commit".
+   Small means each diff stays under ~200 lines; a larger task is split into individually reviewable steps.
 
 ### 1.3 Commit message convention
 - English, Conventional Commits: `<type>(<optional-scope>): <description>`.
