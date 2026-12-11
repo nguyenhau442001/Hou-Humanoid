@@ -50,12 +50,14 @@ Two layers: **control** (the agent cannot do damage) and **understanding** (the 
    README.
 5. **Teach-back.** At the end of each task, the owner explains the change; the agent asks 3 probing questions
    and points out any gap in the answers.
-6. **The core is written by the owner; agents only review it.**
-   - *Core (owner writes, agent reviews and suggests, does not write the code):* kinematics (FK/IK, retargeting
-     math), control loops (`software/core/`, firmware control tasks, `humanoid_control` controllers), TF / frame
-     handling.
-   - *Glue (agent may write):* launch files, config/YAML, tests, build files, boilerplate, docs.
-   - If a task touches the core, the agent stops and says so in the plan instead of writing it.
+6. **The agent may write the core; the owner reviews it in depth.**
+   - *Core:* kinematics (FK/IK, retargeting math), control loops (`software/core/`, firmware control tasks,
+     `humanoid_control` controllers), TF / frame handling.
+   - *Core changes go in small increments:* one behaviour per diff (aim for under ~100 changed lines of core
+     logic), never a whole controller at once. Each review package for core code adds: the math or logic in
+     plain words, the limits it enforces (joint range, torque, rate, timeouts), how it fails safe, and a sim run
+     or test that shows it working. The owner reviews core diffs line by line before approving.
+   - *Glue:* launch files, config/YAML, tests, build files, boilerplate, docs: same review package, lighter review.
 
 ### 1.3 Commit message convention
 - English, Conventional Commits: `<type>(<optional-scope>): <description>`.

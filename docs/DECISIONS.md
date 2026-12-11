@@ -205,3 +205,11 @@ Template:
   (belongs in the RL environment, owner-written, where it can be randomised).
 - **Files:** `software/ai/sim/mujoco/{yuhou01c2_mjcf,yuhou01c2_loco_mjcf}.py`, `yuhou01c2.xml`, `yuhou01c2_loco.xml`,
   `software/ai/sim/mujoco/README.md`, `Makefile`, `.github/workflows/mechanical.yaml`
+
+## 2026-12-11 — Agents may write core code, in small increments, with an in-depth owner review
+- **Chose:** AGENTS.md §1.2 item 6 now lets the agent write kinematics, control loops and TF code, one behaviour per
+  diff (aim < ~100 changed lines of core logic), each review package stating the math, the limits enforced, the
+  fail-safe behaviour and a sim run or test; the owner reviews core diffs line by line.
+- **Why:** The owner wants the control work to move faster while still understanding every line of it.
+- **Dropped:** owner-only core code (too slow for the YuHou-01 roadmap); large controller drops (cannot be reviewed).
+- **Files:** `AGENTS.md`, `CLAUDE.md`

@@ -76,7 +76,7 @@ and the robot node both import it. Every entry maps to a BOM sensor:
 
 **The human-in-the-loop rules in `AGENTS.md` §1 override everything below and above: plan first, one branch per
 task, diffs under ~200 lines, commit only after the owner approves the review package, never push, decisions logged in `docs/DECISIONS.md`,
-core code (kinematics, control loops, TF) written by the owner and only reviewed by Claude.**
+core code (kinematics, control loops, TF) written by Claude in small increments and reviewed in depth by the owner.**
 
 ### Before Handing a Change to the Owner for Review:
 1. **Build:** `colcon build` for the ROS 2 packages touched.
