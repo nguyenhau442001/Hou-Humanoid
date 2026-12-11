@@ -11,5 +11,7 @@ cùng tên sau khi chạy `python3 docs/engineering/md_html.py`.
 | [03 — Cảm biến và tư thế home](03_cam_bien_va_home.md) | kiểm tra bằng m·g, vì sao gối khuỵu | [`l03_sensors_home.py`](code/l03_sensors_home.py) |
 | [04 — Từ joystick tới khớp](04_joystick_toi_khop.md) | vì sao humanoid cần cả chuỗi tầng, RL thay tầng nào | — |
 | [05 — IK chân](05_ik_chan.md) | định lý cos, toán mẫu, kiểm tra bằng FK và MuJoCo | [`l05_leg_ik.py`](code/l05_leg_ik.py) |
+| [06 — Cân bằng và ZMP](06_can_bang_zmp.md) | con lắc ngược, vì sao tăng tốc làm ngã ngửa, 3 lớp giữ thăng bằng | [`l06_zmp_check.py`](code/l06_zmp_check.py) |
+| [07 — Bộ điều khiển PD](07_bo_dieu_khien_pd.md) | lò xo và giảm chấn, sai số = tải / kp, vì sao không dùng PID | [`l07_pd_step.py`](code/l07_pd_step.py) |
 
 Thứ tự tiếp theo: dồn trọng tâm → dậm chân tại chỗ → ZMP → bước tới (bài 04, phần b–d).
