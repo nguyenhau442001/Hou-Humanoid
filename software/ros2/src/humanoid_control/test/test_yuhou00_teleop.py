@@ -76,3 +76,18 @@ def test_timeout_stops():
 
 def test_never_ticked_never_moves():
     assert tp.Teleop(CFG).tick(0.0, DT) == (0.0, 0.0, 0.0)
+
+
+def test_sdl_matches_joy_node_layout():
+    """Stick up and LB pressed through SDL give the same command as the same gesture through /joy."""
+    raw_axes = [0, -32768, 0, 0, 0, 0]                       # SDL: up is negative
+    raw_buttons = [0] * 9 + [1] + [0] * 11                   # SDL_CONTROLLER_BUTTON_LEFTSHOULDER = 9
+    a, b = tp.sdl_to_joy(raw_axes, raw_buttons)
+    assert a[1] == 1.0 and b[9] == 1
+    assert tp.stick_to_cmd(a, b, CFG) == tp.stick_to_cmd(axes(1.0), HELD, CFG)
+
+
+def test_sdl_without_a_pad_reads_none():
+    pytest.importorskip("sdl2")
+    pad = tp.SdlGamepad()
+    assert pad.read() is None and pad.name() == "none"

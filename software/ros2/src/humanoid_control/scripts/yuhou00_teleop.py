@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Gamepad teleop for YuHou-00: /joy -> /cmd_vel, with a dead-man button, a stick dead zone, the speed range the
-policy was trained on, an acceleration limit and a stop when the gamepad goes quiet.
+"""Gamepad teleop for YuHou-00: stick -> (vx, vy, wz), with a dead-man button, a stick dead zone, the speed range
+the policy was trained on, an acceleration limit and a stop when the gamepad goes quiet.
 
-Subscribes:
+Two modes, one logic (class Teleop) and one button map:
+    --mode ros     /joy -> /cmd_vel (default when rclpy is installed)
+    --mode local   no ROS: reads the gamepad itself through SDL2 (pip install pysdl2 pysdl2-dll), the library
+                   joy_node uses, so axes and buttons come in the same order. Prints the command; other Python
+                   code (a MuJoCo loop) imports Teleop and SdlGamepad and calls them each tick.
+
+ROS mode subscribes:
     /joy        sensor_msgs/Joy (joy_node, SDL2 game-controller order: Xbox, PlayStation and 8BitDo pads alike)
 Publishes:
     /cmd_vel    geometry_msgs/Twist at `rate` Hz: linear.x, linear.y (m/s), angular.z (rad/s)
@@ -15,9 +21,12 @@ Default mapping (joy_node on Jazzy; up and left are +1):
 
     ros2 run joy joy_node &
     ros2 run humanoid_control yuhou00_teleop.py
+    python3 yuhou00_teleop.py --mode local          # no ROS: check the pad, print the command
 """
+import argparse
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import yuhou00_policy_io as io  # noqa: E402
@@ -83,6 +92,66 @@ DEFAULTS = {
 }
 
 
+def sdl_to_joy(raw_axes, raw_buttons):
+    """SDL game-controller readings -> joy_node's message layout: sticks as -raw/32767 so up and left are +1, in
+    [-1, 1]; buttons 0/1 in SDL order (A B X Y Back Guide Start LS RS LB RB ...). Triggers are not used here."""
+    return [max(-1.0, min(1.0, -a / 32767.0)) for a in raw_axes], [1 if b else 0 for b in raw_buttons]
+
+
+class SdlGamepad:
+    """The first game controller SDL sees, read without ROS. read() -> (axes, buttons), or None when none is open."""
+
+    def __init__(self):
+        import sdl2
+        self.sdl = sdl2
+        sdl2.SDL_SetHint(sdl2.SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, b"1")   # a terminal app has no window
+        if sdl2.SDL_Init(sdl2.SDL_INIT_GAMECONTROLLER) != 0:
+            raise RuntimeError(sdl2.SDL_GetError().decode())
+        self.pad = None
+
+    def _open(self):
+        s = self.sdl
+        for i in range(s.SDL_NumJoysticks()):
+            if s.SDL_IsGameController(i):
+                self.pad = s.SDL_GameControllerOpen(i)
+                return
+
+    def read(self):
+        s = self.sdl
+        s.SDL_GameControllerUpdate()
+        if self.pad is not None and not s.SDL_GameControllerGetAttached(self.pad):
+            s.SDL_GameControllerClose(self.pad)
+            self.pad = None
+        if self.pad is None:
+            self._open()
+            if self.pad is None:
+                return None
+        return sdl_to_joy([s.SDL_GameControllerGetAxis(self.pad, i) for i in range(s.SDL_CONTROLLER_AXIS_MAX)],
+                          [s.SDL_GameControllerGetButton(self.pad, i) for i in range(s.SDL_CONTROLLER_BUTTON_MAX)])
+
+    def name(self):
+        return self.sdl.SDL_GameControllerName(self.pad).decode() if self.pad else "none"
+
+
+def run_local(cfg):
+    """No ROS: poll the pad at cfg['rate'] Hz and print the command. Ctrl+C to stop."""
+    pad, logic, dt = SdlGamepad(), Teleop(cfg), 1.0 / cfg["rate"]
+    print(f"hold button {cfg['deadman']} (LB / L1) to drive; Ctrl+C to quit")
+    t0 = time.monotonic()
+    try:
+        while True:
+            now = time.monotonic() - t0
+            joy = pad.read()
+            if joy is not None:                              # unplugged: no update, the timeout stops it
+                logic.on_joy(*joy, now)
+            vx, vy, wz = logic.tick(now, dt)
+            print(f"\r{pad.name()[:24]:24s} vx {vx:+.4f} m/s  vy {vy:+.4f} m/s  wz {wz:+.4f} rad/s ",
+                  end="", flush=True)
+            time.sleep(max(0.0, dt - (time.monotonic() - t0 - now)))
+    except KeyboardInterrupt:
+        print()
+
+
 def make_node():
     from geometry_msgs.msg import Twist
     from rclpy.node import Node
@@ -118,8 +187,18 @@ def make_node():
 
 
 def main():
-    import rclpy
-    rclpy.init()
+    try:
+        import rclpy
+    except ImportError:
+        rclpy = None
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--mode", choices=("ros", "local"), default="ros" if rclpy else "local")
+    args, ros_args = ap.parse_known_args()                  # --ros-args ... passes through to rclpy
+    if args.mode == "local":
+        return run_local(dict(DEFAULTS))
+    if rclpy is None:
+        sys.exit("rclpy not found: source ROS 2, or run with --mode local")
+    rclpy.init(args=[sys.argv[0]] + ros_args)
     node = make_node()
     try:
         rclpy.spin(node)
