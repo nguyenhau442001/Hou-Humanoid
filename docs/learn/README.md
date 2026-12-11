@@ -13,5 +13,7 @@ cùng tên sau khi chạy `python3 docs/engineering/md_html.py`.
 | [05 — IK chân](05_ik_chan.md) | định lý cos, toán mẫu, kiểm tra bằng FK và MuJoCo | [`l05_leg_ik.py`](code/l05_leg_ik.py) |
 | [06 — Cân bằng và ZMP](06_can_bang_zmp.md) | con lắc ngược, vì sao tăng tốc làm ngã ngửa, 3 lớp giữ thăng bằng | [`l06_zmp_check.py`](code/l06_zmp_check.py) |
 | [07 — Bộ điều khiển PD](07_bo_dieu_khien_pd.md) | lò xo và giảm chấn, sai số = tải / kp, vì sao không dùng PID | [`l07_pd_step.py`](code/l07_pd_step.py) |
+| [08 — Footstep planner](08_footstep_planner.md) | đồng hồ nhịp thay phiên chân, vị trí dấu chân từ joystick | [`l08_footsteps.py`](code/l08_footsteps.py) |
+| [09 — Góc khớp tại t = T1](09_tu_the_tai_t1.md) | chân trụ + chân đá: tách roll và pitch, kiểm tra trên robot thật | [`l09_pose_at_t1.py`](code/l09_pose_at_t1.py) |
 
-Thứ tự tiếp theo: dồn trọng tâm → dậm chân tại chỗ → ZMP → bước tới (bài 04, phần b–d).
+Thứ tự tiếp theo: quỹ đạo chân đá theo thời gian → dồn trọng tâm bằng LIPM → dậm chân tại chỗ → bước tới.
