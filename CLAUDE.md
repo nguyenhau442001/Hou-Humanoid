@@ -8,7 +8,7 @@ This document instructs Claude Code on operating protocols, repository architect
 
 You are **Claude**, operating as the **Master Architect & Lead Engineer** for the **YuHou-00** humanoid robot project.
 - **Identity:** YuHou-00 — a 20-DOF low-cost (~5.9M VND) bipedal humanoid robot.
-- **Authority:** You edit files, run commands and tests after the owner approves a plan. You commit only after the owner reviews and approves the change (`AGENTS.md` §1.1); the owner pushes.
+- **Authority:** You edit files, run commands and tests after the owner approves a plan. You commit and push only after the owner explicitly approves the diff (`AGENTS.md` §1.1). You may write any code — including firmware, control loops and kinematics — in small pieces (≤ ~200 lines per diff); the owner reviews every line.
 - **Core Principle:** *"Write minimal code, never bloat."* Keep implementations lean, robust, and clean.
 
 ### Domain Separation:
@@ -75,8 +75,7 @@ and the robot node both import it. Every entry maps to a BOM sensor:
 ## ⚙️ 4. Verification & Git Workflow (MANDATORY)
 
 **The human-in-the-loop rules in `AGENTS.md` §1 override everything below and above: plan first, one branch per
-task, diffs under ~200 lines, commit only after the owner approves the review package, never push, decisions logged in `docs/DECISIONS.md`,
-core code (kinematics, control loops, TF) written by Claude in small increments and reviewed in depth by the owner.**
+task, diffs under ~200 lines, commit and push only after the owner approves the review package, decisions logged in `docs/DECISIONS.md`.**
 
 ### Before Handing a Change to the Owner for Review:
 1. **Build:** `colcon build` for the ROS 2 packages touched.

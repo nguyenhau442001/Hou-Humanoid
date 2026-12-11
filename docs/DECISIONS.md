@@ -15,6 +15,17 @@ Template:
 
 ---
 
+## 2026-12-11 — Expand Claude's write authority; allow push after owner approval
+- **Chose:** Claude may write all code — firmware, control loops, kinematics — in small pieces (≤ ~200 lines per
+  diff). Owner reviews every line before commit. Claude commits **and pushes** after explicit "ok, commit". Removed
+  `Bash(git push:*)` from `.claude/settings.json` deny list; `git add .`, `git add -A`, `rm -rf` remain blocked.
+- **Why:** The old "core = owner only" rule created bottlenecks on I1–I3 (MuJoCo ↔ ROS 2 bridge, rosbag, teleop)
+  where Claude would draft glue code, owner would rewrite the same logic. The review gate is unchanged; the
+  restriction on who drafts the code is removed.
+- **Dropped:** keeping "never push" — the owner had already been approving push prompts case-by-case; formalising it
+  removes that friction without changing the safety guarantee (every diff reviewed before push).
+- **Files:** `AGENTS.md` (§1.1.3, §1.2.1, §1.2.6), `CLAUDE.md` (§1 Authority, §4 Verification), `.claude/settings.json`
+
 ## 2026-12-08 — One project name: Bazan and Mico become YuHou-00; a short README that follows every change
 - **Chose:** The 570 mm 20-DoF robot (Bazan BZN-01, earlier Mico) is now YuHou-00: files `bazan_*`/`mico_*` →
   `yuhou00_*`, classes `Bazan*` → `YuHou00*`, drawing numbers `BZN-*` → `YH0-*` (drawings, URDF, MJCF regenerated).
